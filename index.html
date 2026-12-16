@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  
+  <!-- iOS PWA Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="HybridLog" />
+  <meta name="theme-color" content="#000000" />
+  <title>Hybrid Athlete Tracker</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js for Trends -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', 'sans-serif'],
+          },
+          colors: {
+            ios: {
+              bg: '#000000',
+              card: '#1C1C1E',
+              elevated: '#2C2C2E',
+              border: '#38383A',
+              blue: '#0A84FF',
+              green: '#30D158',
+              orange: '#FF9F0A',
+              red: '#FF453A',
+              purple: '#BF5AF2',
+              gray: '#8E8E93',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* iOS Safe Area & Native Feel */
+    :root {
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+    }
+    html, body {
+      background-color: #000000;
+      color: #FFFFFF;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+    .pt-safe {
+      padding-top: max(1rem, var(--sat));
+    }
+    .pb-safe {
+      padding-bottom: max(0.75rem, var(--sab));
+    }
+    .mb-tabbar {
+      margin-bottom: calc(5.5rem + var(--sab));
+    }
+    /* Hide scrollbars for horizontal pill bars */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Remove number input arrows */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+<body class="bg-ios-bg text-white min-h-screen antialiased selection:bg-ios-blue/30">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-black/80 backdrop-blur-xl border-b border-ios-border/60 pt-safe px-4 pb-3">
+    <div class="max-w-lg mx-auto flex items-center justify-between">
+      <div>
+        <h1 id="header-title" class="text-xl font-bold tracking-tight">Train</h1>
+        <p id="header-subtitle" class="text-xs text-ios-gray font-medium">Hybrid DUP • 1–2 RIR Protocol</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="timer-toggle-btn" onclick="toggleTimerDrawer()" class="flex items-center gap-1.5 bg-ios-card hover:bg-ios-elevated border border-ios-border/80 px-3 py-1.5 rounded-full text-xs font-semibold text-ios-blue transition active:scale-95">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z"/>
+          </svg>
+          <span id="header-timer-badge">Timer</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="max-w-lg mx-auto px-4 pt-4 pb-36">
+
+    <!-- ==================== TRAIN TAB ==================== -->
+    <section id="tab-train" class="space-y-4">
+      <!-- Day Selector Pills -->
+      <div id="day-selector" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+      <!-- Active Workout Header Card -->
+      <div class="bg-ios-card border border-ios-border/60 rounded-2xl p-4 space-y-3">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <span id="workout-day-badge" class="inline-block text-[11px] font-bold uppercase tracking-wider text-ios-blue bg-ios-blue/15 px-2.5 py-0.5 rounded-full mb-1">Monday</span>
+            <h2 id="workout-title" class="text-lg font-bold leading-snug">Lower Body A</h2>
+            <p id="workout-focus" class="text-xs text-ios-gray mt-0.5">Heavy Quad/Glute & Hypertrophy Hamstring</p>
+          </div>
+          <!-- Gym / Home Toggle -->
+          <div id="mode-toggle-container" class="bg-black p-1 rounded-xl border border-ios-border/60 flex items-center shrink-0">
+            <button id="btn-mode-gym" onclick="setWorkoutMode('gym')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition">Gym</button>
+            <button id="btn-mode-home" onclick="setWorkoutMode('home')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition">Home</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Exercises / Run Form Container -->
+      <div id="workout-exercises" class="space-y-3"></div>
+
+      <!-- Session Notes -->
+      <div class="bg-ios-card border border-ios-border/60 rounded-2xl p-4">
+        <label for="session-notes" class="block text-xs font-semibold text-ios-gray uppercase tracking-wider mb-2">Session Notes (Sleep, Hydration, Cervical Tension)</label>
+        <textarea id="session-notes" rows="2" placeholder="e.g., Neutral neck on squats, 3L water pre-session..." class="w-full bg-black/60 border border-ios-border/70 rounded-xl px-3 py-2.5 text-sm text-white placeholder-ios-gray/60 focus:outline-none focus:border-ios-blue"></textarea>
+      </div>
+
+      <!-- Finish & Save Button -->
+      <button onclick="finishAndSaveWorkout()" class="w-full bg-ios-blue hover:bg-blue-500 active:scale-[0.98] transition text-white font-bold py-4 rounded-2xl shadow-lg shadow-ios-blue/20 flex items-center justify-center gap-2 text-base">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+        </svg>
+        Finish & Save Workout
+      </button>
+    </section>
+
+    <!-- ==================== HISTORY TAB ==================== -->
+    <section id="tab-history" class="hidden space-y-3">
+      <div class="flex items-center justify-between">
+        <p id="history-count" class="text-xs text-ios-gray font-medium">0 logged sessions</p>
+      </div>
+      <div id="history-list" class="space-y-3"></div>
+    </section>
+
+    <!-- ==================== TRENDS TAB ==================== -->
+    <section id="tab-trends" class="hidden space-y-4">
+      <div class="bg-ios-card border border-ios-border/60 rounded-2xl p-4 space-y-3">
+        <div>
+          <label for="trend-exercise-select" class="block text-xs font-semibold text-ios-gray uppercase tracking-wider mb-1.5">Select Exercise / Metric</label>
+          <select id="trend-exercise-select" onchange="renderTrendsChart()" class="w-full bg-black border border-ios-border/80 rounded-xl px-3 py-2.5 text-sm font-medium text-white focus:outline-none focus:border-ios-blue"></select>
+        </div>
+        <div id="trend-metric-toggle" class="bg-black p-1 rounded-xl border border-ios-border/60 grid grid-cols-2 gap-1">
+          <button id="btn-metric-max" onclick="setTrendMetric('maxWeight')" class="py-1.5 rounded-lg text-xs font-semibold transition">Max Weight (lbs)</button>
+          <button id="btn-metric-1rm" onclick="setTrendMetric('est1RM')" class="py-1.5 rounded-lg text-xs font-semibold transition">Est. 1RM (Epley)</button>
+        </div>
+      </div>
+
+      <!-- Summary Stats -->
+      <div id="trend-stats" class="grid grid-cols-3 gap-2.5">
+        <div class="bg-ios-card border border-ios-border/60 rounded-2xl p-3 text-center">
+          <p class="text-[11px] text-ios-gray font-medium">Latest</p>
+          <p id="stat-latest" class="text-base font-bold mt-0.5">--</p>
+        </div>
+        <div class="bg-ios-card border border-ios-border/60 rounded-2xl p-3 text-center">
+          <p class="text-[11px] text-ios-gray font-medium">All-Time Best</p>
+          <p id="stat-best" class="text-base font-bold text-ios-green mt-0.5">--</p>
+        </div>
+        <div class="bg-ios-card border border-ios-border/60 rounded-2xl p-3 text-center">
+          <p class="text-[11px] text-ios-gray font-medium">Data Points</p>
+          <p id="stat-count" class="text-base font-bold text-ios-blue mt-0.5">0</p>
+        </div>
+      </div>
+
+      <!-- Chart Container -->
+      <div class="bg-ios-card border border-ios-border/60 rounded-2xl p-4">
+        <div class="relative h-64 w-full">
+          <canvas id="trends-canvas"></canvas>
+        </div>
+        <p id="trends-empty-msg" class="hidden text-center text-xs text-ios-gray py-8">Log at least 1 session for this exercise to plot your progression curve.</p>
+      </div>
+    </section>
+
+    <!-- ==================== DATA TAB ==================== -->
+    <section id="tab-data" class="hidden space-y-4">
+      <!-- Storage Status -->
+      <div class="bg-ios-card border border-ios-border/60 rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-bold">Local IndexedDB Status</h2>
+          <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-ios-green bg-ios-green/15 px-2.5 py-1 rounded-full">
+            <span class="w-2 h-2 rounded-full bg-ios-green"></span> Active
+          </span>
+        </div>
+        <div class="grid grid-cols-2 gap-3 pt-1">
+          <div class="bg-black/60 border border-ios-border/50 rounded-xl p-3">
+            <p class="text-xs text-ios-gray">Saved Sessions</p>
+            <p id="data-session-count" class="text-2xl font-bold mt-0.5">0</p>
+          </div>
+          <div class="bg-black/60 border border-ios-border/50 rounded-xl p-3">
+            <p class="text-xs text-ios-gray">Database Engine</p>
+            <p class="text-sm font-bold mt-2 text-ios-blue">IndexedDB v1</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- iOS Safari Persistence Warning -->
+      <div class="bg-ios-orange/10 border border-ios-orange/30 rounded-2xl p-4 space-y-1.5">
+        <div class="flex items-center gap-2 text-ios-orange font-bold text-xs uppercase tracking-wider">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+          </svg>
+          iPhone Safari Data Protection
+        </div>
+        <p class="text-xs text-white/80 leading-relaxed">
+          iOS Safari may purge local IndexedDB data if a site is unopened for 7 days. Tap Safari's <strong>Share</strong> button and select <strong>Add to Home Screen</strong> to lock in persistent storage, and export a JSON backup weekly.
+        </p>
+      </div>
+
+      <!-- Backup & Export Actions -->
+      <div class="bg-ios-card border border-ios-border/60 rounded-2xl divide-y divide-ios-border/60 overflow-hidden">
+        <button onclick="exportJSON()" class="w-full px-4 py-4 flex items-center justify-between hover:bg-ios-elevated/60 active:bg-ios-elevated transition text-left">
+          <div>
+            <p class="text-sm font-semibold text-white">Export JSON Backup</p>
+            <p class="text-xs text-ios-gray">Full database snapshot for iCloud / Files</p>
+          </div>
+          <span class="text-ios-blue text-xs font-bold">Export</span>
+        </button>
+
+        <label class="w-full px-4 py-4 flex items-center justify-between hover:bg-ios-elevated/60 active:bg-ios-elevated transition cursor-pointer">
+          <div>
+            <p class="text-sm font-semibold text-white">Import JSON Backup</p>
+            <p class="text-xs text-ios-gray">Restore or merge saved sessions</p>
+          </div>
+          <span class="text-ios-blue text-xs font-bold">Import</span>
+          <input id="import-json-input" type="file" accept=".json,application/json" onchange="importJSON(event)" class="hidden" />
+        </label>
+
+        <button onclick="exportCSV()" class="w-full px-4 py-4 flex items-center justify-between hover:bg-ios-elevated/60 active:bg-ios-elevated transition text-left">
+          <div>
+            <p class="text-sm font-semibold text-white">Export CSV Spreadsheet</p>
+            <p class="text-xs text-ios-gray">Open directly in Google Sheets or Excel</p>
+          </div>
+          <span class="text-ios-green text-xs font-bold">CSV</span>
+        </button>
+
+        <button onclick="promptClearDatabase()" class="w-full px-4 py-4 flex items-center justify-between hover:bg-ios-red/10 active:bg-ios-red/20 transition text-left">
+          <div>
+            <p class="text-sm font-semibold text-ios-red">Clear Local Database</p>
+            <p class="text-xs text-ios-gray">Permanently wipe all saved sessions</p>
+          </div>
+          <span class="text-ios-red text-xs font-bold">Wipe</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Floating Rest Timer Drawer -->
+  <div id="timer-drawer" class="hidden fixed bottom-20 left-4 right-4 max-w-lg mx-auto z-40 bg-ios-elevated/95 backdrop-blur-xl border border-ios-border rounded-2xl p-4 shadow-2xl">
+    <div class="flex items-center justify-between mb-3">
+      <div class="flex items-center gap-2">
+        <span class="text-xs font-bold uppercase tracking-wider text-ios-gray">Rest Timer</span>
+        <span id="timer-display" class="text-2xl font-mono font-bold text-white ml-2">02:00</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="timer-start-btn" onclick="toggleTimerRunning()" class="bg-ios-blue text-white text-xs font-bold px-3.5 py-1.5 rounded-xl active:scale-95 transition">Start</button>
+        <button onclick="resetTimer()" class="bg-black/60 text-ios-gray hover:text-white text-xs font-semibold px-3 py-1.5 rounded-xl border border-ios-border/60">Reset</button>
+        <button onclick="toggleTimerDrawer()" class="text-ios-gray hover:text-white p-1">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="grid grid-cols-4 gap-2">
+      <button onclick="setTimerPreset(60)" class="bg-black/60 hover:bg-black border border-ios-border/60 rounded-xl py-2 text-xs font-semibold text-white active:scale-95 transition">60s</button>
+      <button onclick="setTimerPreset(90)" class="bg-black/60 hover:bg-black border border-ios-border/60 rounded-xl py-2 text-xs font-semibold text-white active:scale-95 transition">90s</button>
+      <button onclick="setTimerPreset(120)" class="bg-black/60 hover:bg-black border border-ios-border/60 rounded-xl py-2 text-xs font-semibold text-white active:scale-95 transition">2m</button>
+      <button onclick="setTimerPreset(180)" class="bg-black/60 hover:bg-black border border-ios-border/60 rounded-xl py-2 text-xs font-semibold text-white active:scale-95 transition">3m</button>
+    </div>
+  </div>
+
+  <!-- Bottom Tab Navigation (iOS Style) -->
+  <nav class="fixed bottom-0 left-0 right-0 z-30 bg-black/85 backdrop-blur-xl border-t border-ios-border/60 pb-safe pt-2 px-2">
+    <div class="max-w-lg mx-auto grid grid-cols-4 gap-1">
+      <button onclick="switchTab('train')" id="nav-train" class="nav-btn flex flex-col items-center gap-1 py-1 text-ios-blue">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+        </svg>
+        <span class="text-[10px] font-semibold">Train</span>
+      </button>
+      <button onclick="switchTab('history')" id="nav-history" class="nav-btn flex flex-col items-center gap-1 py-1 text-ios-gray">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        <span class="text-[10px] font-semibold">History</span>
+      </button>
+      <button onclick="switchTab('trends')" id="nav-trends" class="nav-btn flex flex-col items-center gap-1 py-1 text-ios-gray">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"/>
+        </svg>
+        <span class="text-[10px] font-semibold">Trends</span>
+      </button>
+      <button onclick="switchTab('data')" id="nav-data" class="nav-btn flex flex-col items-center gap-1 py-1 text-ios-gray">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"/>
+        </svg>
+        <span class="text-[10px] font-semibold">Data</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Custom Toast Notification -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden bg-ios-elevated border border-ios-border text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-2xl transition-all"></div>
+
+  <!-- Custom Confirmation Modal (No browser confirm/alert) -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-ios-card border border-ios-border rounded-2xl max-w-xs w-full p-5 space-y-4 shadow-2xl">
+      <h3 id="modal-title" class="text-base font-bold text-white">Confirm Action</h3>
+      <p id="modal-message" class="text-xs text-ios-gray leading-relaxed"></p>
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button onclick="closeModal()" class="bg-ios-elevated text-white text-xs font-semibold py-2.5 rounded-xl">Cancel</button>
+        <button id="modal-confirm-btn" class="bg-ios-red text-white text-xs font-bold py-2.5 rounded-xl">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. HYBRID ATHLETE WORKOUT PROTOCOL (7-DAY DUP + OPTIONAL POSTURAL C)
+       ========================================================================= */
+    const WORKOUT_PLAN = [
+      {
+        id: 'mon',
+        shortLabel: 'Mon',
+        dayName: 'Monday',
+        title: 'Lower Body A',
+        focus: 'Heavy Quad/Glute & Hypertrophy Hamstring',
+        type: 'lifting',
+        exercises: [
+          { id: 'back_squat', gym: 'Barbell Back Squat', home: 'Bulgarian Split Squats', sets: 3, reps: '6-8', rir: '1-2', note: 'Traditional straight sets, 2-3m rest. Neutral cervical spine.' },
+          { id: 'hamstring_curl', gym: 'Seated Hamstring Curl', home: 'Slider Hamstring Curls', sets: 3, reps: '10-12', rir: '1-2', note: '' },
+          { id: 'leg_extension', gym: 'Leg Extension Machine', home: 'Reverse Nordic Curls', sets: 2, reps: '10-12', rir: '1-2', note: '' },
+          { id: 'standing_calf', gym: 'Standing Calf Raises', home: 'Single-Leg Deficit Calf Raises', sets: 3, reps: '10-12', rir: '1-2', note: '' }
+        ]
+      },
+      {
+        id: 'tue',
+        shortLabel: 'Tue',
+        dayName: 'Tuesday',
+        title: 'Upper Body A',
+        focus: 'Heavy Push / Hypertrophy Pull',
+        type: 'lifting',
+        exercises: [
+          { id: 'incline_db_press', gym: 'Incline Dumbbell Press', home: 'Incline Dumbbell Press', superset: 'Superset 1', sets: 3, reps: '6-8', rir: '1-2', note: '' },
+          { id: 'seated_cable_row', gym: 'Seated Cable Row', home: 'Resistance Band Row', superset: 'Superset 1', sets: 3, reps: '10-12', rir: '1-2', note: 'Hold squeeze 2s.' },
+          { id: 'seated_db_ohp', gym: 'Seated Dumbbell Overhead Press', home: 'Seated Dumbbell Overhead Press', sets: 2, reps: '6-8', rir: '1-2', note: '' },
+          { id: 'face_pulls', gym: 'Cable Face Pulls', home: 'Band Pull-Aparts', sets: 3, reps: '12-15', rir: '1-2', note: 'Pull hands apart to ears.' },
+          { id: 'bicep_curls', gym: 'Dumbbell Bicep Curls', home: 'Resistance Band Bicep Curls', sets: 2, reps: '10-12', rir: '1-2', note: '' }
+        ]
+      },
+      {
+        id: 'wed',
+        shortLabel: 'Wed',
+        dayName: 'Wednesday',
+        title: '5km Run (Zone 2)',
+        focus: 'Aerobic Base • Separated 24h from Heavy Lifting',
+        type: 'run',
+        runId: 'run_5k'
+      },
+      {
+        id: 'thu',
+        shortLabel: 'Thu',
+        dayName: 'Thursday',
+        title: 'Lower Body B',
+        focus: 'Heavy Posterior / Hypertrophy Quad',
+        type: 'lifting',
+        exercises: [
+          { id: 'rdl', gym: 'Romanian Deadlift (RDL)', home: 'Backpack Single-Leg RDL', sets: 3, reps: '6-8', rir: '1-2', note: 'Traditional straight sets, 2-3m rest.' },
+          { id: 'bss', gym: 'Bulgarian Split Squats', home: 'Bulgarian Split Squats', sets: 2, reps: '8-10 /leg', rir: '1-2', note: '' },
+          { id: 'leg_press', gym: 'Leg Press Machine', home: 'Sissy Squats', sets: 3, reps: '10-12', rir: '1-2', note: '' },
+          { id: 'seated_calf', gym: 'Seated Calf Raises', home: 'Bent-Knee Single-Leg Calf Raises', sets: 3, reps: '12-15', rir: '1-2', note: '' }
+        ]
+      },
+      {
+        id: 'fri',
+        shortLabel: 'Fri',
+        dayName: 'Friday',
+        title: 'Upper Body B',
+        focus: 'Heavy Pull / Hypertrophy Push',
+        type: 'lifting',
+        exercises: [
+          { id: 'pull_ups', gym: 'Weighted Pull-Ups', home: 'Pull-Ups', superset: 'Superset 1', sets: 3, reps: '6-8', rir: '1-2', note: '' },
+          { id: 'flat_db_bench', gym: 'Flat Dumbbell Bench Press', home: 'Push-Ups', superset: 'Superset 1', sets: 3, reps: '8-10', rir: '1-2', note: '' },
+          { id: 'barbell_row', gym: 'Barbell Row', home: 'Backpack Bent-Over Row', sets: 3, reps: '6-8', rir: '1-2', note: '' },
+          { id: 'lateral_raises', gym: 'Dumbbell Lateral Raises', home: 'Resistance Band Lateral Raises', sets: 2, reps: '12-15', rir: '1-2', note: '' },
+          { id: 'triceps_pushdown', gym: 'Triceps Cable Pushdowns', home: 'Overhead Triceps Extension', sets: 2, reps: '10-12', rir: '1-2', note: '' },
+          { id: 'prone_y_raise', gym: 'Incline Prone Y-Raise', home: 'Prone Y-Raise', sets: 2, reps: '12-15', rir: '1-2', note: '5-10 lbs, 2s hold.' }
+        ]
+      },
+      {
+        id: 'sat',
+        shortLabel: 'Sat',
+        dayName: 'Saturday',
+        title: '5km Run (Zone 2)',
+        focus: 'Aerobic Base • Conversational Pace',
+        type: 'run',
+        runId: 'run_5k'
+      },
+      {
+        id: 'opt',
+        shortLabel: 'Opt C',
+        dayName: 'Optional',
+        title: 'Upper Body C',
+        focus: 'Postural Restoration • 3-4 RIR (Active Recovery)',
+        type: 'lifting',
+        exercises: [
+          { id: 'wall_angels', gym: 'Wall Angels', home: 'Wall Angels', sets: 3, reps: '12-15', rir: '3-4', note: 'Keep wrists & elbows flat against wall.' },
+          { id: 'band_pull_aparts', gym: 'Band Pull-Aparts', home: 'Band Pull-Aparts', sets: 3, reps: '15-20', rir: '3-4', note: 'Shoulders down away from ears.' },
+          { id: 'scapular_pullups', gym: 'Scapular Pull-Ups', home: 'Scapular Pull-Ups', sets: 3, reps: '10-12', rir: '3-4', note: '2s isometric hold at top.' },
+          { id: 'opt_y_raise', gym: 'Incline Prone Y-Raises', home: 'Incline Prone Y-Raises', sets: 3, reps: '12-15', rir: '3-4', note: 'Light weight, isolate lower traps.' },
+          { id: 'pallof_press', gym: 'Pallof Press', home: 'Pallof Press', sets: 3, reps: '10 /side', rir: '3-4', note: 'Anti-rotational core stability.' }
+        ]
+      }
+    ];
+
+    /* =========================================================================
+       2. INDEXEDDB LOCAL DATABASE ENGINE
+       ========================================================================= */
+    const DB_NAME = 'HybridAthleteDB';
+    const DB_VERSION = 1;
+    const STORE_NAME = 'sessions';
+
+    const LocalDB = {
+      db: null,
+      async init() {
+        return new Promise((resolve, reject) => {
+          const req = indexedDB.open(DB_NAME, DB_VERSION);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(STORE_NAME)) {
+              const store = db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+              store.createIndex('timestamp', 'timestamp', { unique: false });
+            }
+          };
+          req.onsuccess = (e) => {
+            this.db = e.target.result;
+            resolve(this.db);
+          };
+          req.onerror = (e) => reject(e.target.error);
+        });
+      },
+      async saveSession(session) {
+        return new Promise((resolve, reject) => {
+          const tx = this.db.transaction(STORE_NAME, 'readwrite');
+          tx.objectStore(STORE_NAME).put(session);
+          tx.oncomplete = () => resolve(session);
+          tx.onerror = (e) => reject(e.target.error);
+        });
+      },
+      async getAllSessions() {
+        return new Promise((resolve, reject) => {
+          const tx = this.db.transaction(STORE_NAME, 'readonly');
+          const req = tx.objectStore(STORE_NAME).getAll();
+          req.onsuccess = () => {
+            const sorted = (req.result || []).sort((a, b) => b.timestamp - a.timestamp);
+            resolve(sorted);
+          };
+          req.onerror = (e) => reject(e.target.error);
+        });
+      },
+      async deleteSession(id) {
+        return new Promise((resolve, reject) => {
+          const tx = this.db.transaction(STORE_NAME, 'readwrite');
+          tx.objectStore(STORE_NAME).delete(id);
+          tx.oncomplete = () => resolve();
+          tx.onerror = (e) => reject(e.target.error);
+        });
+      },
+      async clearAll() {
+        return new Promise((resolve, reject) => {
+          const tx = this.db.transaction(STORE_NAME, 'readwrite');
+          tx.objectStore(STORE_NAME).clear();
+          tx.oncomplete = () => resolve();
+          tx.onerror = (e) => reject(e.target.error);
+        });
+      }
+    };
+
+    /* =========================================================================
+       3. APP STATE & INITIALIZATION
+       ========================================================================= */
+    let currentTab = 'train';
+    let selectedDayId = 'mon';
+    let workoutMode = 'gym'; // 'gym' | 'home'
+    let allSessions = [];
+    let trendMetric = 'maxWeight'; // 'maxWeight' | 'est1RM'
+    let trendsChart = null;
+    let pendingModalAction = null;
+
+    // Rest Timer State
+    let timerSeconds = 120;
+    let timerRemaining = 120;
+    let timerInterval = null;
+    let timerRunning = false;
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      try {
+        await LocalDB.init();
+        allSessions = await LocalDB.getAllSessions();
+        // Auto-select today's day of week (Mon=1 .. Sat=6, Sun defaults to Mon)
+        const dow = new Date().getDay();
+        const dowMap = { 1: 'mon', 2: 'tue', 3: 'wed', 4: 'thu', 5: 'fri', 6: 'sat' };
+        if (dowMap[dow]) selectedDayId = dowMap[dow];
+
+        renderDaySelector();
+        renderActiveWorkout();
+        populateTrendsDropdown();
+        updateDataTabStats();
+      } catch (err) {
+        showToast('IndexedDB Error: ' + err.message, true);
+      }
+    });
+
+    /* =========================================================================
+       4. NAVIGATION & UI HELPERS
+       ========================================================================= */
+    function switchTab(tab) {
+      currentTab = tab;
+      ['train', 'history', 'trends', 'data'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+        const navBtn = document.getElementById(`nav-${t}`);
+        navBtn.classList.toggle('text-ios-blue', t === tab);
+        navBtn.classList.toggle('text-ios-gray', t !== tab);
+      });
+
+      const titles = {
+        train: ['Train', 'Hybrid DUP • 1–2 RIR Protocol'],
+        history: ['History', 'Local IndexedDB Workout Log'],
+        trends: ['Trends', 'Progressive Overload & Aerobic Curve'],
+        data: ['Data', 'Local Storage & Backup Tools']
+      };
+      document.getElementById('header-title').textContent = titles[tab][0];
+      document.getElementById('header-subtitle').textContent = titles[tab][1];
+
+      if (tab === 'history') renderHistory();
+      if (tab === 'trends') renderTrendsChart();
+      if (tab === 'data') updateDataTabStats();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function showToast(msg, isError = false) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.className = `fixed top-16 left-1/2 -translate-x-1/2 z-50 text-xs font-semibold px-4 py-2.5 rounded-full shadow-2xl border ${
+        isError ? 'bg-ios-red/90 border-ios-red text-white' : 'bg-ios-elevated border-ios-border text-white'
+      }`;
+      toast.classList.remove('hidden');
+      clearTimeout(toast._timeout);
+      toast._timeout = setTimeout(() => toast.classList.add('hidden'), 2800);
+    }
+
+    function openModal(title, message, onConfirm) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-message').textContent = message;
+      pendingModalAction = onConfirm;
+      document.getElementById('modal-confirm-btn').onclick = async () => {
+        closeModal();
+        if (pendingModalAction) await pendingModalAction();
+      };
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+      pendingModalAction = null;
+    }
+
+    /* =========================================================================
+       5. TRAIN TAB: RENDERING & LOGGING
+       ========================================================================= */
+    function renderDaySelector() {
+      const container = document.getElementById('day-selector');
+      container.innerHTML = WORKOUT_PLAN.map(day => {
+        const active = day.id === selectedDayId;
+        return `
+          <button onclick="selectDay('${day.id}')" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold border transition active:scale-95 ${
+            active
+              ? 'bg-ios-blue border-ios-blue text-white shadow-md shadow-ios-blue/25'
+              : 'bg-ios-card border-ios-border/60 text-ios-gray hover:text-white'
+          }">
+            ${day.shortLabel}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectDay(dayId) {
+      selectedDayId = dayId;
+      renderDaySelector();
+      renderActiveWorkout();
+    }
+
+    function setWorkoutMode(mode) {
+      workoutMode = mode;
+      renderActiveWorkout();
+    }
+
+    function getPreviousExerciseData(exerciseId) {
+      for (const session of allSessions) {
+        if (session.type === 'lifting' && session.exercises) {
+          const found = session.exercises.find(e => e.exerciseId === exerciseId);
+          if (found && found.sets && found.sets.length > 0) return found.sets;
+        }
+      }
+      return null;
+    }
+
+    function getPreviousRunData() {
+      return allSessions.find(s => s.type === 'run') || null;
+    }
+
+    function renderActiveWorkout() {
+      const plan = WORKOUT_PLAN.find(d => d.id === selectedDayId);
+      document.getElementById('workout-day-badge').textContent = plan.dayName;
+      document.getElementById('workout-title').textContent = plan.title;
+      document.getElementById('workout-focus').textContent = plan.focus;
+      document.getElementById('session-notes').value = '';
+
+      // Show/Hide Gym-Home toggle
+      const toggleEl = document.getElementById('mode-toggle-container');
+      if (plan.type === 'lifting') {
+        toggleEl.classList.remove('hidden');
+        document.getElementById('btn-mode-gym').className = `px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+          workoutMode === 'gym' ? 'bg-ios-elevated text-white' : 'text-ios-gray'
+        }`;
+        document.getElementById('btn-mode-home').className = `px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+          workoutMode === 'home' ? 'bg-ios-elevated text-white' : 'text-ios-gray'
+        }`;
+      } else {
+        toggleEl.classList.add('hidden');
+      }
+
+      const container = document.getElementById('workout-exercises');
+
+      if (plan.type === 'run') {
+        const prevRun = getPreviousRunData();
+        const prevText = prevRun
+          ? `Last 5km: ${prevRun.runData.duration} mins • ${prevRun.runData.avgHr || '--'} bpm (${new Date(prevRun.timestamp).toLocaleDateString()})`
+          : 'No previous 5km run logged yet.';
+
+        container.innerHTML = `
+          <div class="bg-ios-card border border-ios-border/60 rounded-2xl p-4 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-bold text-white">5km Zone 2 Run</h3>
+              <span class="text-[11px] font-bold text-ios-green bg-ios-green/15 px-2.5 py-0.5 rounded-full">Aerobic</span>
+            </div>
+            <p class="text-xs text-ios-gray">${prevText}</p>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-ios-gray mb-1.5">Duration (mins)</label>
+                <input id="run-duration" type="number" step="0.1" inputmode="decimal" placeholder="${prevRun ? prevRun.runData.duration : '28.0'}" class="w-full bg-black border border-ios-border/80 rounded-xl px-3 py-3 text-base font-bold text-white focus:outline-none focus:border-ios-blue" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-ios-gray mb-1.5">Avg HR (bpm)</label>
+                <input id="run-hr" type="number" inputmode="numeric" placeholder="${prevRun && prevRun.runData.avgHr ? prevRun.runData.avgHr : '142'}" class="w-full bg-black border border-ios-border/80 rounded-xl px-3 py-3 text-base font-bold text-white focus:outline-none focus:border-ios-blue" />
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // Render Lifting Exercises
+      container.innerHTML = plan.exercises.map((ex, exIdx) => {
+        const displayName = workoutMode === 'gym' ? ex.gym : ex.home;
+        const prevSets = getPreviousExerciseData(ex.id);
+
+        let setsRows = '';
+        for (let s = 0; s < ex.sets; s++) {
+          const prev = prevSets && prevSets[s] ? `${prevSets[s].weight || 0}×${prevSets[s].reps || 0}` : '—';
+          const prevWeightPh = prevSets && prevSets[s] && prevSets[s].weight ? prevSets[s].weight : 'lbs';
+          const prevRepsPh = prevSets && prevSets[s] && prevSets[s].reps ? prevSets[s].reps : ex.reps.split('-')[0];
+
+          setsRows += `
+            <div class="grid grid-cols-12 gap-1.5 items-center py-1.5 set-row" data-ex-idx="${exIdx}" data-set-idx="${s}">
+              <div class="col-span-1 text-center text-xs font-bold text-ios-gray">${s + 1}</div>
+              <div class="col-span-3 text-center text-[11px] font-medium text-ios-gray truncate">${prev}</div>
+              <div class="col-span-3">
+                <input type="number" step="0.5" inputmode="decimal" placeholder="${prevWeightPh}" class="set-weight w-full bg-black border border-ios-border/70 rounded-lg py-2 px-1.5 text-center text-sm font-semibold text-white placeholder-ios-gray/50 focus:outline-none focus:border-ios-blue" />
+              </div>
+              <div class="col-span-2">
+                <input type="number" inputmode="numeric" placeholder="${prevRepsPh}" class="set-reps w-full bg-black border border-ios-border/70 rounded-lg py-2 px-1 text-center text-sm font-semibold text-white placeholder-ios-gray/50 focus:outline-none focus:border-ios-blue" />
+              </div>
+              <div class="col-span-2">
+                <input type="number" step="0.5" inputmode="decimal" placeholder="${ex.rir}" class="set-rir w-full bg-black border border-ios-border/70 rounded-lg py-2 px-1 text-center text-sm font-semibold text-white placeholder-ios-gray/50 focus:outline-none focus:border-ios-blue" />
+              </div>
+              <div class="col-span-1 flex justify-center">
+                <button type="button" onclick="toggleSetComplete(this)" class="set-check w-7 h-7 rounded-lg bg-ios-elevated border border-ios-border flex items-center justify-center text-ios-gray transition active:scale-90" data-done="false">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                </button>
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="bg-ios-card border border-ios-border/60 rounded-2xl p-4 space-y-2.5 exercise-card" data-ex-id="${ex.id}" data-ex-name="${displayName}">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h3 class="text-sm font-bold text-white">${displayName}</h3>
+                  ${ex.superset ? `<span class="text-[10px] font-bold uppercase tracking-wider text-ios-purple bg-ios-purple/15 px-2 py-0.5 rounded-full">${ex.superset}</span>` : ''}
+                </div>
+                <p class="text-[11px] text-ios-gray mt-0.5">${ex.sets} sets × ${ex.reps} reps • Target ${ex.rir} RIR</p>
+              </div>
+            </div>
+            ${ex.note ? `<p class="text-[11px] text-ios-orange/90 bg-ios-orange/10 border border-ios-orange/20 rounded-lg px-2.5 py-1.5">${ex.note}</p>` : ''}
+            
+            <!-- Column Headers -->
+            <div class="grid grid-cols-12 gap-1.5 text-[10px] font-bold uppercase tracking-wider text-ios-gray pt-1 border-b border-ios-border/40 pb-1">
+              <div class="col-span-1 text-center">Set</div>
+              <div class="col-span-3 text-center">Prev</div>
+              <div class="col-span-3 text-center">Lbs</div>
+              <div class="col-span-2 text-center">Reps</div>
+              <div class="col-span-2 text-center">RIR</div>
+              <div class="col-span-1 text-center">✓</div>
+            </div>
+            <div class="divide-y divide-ios-border/30">${setsRows}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleSetComplete(btn) {
+      const isDone = btn.dataset.done === 'true';
+      btn.dataset.done = (!isDone).toString();
+      if (!isDone) {
+        btn.classList.remove('bg-ios-elevated', 'border-ios-border', 'text-ios-gray');
+        btn.classList.add('bg-ios-green', 'border-ios-green', 'text-black');
+      } else {
+        btn.classList.add('bg-ios-elevated', 'border-ios-border', 'text-ios-gray');
+        btn.classList.remove('bg-ios-green', 'border-ios-green', 'text-black');
+      }
+    }
+
+    async function finishAndSaveWorkout() {
+      const plan = WORKOUT_PLAN.find(d => d.id === selectedDayId);
+      const notes = document.getElementById('session-notes').value.trim();
+
+      const session = {
+        id: 'sess_' + Date.now(),
+        timestamp: Date.now(),
+        dayId: plan.id,
+        dayName: plan.dayName,
+        title: plan.title,
+        type: plan.type,
+        mode: plan.type === 'lifting' ? workoutMode : 'outdoor',
+        notes: notes
+      };
+
+      if (plan.type === 'run') {
+        const duration = parseFloat(document.getElementById('run-duration').value);
+        const avgHr = parseInt(document.getElementById('run-hr').value, 10) || null;
+        if (!duration || duration <= 0) {
+          showToast('Enter your 5km run duration (mins) to save.', true);
+          return;
+        }
+        session.runData = { duration, avgHr };
+      } else {
+        const cards = document.querySelectorAll('.exercise-card');
+        const loggedExercises = [];
+        let hasAnyData = false;
+
+        cards.forEach(card => {
+          const exId = card.dataset.exId;
+          const exName = card.dataset.exName;
+          const rows = card.querySelectorAll('.set-row');
+          const sets = [];
+
+          rows.forEach((row, idx) => {
+            const w = parseFloat(row.querySelector('.set-weight').value);
+            const r = parseInt(row.querySelector('.set-reps').value, 10);
+            const rir = parseFloat(row.querySelector('.set-rir').value);
+            const done = row.querySelector('.set-check').dataset.done === 'true';
+
+            if (!isNaN(w) || !isNaN(r) || done) {
+              hasAnyData = true;
+              sets.push({
+                set: idx + 1,
+                weight: isNaN(w) ? 0 : w,
+                reps: isNaN(r) ? 0 : r,
+                rir: isNaN(rir) ? null : rir,
+                done
+              });
+            }
+          });
+
+          if (sets.length > 0) {
+            loggedExercises.push({ exerciseId: exId, name: exName, sets });
+          }
+        });
+
+        if (!hasAnyData) {
+          showToast('Log at least one set before saving.', true);
+          return;
+        }
+        session.exercises = loggedExercises;
+      }
+
+      try {
+        await LocalDB.saveSession(session);
+        allSessions = await LocalDB.getAllSessions();
+        showToast('Workout saved to IndexedDB!');
+        renderActiveWorkout(); // Refresh placeholders with new PRs/prev data
+        updateDataTabStats();
+      } catch (err) {
+        showToast('Failed to save: ' + err.message, true);
+      }
+    }
+
+    /* =========================================================================
+       6. HISTORY TAB
+       ========================================================================= */
+    function renderHistory() {
+      const listEl = document.getElementById('history-list');
+      document.getElementById('history-count').textContent = `${allSessions.length} logged session${allSessions.length === 1 ? '' : 's'}`;
+
+      if (allSessions.length === 0) {
+        listEl.innerHTML = `
+          <div class="bg-ios-card border border-ios-border/60 rounded-2xl p-8 text-center space-y-2">
+            <p class="text-sm font-semibold text-white">No workouts logged yet</p>
+            <p class="text-xs text-ios-gray">Complete a session in the Train tab to build your local history.</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = allSessions.map(s => {
+        const dateStr = new Date(s.timestamp).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+        const timeStr = new Date(s.timestamp).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+
+        let summaryBadge = '';
+        let detailsHtml = '';
+
+        if (s.type === 'run') {
+          summaryBadge = `<span class="text-xs font-bold text-ios-green">${s.runData.duration} min • ${s.runData.avgHr || '--'} bpm</span>`;
+          detailsHtml = `
+            <div class="text-xs text-white/80 space-y-1">
+              <p><strong>Distance:</strong> 5.0 km (Zone 2)</p>
+              <p><strong>Duration:</strong> ${s.runData.duration} mins</p>
+              <p><strong>Average HR:</strong> ${s.runData.avgHr ? s.runData.avgHr + ' bpm' : 'Not recorded'}</p>
+            </div>
+          `;
+        } else {
+          let totalVol = 0;
+          let totalSets = 0;
+          s.exercises.forEach(ex => {
+            ex.sets.forEach(st => {
+              totalVol += (st.weight || 0) * (st.reps || 0);
+              totalSets++;
+            });
+          });
+          summaryBadge = `<span class="text-xs font-semibold text-ios-gray">${totalSets} sets • ${totalVol.toLocaleString()} lbs</span>`;
+
+          detailsHtml = s.exercises.map(ex => `
+            <div class="py-2 border-b border-ios-border/30 last:border-0">
+              <p class="text-xs font-bold text-white mb-1">${ex.name}</p>
+              <div class="flex flex-wrap gap-1.5">
+                ${ex.sets.map(st => `
+                  <span class="text-[11px] bg-black/70 border border-ios-border/60 px-2 py-0.5 rounded-md text-white/90">
+                    ${st.weight}lb × ${st.reps}${st.rir !== null ? ` <span class="text-ios-gray">(${st.rir} RIR)</span>` : ''}
+                  </span>
+                `).join('')}
+              </div>
+            </div>
+          `).join('');
+        }
+
+        return `
+          <div class="bg-ios-card border border-ios-border/60 rounded-2xl overflow-hidden">
+            <button onclick="toggleHistoryCard('${s.id}')" class="w-full p-4 flex items-center justify-between text-left active:bg-ios-elevated/50 transition">
+              <div>
+                <div class="flex items-center gap-2">
+                  <h3 class="text-sm font-bold text-white">${s.title}</h3>
+                  ${s.type === 'lifting' ? `<span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-ios-elevated text-ios-gray">${s.mode}</span>` : ''}
+                </div>
+                <p class="text-[11px] text-ios-gray mt-0.5">${dateStr} at ${timeStr}</p>
+              </div>
+              <div class="text-right flex items-center gap-2">
+                ${summaryBadge}
+                <svg class="w-4 h-4 text-ios-gray" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+              </div>
+            </button>
+            <div id="hist-body-${s.id}" class="hidden px-4 pb-4 pt-1 border-t border-ios-border/40 space-y-3">
+              ${detailsHtml}
+              ${s.notes ? `<p class="text-xs text-ios-gray italic bg-black/40 p-2.5 rounded-xl">"${s.notes}"</p>` : ''}
+              <div class="pt-1 flex justify-end">
+                <button onclick="promptDeleteSession('${s.id}')" class="text-xs font-semibold text-ios-red hover:underline px-2 py-1">Delete Entry</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleHistoryCard(id) {
+      document.getElementById(`hist-body-${id}`).classList.toggle('hidden');
+    }
+
+    function promptDeleteSession(id) {
+      openModal('Delete Workout?', 'This will permanently remove this session from your local IndexedDB.', async () => {
+        await LocalDB.deleteSession(id);
+        allSessions = await LocalDB.getAllSessions();
+        renderHistory();
+        updateDataTabStats();
+        showToast('Session deleted.');
+      });
+    }
+
+    /* =========================================================================
+       7. TRENDS TAB (CHART.JS)
+       ========================================================================= */
+    function populateTrendsDropdown() {
+      const select = document.getElementById('trend-exercise-select');
+      const options = [{ id: 'run_5k', label: '5km Run (Zone 2 Duration)' }];
+      const seen = new Set();
+
+      WORKOUT_PLAN.forEach(day => {
+        if (day.type === 'lifting') {
+          day.exercises.forEach(ex => {
+            if (!seen.has(ex.id)) {
+              seen.add(ex.id);
+              options.push({ id: ex.id, label: `${ex.gym} / ${ex.home}` });
+            }
+          });
+        }
+      });
+
+      select.innerHTML = options.map(o => `<option value="${o.id}">${o.label}</option>`).join('');
+      select.value = 'back_squat';
+      setTrendMetric('maxWeight');
+    }
+
+    function setTrendMetric(metric) {
+      trendMetric = metric;
+      document.getElementById('btn-metric-max').className = `py-1.5 rounded-lg text-xs font-semibold transition ${
+        metric === 'maxWeight' ? 'bg-ios-elevated text-white' : 'text-ios-gray'
+      }`;
+      document.getElementById('btn-metric-1rm').className = `py-1.5 rounded-lg text-xs font-semibold transition ${
+        metric === 'est1RM' ? 'bg-ios-elevated text-white' : 'text-ios-gray'
+      }`;
+      renderTrendsChart();
+    }
+
+    function renderTrendsChart() {
+      const selectedId = document.getElementById('trend-exercise-select').value;
+      const isRun = selectedId === 'run_5k';
+      document.getElementById('trend-metric-toggle').classList.toggle('hidden', isRun);
+
+      // Extract chronological data points (oldest -> newest)
+      const chronological = [...allSessions].reverse();
+      const labels = [];
+      const values = [];
+
+      chronological.forEach(s => {
+        const d = new Date(s.timestamp).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+        if (isRun && s.type === 'run' && s.runData?.duration) {
+          labels.push(d);
+          values.push(s.runData.duration);
+        } else if (!isRun && s.type === 'lifting' && s.exercises) {
+          const ex = s.exercises.find(e => e.exerciseId === selectedId);
+          if (ex && ex.sets.length > 0) {
+            let bestVal = 0;
+            ex.sets.forEach(st => {
+              const w = st.weight || 0;
+              const r = st.reps || 0;
+              const val = trendMetric === 'est1RM' ? Math.round(w * (1 + r / 30)) : w;
+              if (val > bestVal) bestVal = val;
+            });
+            labels.push(d);
+            values.push(bestVal);
+          }
+        }
+      });
+
+      // Update Summary Stats
+      const unit = isRun ? 'm' : ' lbs';
+      document.getElementById('stat-count').textContent = values.length;
+      if (values.length > 0) {
+        const latest = values[values.length - 1];
+        const best = isRun ? Math.min(...values) : Math.max(...values);
+        document.getElementById('stat-latest').textContent = `${latest}${unit}`;
+        document.getElementById('stat-best').textContent = `${best}${unit}`;
+      } else {
+        document.getElementById('stat-latest').textContent = '--';
+        document.getElementById('stat-best').textContent = '--';
+      }
+
+      const canvas = document.getElementById('trends-canvas');
+      const emptyMsg = document.getElementById('trends-empty-msg');
+
+      if (trendsChart) {
+        trendsChart.destroy();
+        trendsChart = null;
+      }
+
+      if (values.length === 0) {
+        canvas.classList.add('hidden');
+        emptyMsg.classList.remove('hidden');
+        return;
+      }
+
+      canvas.classList.remove('hidden');
+      emptyMsg.classList.add('hidden');
+
+      const ctx = canvas.getContext('2d');
+      trendsChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [{
+            label: isRun ? '5km Time (mins)' : (trendMetric === 'est1RM' ? 'Est. 1RM (lbs)' : 'Max Weight (lbs)'),
+            data: values,
+            borderColor: isRun ? '#30D158' : '#0A84FF',
+            backgroundColor: isRun ? 'rgba(48, 209, 88, 0.15)' : 'rgba(10, 132, 255, 0.15)',
+            borderWidth: 2.5,
+            pointBackgroundColor: '#FFFFFF',
+            pointRadius: 4,
+            tension: 0.3,
+            fill: true
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false }
+          },
+          scales: {
+            x: {
+              grid: { color: 'rgba(255,255,255,0.06)' },
+              ticks: { color: '#8E8E93', font: { size: 11 } }
+            },
+            y: {
+              grid: { color: 'rgba(255,255,255,0.06)' },
+              ticks: { color: '#8E8E93', font: { size: 11 } }
+            }
+          }
+        }
+      });
+    }
+
+    /* =========================================================================
+       8. REST TIMER (WITH WEB AUDIO BEEP)
+       ========================================================================= */
+    function toggleTimerDrawer() {
+      document.getElementById('timer-drawer').classList.toggle('hidden');
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60).toString().padStart(2, '0');
+      const s = (sec % 60).toString().padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function updateTimerUI() {
+      const formatted = formatTime(timerRemaining);
+      document.getElementById('timer-display').textContent = formatted;
+      document.getElementById('header-timer-badge').textContent = timerRunning ? formatted : 'Timer';
+      document.getElementById('timer-start-btn').textContent = timerRunning ? 'Pause' : 'Start';
+    }
+
+    function setTimerPreset(sec) {
+      clearInterval(timerInterval);
+      timerRunning = false;
+      timerSeconds = sec;
+      timerRemaining = sec;
+      updateTimerUI();
+      toggleTimerRunning();
+    }
+
+    function toggleTimerRunning() {
+      if (timerRunning) {
+        clearInterval(timerInterval);
+        timerRunning = false;
+      } else {
+        if (timerRemaining <= 0) timerRemaining = timerSeconds;
+        timerRunning = true;
+        timerInterval = setInterval(() => {
+          timerRemaining--;
+          updateTimerUI();
+          if (timerRemaining <= 0) {
+            clearInterval(timerInterval);
+            timerRunning = false;
+            updateTimerUI();
+            playBeep();
+            showToast('Rest complete — hit your next set!');
+          }
+        }, 1000);
+      }
+      updateTimerUI();
+    }
+
+    function resetTimer() {
+      clearInterval(timerInterval);
+      timerRunning = false;
+      timerRemaining = timerSeconds;
+      updateTimerUI();
+    }
+
+    function playBeep() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.25);
+      } catch (e) {}
+    }
+
+    /* =========================================================================
+       9. DATA TAB: EXPORT JSON, IMPORT JSON, EXPORT CSV, CLEAR DB
+       ========================================================================= */
+    function updateDataTabStats() {
+      document.getElementById('data-session-count').textContent = allSessions.length;
+    }
+
+    function downloadFile(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportJSON() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        app: 'HybridAthleteTracker',
+        sessions: allSessions
+      };
+      downloadFile(JSON.stringify(payload, null, 2), `hybrid_tracker_backup_${new Date().toISOString().slice(0,10)}.json`, 'application/json');
+      showToast('JSON backup exported.');
+    }
+
+    async function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        const sessionsToImport = Array.isArray(parsed) ? parsed : parsed.sessions;
+        if (!Array.isArray(sessionsToImport)) throw new Error('Invalid backup format.');
+
+        for (const s of sessionsToImport) {
+          if (s.id && s.timestamp) await LocalDB.saveSession(s);
+        }
+        allSessions = await LocalDB.getAllSessions();
+        updateDataTabStats();
+        renderActiveWorkout();
+        showToast(`Imported ${sessionsToImport.length} sessions.`);
+      } catch (err) {
+        showToast('Import failed: ' + err.message, true);
+      } finally {
+        event.target.value = '';
+      }
+    }
+
+    function exportCSV() {
+      const rows = [['Date', 'Day', 'Workout', 'Mode', 'Exercise', 'Set', 'Weight (lbs)', 'Reps', 'RIR', 'Run Duration (min)', 'Avg HR (bpm)', 'Notes']];
+      allSessions.forEach(s => {
+        const date = new Date(s.timestamp).toISOString().slice(0, 10);
+        const safeNotes = `"${(s.notes || '').replace(/"/g, '""')}"`;
+        if (s.type === 'run') {
+          rows.push([date, s.dayName, s.title, 'Outdoor', '5km Zone 2 Run', '', '', '', '', s.runData.duration, s.runData.avgHr || '', safeNotes]);
+        } else {
+          s.exercises.forEach(ex => {
+            ex.sets.forEach(st => {
+              rows.push([date, s.dayName, s.title, s.mode, `"${ex.name}"`, st.set, st.weight, st.reps, st.rir ?? '', '', '', safeNotes]);
+            });
+          });
+        }
+      });
+      const csvString = rows.map(r => r.join(',')).join('\n');
+      downloadFile(csvString, `hybrid_athlete_log_${new Date().toISOString().slice(0,10)}.csv`, 'text/csv');
+      showToast('CSV spreadsheet exported.');
+    }
+
+    function promptClearDatabase() {
+      openModal('Clear All Local Data?', 'This will permanently erase every workout stored in IndexedDB. Export a JSON backup first if you want to keep your history.', async () => {
+        await LocalDB.clearAll();
+        allSessions = [];
+        updateDataTabStats();
+        renderActiveWorkout();
+        showToast('Local database cleared.');
+      });
+    }
+  </script>
+</body>
+</html>
