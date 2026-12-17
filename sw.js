@@ -1,6 +1,6 @@
 /* Offline support: serve the app from cache instantly, refresh it in the background.
    Bump CACHE when the asset list changes. */
-const CACHE = 'hybridlog-v2';
+const CACHE = 'hybridlog-v3';
 const ASSETS = [
   './',
   './index.html',
