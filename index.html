@@ -2,103 +2,36 @@
 <html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  
-  <!-- iOS PWA Meta Tags -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="format-detection" content="telephone=no" />
+
+  <!-- Home Screen web app -->
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="HybridLog" />
   <meta name="theme-color" content="#000000" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png" />
   <title>Hybrid Athlete Tracker</title>
 
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Chart.js for Trends -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <!-- Inter Font -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', 'sans-serif'],
-          },
-          colors: {
-            ios: {
-              bg: '#000000',
-              card: '#1C1C1E',
-              elevated: '#2C2C2E',
-              border: '#38383A',
-              blue: '#0A84FF',
-              green: '#30D158',
-              orange: '#FF9F0A',
-              red: '#FF453A',
-              purple: '#BF5AF2',
-              gray: '#8E8E93',
-            }
-          }
-        }
-      }
-    };
-  </script>
-
-  <style>
-    /* iOS Safe Area & Native Feel */
-    :root {
-      --sat: env(safe-area-inset-top, 0px);
-      --sab: env(safe-area-inset-bottom, 0px);
-    }
-    html, body {
-      background-color: #000000;
-      color: #FFFFFF;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      -webkit-tap-highlight-color: transparent;
-      overscroll-behavior-y: none;
-    }
-    .pt-safe {
-      padding-top: max(1rem, var(--sat));
-    }
-    .pb-safe {
-      padding-bottom: max(0.75rem, var(--sab));
-    }
-    .mb-tabbar {
-      margin-bottom: calc(5.5rem + var(--sab));
-    }
-    /* Hide scrollbars for horizontal pill bars */
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-    /* Remove number input arrows */
-    input[type="number"]::-webkit-inner-spin-button,
-    input[type="number"]::-webkit-outer-spin-button {
-      -webkit-appearance: none;
-      margin: 0;
-    }
-    input[type="number"] {
-      -moz-appearance: textfield;
-    }
-  </style>
+  <!-- Prebuilt styles (Tailwind, compiled from src/input.css) and local Chart.js, so the app works offline -->
+  <link rel="stylesheet" href="app.css" />
+  <script src="vendor/chart.umd.min.js" defer></script>
 </head>
 <body class="bg-ios-bg text-white min-h-screen antialiased selection:bg-ios-blue/30">
 
   <!-- Top Header -->
-  <header class="sticky top-0 z-30 bg-black/80 backdrop-blur-xl border-b border-ios-border/60 pt-safe px-4 pb-3">
+  <header class="sticky top-0 z-30 bg-black/80 backdrop-blur-xl border-b border-ios-border/60 pt-safe px-safe pb-3">
     <div class="max-w-lg mx-auto flex items-center justify-between">
       <div>
         <h1 id="header-title" class="text-xl font-bold tracking-tight">Train</h1>
         <p id="header-subtitle" class="text-xs text-ios-gray font-medium">Hybrid DUP • 1–2 RIR Protocol</p>
       </div>
       <div class="flex items-center gap-2">
-        <button id="timer-toggle-btn" onclick="toggleTimerDrawer()" class="flex items-center gap-1.5 bg-ios-card hover:bg-ios-elevated border border-ios-border/80 px-3 py-1.5 rounded-full text-xs font-semibold text-ios-blue transition active:scale-95">
+        <button id="timer-toggle-btn" onclick="toggleTimerDrawer()" class="flex items-center gap-1.5 bg-ios-card hover:bg-ios-elevated border border-ios-border/80 px-3.5 py-2 rounded-full text-xs font-semibold text-ios-blue transition active:scale-95">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z"/>
           </svg>
@@ -109,7 +42,7 @@
   </header>
 
   <!-- Main Content Area -->
-  <main class="max-w-lg mx-auto px-4 pt-4 pb-36">
+  <main class="max-w-lg mx-auto px-safe pt-4 pb-36">
 
     <!-- ==================== TRAIN TAB ==================== -->
     <section id="tab-train" class="space-y-4">
@@ -126,8 +59,8 @@
           </div>
           <!-- Gym / Home Toggle -->
           <div id="mode-toggle-container" class="bg-black p-1 rounded-xl border border-ios-border/60 flex items-center shrink-0">
-            <button id="btn-mode-gym" onclick="setWorkoutMode('gym')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition">Gym</button>
-            <button id="btn-mode-home" onclick="setWorkoutMode('home')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition">Home</button>
+            <button id="btn-mode-gym" onclick="setWorkoutMode('gym')" class="px-3.5 py-2 rounded-lg text-xs font-semibold transition">Gym</button>
+            <button id="btn-mode-home" onclick="setWorkoutMode('home')" class="px-3.5 py-2 rounded-lg text-xs font-semibold transition">Home</button>
           </div>
         </div>
       </div>
@@ -138,7 +71,7 @@
       <!-- Session Notes -->
       <div class="bg-ios-card border border-ios-border/60 rounded-2xl p-4">
         <label for="session-notes" class="block text-xs font-semibold text-ios-gray uppercase tracking-wider mb-2">Session Notes (Sleep, Hydration, Cervical Tension)</label>
-        <textarea id="session-notes" rows="2" placeholder="e.g., Neutral neck on squats, 3L water pre-session..." class="w-full bg-black/60 border border-ios-border/70 rounded-xl px-3 py-2.5 text-sm text-white placeholder-ios-gray/60 focus:outline-none focus:border-ios-blue"></textarea>
+        <textarea id="session-notes" rows="2" placeholder="e.g., Neutral neck on squats, 3L water pre-session..." class="w-full bg-black/60 border border-ios-border/70 rounded-xl px-3 py-2.5 text-base text-white placeholder-ios-gray/60 focus:outline-none focus:border-ios-blue"></textarea>
       </div>
 
       <!-- Finish & Save Button -->
@@ -163,11 +96,11 @@
       <div class="bg-ios-card border border-ios-border/60 rounded-2xl p-4 space-y-3">
         <div>
           <label for="trend-exercise-select" class="block text-xs font-semibold text-ios-gray uppercase tracking-wider mb-1.5">Select Exercise / Metric</label>
-          <select id="trend-exercise-select" onchange="renderTrendsChart()" class="w-full bg-black border border-ios-border/80 rounded-xl px-3 py-2.5 text-sm font-medium text-white focus:outline-none focus:border-ios-blue"></select>
+          <select id="trend-exercise-select" onchange="renderTrendsChart()" class="w-full bg-black border border-ios-border/80 rounded-xl px-3 py-2.5 text-base font-medium text-white focus:outline-none focus:border-ios-blue"></select>
         </div>
         <div id="trend-metric-toggle" class="bg-black p-1 rounded-xl border border-ios-border/60 grid grid-cols-2 gap-1">
-          <button id="btn-metric-max" onclick="setTrendMetric('maxWeight')" class="py-1.5 rounded-lg text-xs font-semibold transition">Max Weight (lbs)</button>
-          <button id="btn-metric-1rm" onclick="setTrendMetric('est1RM')" class="py-1.5 rounded-lg text-xs font-semibold transition">Est. 1RM (Epley)</button>
+          <button id="btn-metric-max" onclick="setTrendMetric('maxWeight')" class="py-2 rounded-lg text-xs font-semibold transition">Max Weight (lbs)</button>
+          <button id="btn-metric-1rm" onclick="setTrendMetric('est1RM')" class="py-2 rounded-lg text-xs font-semibold transition">Est. 1RM (Epley)</button>
         </div>
       </div>
 
@@ -201,7 +134,7 @@
       <!-- Storage Status -->
       <div class="bg-ios-card border border-ios-border/60 rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between">
-          <h2 class="text-base font-bold">Local IndexedDB Status</h2>
+          <h2 class="text-base font-bold">Saved on This Device</h2>
           <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-ios-green bg-ios-green/15 px-2.5 py-1 rounded-full">
             <span class="w-2 h-2 rounded-full bg-ios-green"></span> Active
           </span>
@@ -212,22 +145,22 @@
             <p id="data-session-count" class="text-2xl font-bold mt-0.5">0</p>
           </div>
           <div class="bg-black/60 border border-ios-border/50 rounded-xl p-3">
-            <p class="text-xs text-ios-gray">Database Engine</p>
-            <p class="text-sm font-bold mt-2 text-ios-blue">IndexedDB v1</p>
+            <p class="text-xs text-ios-gray">Storage</p>
+            <p id="data-storage-status" class="text-sm font-bold mt-2 text-ios-blue">Checking…</p>
           </div>
         </div>
       </div>
 
       <!-- iOS Safari Persistence Warning -->
-      <div class="bg-ios-orange/10 border border-ios-orange/30 rounded-2xl p-4 space-y-1.5">
-        <div class="flex items-center gap-2 text-ios-orange font-bold text-xs uppercase tracking-wider">
+      <div id="storage-tip" class="bg-ios-orange/10 border border-ios-orange/30 rounded-2xl p-4 space-y-1.5">
+        <div id="storage-tip-title" class="flex items-center gap-2 text-ios-orange font-bold text-xs uppercase tracking-wider">
           <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
           </svg>
-          iPhone Safari Data Protection
+          <span id="storage-tip-heading">Add to your Home Screen</span>
         </div>
-        <p class="text-xs text-white/80 leading-relaxed">
-          iOS Safari may purge local IndexedDB data if a site is unopened for 7 days. Tap Safari's <strong>Share</strong> button and select <strong>Add to Home Screen</strong> to lock in persistent storage, and export a JSON backup weekly.
+        <p id="storage-tip-body" class="text-xs text-white/80 leading-relaxed">
+          Safari can clear a website's saved data if you don't open it for 7 days. Tap Safari's <strong>Share</strong> button, then <strong>Add to Home Screen</strong>, and log from that icon. The Home Screen app keeps its own log, so export a JSON backup here first and import it there.
         </p>
       </div>
 
@@ -271,50 +204,50 @@
   </main>
 
   <!-- Floating Rest Timer Drawer -->
-  <div id="timer-drawer" class="hidden fixed bottom-20 left-4 right-4 max-w-lg mx-auto z-40 bg-ios-elevated/95 backdrop-blur-xl border border-ios-border rounded-2xl p-4 shadow-2xl">
+  <div id="timer-drawer" class="hidden fixed timer-drawer-pos left-4 right-4 max-w-lg mx-auto z-40 bg-ios-elevated/95 backdrop-blur-xl border border-ios-border rounded-2xl p-4 shadow-2xl">
     <div class="flex items-center justify-between mb-3">
       <div class="flex items-center gap-2">
         <span class="text-xs font-bold uppercase tracking-wider text-ios-gray">Rest Timer</span>
         <span id="timer-display" class="text-2xl font-mono font-bold text-white ml-2">02:00</span>
       </div>
       <div class="flex items-center gap-2">
-        <button id="timer-start-btn" onclick="toggleTimerRunning()" class="bg-ios-blue text-white text-xs font-bold px-3.5 py-1.5 rounded-xl active:scale-95 transition">Start</button>
-        <button onclick="resetTimer()" class="bg-black/60 text-ios-gray hover:text-white text-xs font-semibold px-3 py-1.5 rounded-xl border border-ios-border/60">Reset</button>
-        <button onclick="toggleTimerDrawer()" class="text-ios-gray hover:text-white p-1">
+        <button id="timer-start-btn" onclick="toggleTimerRunning()" class="bg-ios-blue text-white text-sm font-bold px-4 py-2.5 rounded-xl active:scale-95 transition min-w-[4.5rem]">Start</button>
+        <button onclick="resetTimer()" class="bg-black/60 text-ios-gray hover:text-white text-sm font-semibold px-3.5 py-2.5 rounded-xl border border-ios-border/60">Reset</button>
+        <button onclick="toggleTimerDrawer()" aria-label="Close timer" class="text-ios-gray hover:text-white p-2.5 -mr-2">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
     </div>
     <div class="grid grid-cols-4 gap-2">
-      <button onclick="setTimerPreset(60)" class="bg-black/60 hover:bg-black border border-ios-border/60 rounded-xl py-2 text-xs font-semibold text-white active:scale-95 transition">60s</button>
-      <button onclick="setTimerPreset(90)" class="bg-black/60 hover:bg-black border border-ios-border/60 rounded-xl py-2 text-xs font-semibold text-white active:scale-95 transition">90s</button>
-      <button onclick="setTimerPreset(120)" class="bg-black/60 hover:bg-black border border-ios-border/60 rounded-xl py-2 text-xs font-semibold text-white active:scale-95 transition">2m</button>
-      <button onclick="setTimerPreset(180)" class="bg-black/60 hover:bg-black border border-ios-border/60 rounded-xl py-2 text-xs font-semibold text-white active:scale-95 transition">3m</button>
+      <button onclick="setTimerPreset(60)" class="bg-black/60 hover:bg-black border border-ios-border/60 rounded-xl py-3 text-sm font-semibold text-white active:scale-95 transition">60s</button>
+      <button onclick="setTimerPreset(90)" class="bg-black/60 hover:bg-black border border-ios-border/60 rounded-xl py-3 text-sm font-semibold text-white active:scale-95 transition">90s</button>
+      <button onclick="setTimerPreset(120)" class="bg-black/60 hover:bg-black border border-ios-border/60 rounded-xl py-3 text-sm font-semibold text-white active:scale-95 transition">2m</button>
+      <button onclick="setTimerPreset(180)" class="bg-black/60 hover:bg-black border border-ios-border/60 rounded-xl py-3 text-sm font-semibold text-white active:scale-95 transition">3m</button>
     </div>
   </div>
 
   <!-- Bottom Tab Navigation (iOS Style) -->
-  <nav class="fixed bottom-0 left-0 right-0 z-30 bg-black/85 backdrop-blur-xl border-t border-ios-border/60 pb-safe pt-2 px-2">
+  <nav id="app-nav" class="fixed bottom-0 left-0 right-0 z-30 bg-black/85 backdrop-blur-xl border-t border-ios-border/60 pb-safe pt-2 px-safe">
     <div class="max-w-lg mx-auto grid grid-cols-4 gap-1">
-      <button onclick="switchTab('train')" id="nav-train" class="nav-btn flex flex-col items-center gap-1 py-1 text-ios-blue">
+      <button onclick="switchTab('train')" id="nav-train" class="nav-btn flex flex-col items-center gap-1 py-1.5 text-ios-blue">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
         </svg>
         <span class="text-[10px] font-semibold">Train</span>
       </button>
-      <button onclick="switchTab('history')" id="nav-history" class="nav-btn flex flex-col items-center gap-1 py-1 text-ios-gray">
+      <button onclick="switchTab('history')" id="nav-history" class="nav-btn flex flex-col items-center gap-1 py-1.5 text-ios-gray">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
         </svg>
         <span class="text-[10px] font-semibold">History</span>
       </button>
-      <button onclick="switchTab('trends')" id="nav-trends" class="nav-btn flex flex-col items-center gap-1 py-1 text-ios-gray">
+      <button onclick="switchTab('trends')" id="nav-trends" class="nav-btn flex flex-col items-center gap-1 py-1.5 text-ios-gray">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"/>
         </svg>
         <span class="text-[10px] font-semibold">Trends</span>
       </button>
-      <button onclick="switchTab('data')" id="nav-data" class="nav-btn flex flex-col items-center gap-1 py-1 text-ios-gray">
+      <button onclick="switchTab('data')" id="nav-data" class="nav-btn flex flex-col items-center gap-1 py-1.5 text-ios-gray">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"/>
         </svg>
@@ -324,7 +257,7 @@
   </nav>
 
   <!-- Custom Toast Notification -->
-  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden bg-ios-elevated border border-ios-border text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-2xl transition-all"></div>
+  <div id="toast" role="status" aria-live="polite" class="fixed toast-pos left-1/2 -translate-x-1/2 z-50 hidden bg-ios-elevated border border-ios-border text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-2xl transition-all"></div>
 
   <!-- Custom Confirmation Modal (No browser confirm/alert) -->
   <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
@@ -511,29 +444,181 @@
     let trendsChart = null;
     let pendingModalAction = null;
 
-    // Rest Timer State
+    // Rest Timer State (counts down to a fixed end time, so it stays right if the phone locks)
     let timerSeconds = 120;
     let timerRemaining = 120;
+    let timerEndAt = null;
     let timerInterval = null;
     let timerRunning = false;
 
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const isStandalone = () => window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+
     window.addEventListener('DOMContentLoaded', async () => {
+      // Auto-select today's day of week (Mon=1 .. Sat=6, Sun defaults to Mon)
+      const dow = new Date().getDay();
+      const dowMap = { 1: 'mon', 2: 'tue', 3: 'wed', 4: 'thu', 5: 'fri', 6: 'sat' };
+      if (dowMap[dow]) selectedDayId = dowMap[dow];
+
+      // Reopen an unfinished workout (e.g. if iOS closed the app between sets)
+      pruneDrafts();
+      const recent = findRecentDraft();
+      if (recent && WORKOUT_PLAN.some(d => d.id === recent.dayId)) {
+        selectedDayId = recent.dayId;
+        if (recent.mode === 'gym' || recent.mode === 'home') workoutMode = recent.mode;
+      }
+
       try {
         await LocalDB.init();
         allSessions = await LocalDB.getAllSessions();
-        // Auto-select today's day of week (Mon=1 .. Sat=6, Sun defaults to Mon)
-        const dow = new Date().getDay();
-        const dowMap = { 1: 'mon', 2: 'tue', 3: 'wed', 4: 'thu', 5: 'fri', 6: 'sat' };
-        if (dowMap[dow]) selectedDayId = dowMap[dow];
-
-        renderDaySelector();
-        renderActiveWorkout();
-        populateTrendsDropdown();
-        updateDataTabStats();
       } catch (err) {
-        showToast('IndexedDB Error: ' + err.message, true);
+        showToast('Storage error: ' + err.message, true);
       }
+
+      renderDaySelector();
+      renderActiveWorkout();
+      populateTrendsDropdown();
+      updateDataTabStats();
+      setupStorageStatus();
+      setupWorkoutAutosave();
+      setupKeyboardHandling();
+      if (recent) showToast('Picked up your unsaved workout.');
     });
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function setupKeyboardHandling() {
+      const isField = el => el && el.matches && el.matches('input:not([type="file"]), textarea, select');
+      document.addEventListener('focusin', e => {
+        if (isField(e.target)) document.body.classList.add('keyboard-open');
+      });
+      document.addEventListener('focusout', () => {
+        setTimeout(() => {
+          if (!isField(document.activeElement)) document.body.classList.remove('keyboard-open');
+        }, 60);
+      });
+    }
+
+    /* =========================================================================
+       3b. UNSAVED WORKOUT DRAFTS (autosaved as you type)
+       ========================================================================= */
+    const DRAFT_PREFIX = 'hat_draft_';
+    const DRAFT_MAX_AGE_MS = 3 * 24 * 60 * 60 * 1000;
+    const DRAFT_RESUME_MS = 12 * 60 * 60 * 1000;
+
+    function currentPlan() {
+      return WORKOUT_PLAN.find(d => d.id === selectedDayId);
+    }
+
+    function draftKey(plan) {
+      return DRAFT_PREFIX + plan.id + '_' + (plan.type === 'lifting' ? workoutMode : 'run');
+    }
+
+    function readDraft(key) {
+      try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; }
+    }
+
+    function allDraftKeys() {
+      const keys = [];
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith(DRAFT_PREFIX)) keys.push(k);
+        }
+      } catch (e) {}
+      return keys;
+    }
+
+    function pruneDrafts() {
+      const now = Date.now();
+      allDraftKeys().forEach(k => {
+        const d = readDraft(k);
+        if (!d || !d.updatedAt || now - d.updatedAt > DRAFT_MAX_AGE_MS) {
+          try { localStorage.removeItem(k); } catch (e) {}
+        }
+      });
+    }
+
+    function findRecentDraft() {
+      let best = null;
+      allDraftKeys().forEach(k => {
+        const d = readDraft(k);
+        if (d && d.updatedAt && Date.now() - d.updatedAt < DRAFT_RESUME_MS && (!best || d.updatedAt > best.updatedAt)) best = d;
+      });
+      return best;
+    }
+
+    function saveDraft() {
+      const plan = currentPlan();
+      if (!plan) return;
+      const notes = document.getElementById('session-notes').value;
+      const draft = { dayId: plan.id, mode: workoutMode, updatedAt: Date.now(), notes, sets: {}, run: null };
+      let hasData = notes.trim() !== '';
+
+      if (plan.type === 'run') {
+        const durEl = document.getElementById('run-duration');
+        const hrEl = document.getElementById('run-hr');
+        if (!durEl || !hrEl) return;
+        draft.run = { duration: durEl.value, hr: hrEl.value };
+        if (durEl.value || hrEl.value) hasData = true;
+      } else {
+        document.querySelectorAll('.set-row').forEach(row => {
+          const w = row.querySelector('.set-weight').value;
+          const r = row.querySelector('.set-reps').value;
+          const rir = row.querySelector('.set-rir').value;
+          const done = row.querySelector('.set-check').dataset.done === 'true';
+          if (w || r || rir || done) {
+            draft.sets[`${row.dataset.exIdx}_${row.dataset.setIdx}`] = { w, r, rir, done };
+            hasData = true;
+          }
+        });
+      }
+
+      try {
+        if (hasData) localStorage.setItem(draftKey(plan), JSON.stringify(draft));
+        else localStorage.removeItem(draftKey(plan));
+      } catch (e) {}
+    }
+
+    function restoreDraft(plan) {
+      const draft = readDraft(draftKey(plan));
+      if (!draft) return;
+      document.getElementById('session-notes').value = draft.notes || '';
+      if (plan.type === 'run') {
+        if (draft.run) {
+          document.getElementById('run-duration').value = draft.run.duration || '';
+          document.getElementById('run-hr').value = draft.run.hr || '';
+        }
+        return;
+      }
+      document.querySelectorAll('.set-row').forEach(row => {
+        const saved = draft.sets && draft.sets[`${row.dataset.exIdx}_${row.dataset.setIdx}`];
+        if (!saved) return;
+        row.querySelector('.set-weight').value = saved.w || '';
+        row.querySelector('.set-reps').value = saved.r || '';
+        row.querySelector('.set-rir').value = saved.rir || '';
+        setCheckState(row.querySelector('.set-check'), !!saved.done);
+      });
+    }
+
+    function clearDraft(plan) {
+      try { localStorage.removeItem(draftKey(plan)); } catch (e) {}
+    }
+
+    function setupWorkoutAutosave() {
+      const trainTab = document.getElementById('tab-train');
+      trainTab.addEventListener('input', saveDraft);
+      trainTab.addEventListener('change', saveDraft);
+      window.addEventListener('pagehide', saveDraft);
+    }
 
     /* =========================================================================
        4. NAVIGATION & UI HELPERS
@@ -549,7 +634,7 @@
 
       const titles = {
         train: ['Train', 'Hybrid DUP • 1–2 RIR Protocol'],
-        history: ['History', 'Local IndexedDB Workout Log'],
+        history: ['History', 'Your Workout Log'],
         trends: ['Trends', 'Progressive Overload & Aerobic Curve'],
         data: ['Data', 'Local Storage & Backup Tools']
       };
@@ -565,7 +650,7 @@
     function showToast(msg, isError = false) {
       const toast = document.getElementById('toast');
       toast.textContent = msg;
-      toast.className = `fixed top-16 left-1/2 -translate-x-1/2 z-50 text-xs font-semibold px-4 py-2.5 rounded-full shadow-2xl border ${
+      toast.className = `fixed toast-pos left-1/2 -translate-x-1/2 z-50 text-xs font-semibold px-4 py-2.5 rounded-full shadow-2xl border ${
         isError ? 'bg-ios-red/90 border-ios-red text-white' : 'bg-ios-elevated border-ios-border text-white'
       }`;
       toast.classList.remove('hidden');
@@ -597,7 +682,7 @@
       container.innerHTML = WORKOUT_PLAN.map(day => {
         const active = day.id === selectedDayId;
         return `
-          <button onclick="selectDay('${day.id}')" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold border transition active:scale-95 ${
+          <button onclick="selectDay('${day.id}')" class="shrink-0 px-4 py-2.5 rounded-xl text-xs font-bold border transition active:scale-95 ${
             active
               ? 'bg-ios-blue border-ios-blue text-white shadow-md shadow-ios-blue/25'
               : 'bg-ios-card border-ios-border/60 text-ios-gray hover:text-white'
@@ -672,15 +757,16 @@
             <div class="grid grid-cols-2 gap-3">
               <div>
                 <label class="block text-xs font-semibold text-ios-gray mb-1.5">Duration (mins)</label>
-                <input id="run-duration" type="number" step="0.1" inputmode="decimal" placeholder="${prevRun ? prevRun.runData.duration : '28.0'}" class="w-full bg-black border border-ios-border/80 rounded-xl px-3 py-3 text-base font-bold text-white focus:outline-none focus:border-ios-blue" />
+                <input id="run-duration" type="number" step="0.1" inputmode="decimal" enterkeyhint="next" placeholder="${prevRun ? prevRun.runData.duration : '28.0'}" class="w-full bg-black border border-ios-border/80 rounded-xl px-3 py-3 text-base font-bold text-white focus:outline-none focus:border-ios-blue" />
               </div>
               <div>
                 <label class="block text-xs font-semibold text-ios-gray mb-1.5">Avg HR (bpm)</label>
-                <input id="run-hr" type="number" inputmode="numeric" placeholder="${prevRun && prevRun.runData.avgHr ? prevRun.runData.avgHr : '142'}" class="w-full bg-black border border-ios-border/80 rounded-xl px-3 py-3 text-base font-bold text-white focus:outline-none focus:border-ios-blue" />
+                <input id="run-hr" type="number" inputmode="numeric" enterkeyhint="done" placeholder="${prevRun && prevRun.runData.avgHr ? prevRun.runData.avgHr : '142'}" class="w-full bg-black border border-ios-border/80 rounded-xl px-3 py-3 text-base font-bold text-white focus:outline-none focus:border-ios-blue" />
               </div>
             </div>
           </div>
         `;
+        restoreDraft(plan);
         return;
       }
 
@@ -696,21 +782,15 @@
           const prevRepsPh = prevSets && prevSets[s] && prevSets[s].reps ? prevSets[s].reps : ex.reps.split('-')[0];
 
           setsRows += `
-            <div class="grid grid-cols-12 gap-1.5 items-center py-1.5 set-row" data-ex-idx="${exIdx}" data-set-idx="${s}">
-              <div class="col-span-1 text-center text-xs font-bold text-ios-gray">${s + 1}</div>
-              <div class="col-span-3 text-center text-[11px] font-medium text-ios-gray truncate">${prev}</div>
-              <div class="col-span-3">
-                <input type="number" step="0.5" inputmode="decimal" placeholder="${prevWeightPh}" class="set-weight w-full bg-black border border-ios-border/70 rounded-lg py-2 px-1.5 text-center text-sm font-semibold text-white placeholder-ios-gray/50 focus:outline-none focus:border-ios-blue" />
-              </div>
-              <div class="col-span-2">
-                <input type="number" inputmode="numeric" placeholder="${prevRepsPh}" class="set-reps w-full bg-black border border-ios-border/70 rounded-lg py-2 px-1 text-center text-sm font-semibold text-white placeholder-ios-gray/50 focus:outline-none focus:border-ios-blue" />
-              </div>
-              <div class="col-span-2">
-                <input type="number" step="0.5" inputmode="decimal" placeholder="${ex.rir}" class="set-rir w-full bg-black border border-ios-border/70 rounded-lg py-2 px-1 text-center text-sm font-semibold text-white placeholder-ios-gray/50 focus:outline-none focus:border-ios-blue" />
-              </div>
-              <div class="col-span-1 flex justify-center">
-                <button type="button" onclick="toggleSetComplete(this)" class="set-check w-7 h-7 rounded-lg bg-ios-elevated border border-ios-border flex items-center justify-center text-ios-gray transition active:scale-90" data-done="false">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            <div class="set-grid py-1.5 set-row" data-ex-idx="${exIdx}" data-set-idx="${s}">
+              <div class="text-center text-xs font-bold text-ios-gray">${s + 1}</div>
+              <div class="text-center text-[11px] font-medium text-ios-gray truncate">${prev}</div>
+              <input type="number" step="0.5" inputmode="decimal" enterkeyhint="next" aria-label="Set ${s + 1} weight" placeholder="${prevWeightPh}" class="set-weight w-full min-w-0 bg-black border border-ios-border/70 rounded-lg py-2 px-1 text-center text-base font-semibold text-white placeholder-ios-gray/50 focus:outline-none focus:border-ios-blue" />
+              <input type="number" inputmode="numeric" enterkeyhint="next" aria-label="Set ${s + 1} reps" placeholder="${prevRepsPh}" class="set-reps w-full min-w-0 bg-black border border-ios-border/70 rounded-lg py-2 px-1 text-center text-base font-semibold text-white placeholder-ios-gray/50 focus:outline-none focus:border-ios-blue" />
+              <input type="number" step="0.5" inputmode="decimal" enterkeyhint="next" aria-label="Set ${s + 1} reps in reserve" placeholder="${ex.rir}" class="set-rir w-full min-w-0 bg-black border border-ios-border/70 rounded-lg py-2 px-1 text-center text-base font-semibold text-white placeholder-ios-gray/50 focus:outline-none focus:border-ios-blue" />
+              <div class="flex justify-center">
+                <button type="button" onclick="toggleSetComplete(this)" aria-label="Mark set ${s + 1} done" aria-pressed="false" class="set-check w-10 h-10 rounded-xl bg-ios-elevated border border-ios-border flex items-center justify-center text-ios-gray transition active:scale-90" data-done="false">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
                 </button>
               </div>
             </div>
@@ -718,7 +798,7 @@
         }
 
         return `
-          <div class="bg-ios-card border border-ios-border/60 rounded-2xl p-4 space-y-2.5 exercise-card" data-ex-id="${ex.id}" data-ex-name="${displayName}">
+          <div class="bg-ios-card border border-ios-border/60 rounded-2xl p-4 space-y-2.5 exercise-card" data-ex-id="${ex.id}" data-ex-name="${escapeHtml(displayName)}">
             <div class="flex items-start justify-between gap-2">
               <div>
                 <div class="flex items-center gap-2 flex-wrap">
@@ -731,30 +811,35 @@
             ${ex.note ? `<p class="text-[11px] text-ios-orange/90 bg-ios-orange/10 border border-ios-orange/20 rounded-lg px-2.5 py-1.5">${ex.note}</p>` : ''}
             
             <!-- Column Headers -->
-            <div class="grid grid-cols-12 gap-1.5 text-[10px] font-bold uppercase tracking-wider text-ios-gray pt-1 border-b border-ios-border/40 pb-1">
-              <div class="col-span-1 text-center">Set</div>
-              <div class="col-span-3 text-center">Prev</div>
-              <div class="col-span-3 text-center">Lbs</div>
-              <div class="col-span-2 text-center">Reps</div>
-              <div class="col-span-2 text-center">RIR</div>
-              <div class="col-span-1 text-center">✓</div>
+            <div class="set-grid text-[10px] font-bold uppercase tracking-wider text-ios-gray pt-1 border-b border-ios-border/40 pb-1">
+              <div class="text-center">Set</div>
+              <div class="text-center">Prev</div>
+              <div class="text-center">Lbs</div>
+              <div class="text-center">Reps</div>
+              <div class="text-center">RIR</div>
+              <div class="text-center">✓</div>
             </div>
             <div class="divide-y divide-ios-border/30">${setsRows}</div>
           </div>
         `;
       }).join('');
+      restoreDraft(plan);
+    }
+
+    function setCheckState(btn, done) {
+      btn.dataset.done = done.toString();
+      btn.setAttribute('aria-pressed', done.toString());
+      btn.classList.toggle('bg-ios-elevated', !done);
+      btn.classList.toggle('border-ios-border', !done);
+      btn.classList.toggle('text-ios-gray', !done);
+      btn.classList.toggle('bg-ios-green', done);
+      btn.classList.toggle('border-ios-green', done);
+      btn.classList.toggle('text-black', done);
     }
 
     function toggleSetComplete(btn) {
-      const isDone = btn.dataset.done === 'true';
-      btn.dataset.done = (!isDone).toString();
-      if (!isDone) {
-        btn.classList.remove('bg-ios-elevated', 'border-ios-border', 'text-ios-gray');
-        btn.classList.add('bg-ios-green', 'border-ios-green', 'text-black');
-      } else {
-        btn.classList.add('bg-ios-elevated', 'border-ios-border', 'text-ios-gray');
-        btn.classList.remove('bg-ios-green', 'border-ios-green', 'text-black');
-      }
+      setCheckState(btn, btn.dataset.done !== 'true');
+      saveDraft();
     }
 
     async function finishAndSaveWorkout() {
@@ -823,8 +908,9 @@
 
       try {
         await LocalDB.saveSession(session);
+        clearDraft(plan);
         allSessions = await LocalDB.getAllSessions();
-        showToast('Workout saved to IndexedDB!');
+        showToast('Workout saved!');
         renderActiveWorkout(); // Refresh placeholders with new PRs/prev data
         updateDataTabStats();
       } catch (err) {
@@ -857,12 +943,12 @@
         let detailsHtml = '';
 
         if (s.type === 'run') {
-          summaryBadge = `<span class="text-xs font-bold text-ios-green">${s.runData.duration} min • ${s.runData.avgHr || '--'} bpm</span>`;
+          summaryBadge = `<span class="text-xs font-bold text-ios-green">${escapeHtml(s.runData.duration)} min • ${escapeHtml(s.runData.avgHr || '--')} bpm</span>`;
           detailsHtml = `
             <div class="text-xs text-white/80 space-y-1">
               <p><strong>Distance:</strong> 5.0 km (Zone 2)</p>
-              <p><strong>Duration:</strong> ${s.runData.duration} mins</p>
-              <p><strong>Average HR:</strong> ${s.runData.avgHr ? s.runData.avgHr + ' bpm' : 'Not recorded'}</p>
+              <p><strong>Duration:</strong> ${escapeHtml(s.runData.duration)} mins</p>
+              <p><strong>Average HR:</strong> ${s.runData.avgHr ? escapeHtml(s.runData.avgHr) + ' bpm' : 'Not recorded'}</p>
             </div>
           `;
         } else {
@@ -878,11 +964,11 @@
 
           detailsHtml = s.exercises.map(ex => `
             <div class="py-2 border-b border-ios-border/30 last:border-0">
-              <p class="text-xs font-bold text-white mb-1">${ex.name}</p>
+              <p class="text-xs font-bold text-white mb-1">${escapeHtml(ex.name)}</p>
               <div class="flex flex-wrap gap-1.5">
                 ${ex.sets.map(st => `
                   <span class="text-[11px] bg-black/70 border border-ios-border/60 px-2 py-0.5 rounded-md text-white/90">
-                    ${st.weight}lb × ${st.reps}${st.rir !== null ? ` <span class="text-ios-gray">(${st.rir} RIR)</span>` : ''}
+                    ${escapeHtml(st.weight)}lb × ${escapeHtml(st.reps)}${st.rir !== null && st.rir !== undefined ? ` <span class="text-ios-gray">(${escapeHtml(st.rir)} RIR)</span>` : ''}
                   </span>
                 `).join('')}
               </div>
@@ -892,11 +978,11 @@
 
         return `
           <div class="bg-ios-card border border-ios-border/60 rounded-2xl overflow-hidden">
-            <button onclick="toggleHistoryCard('${s.id}')" class="w-full p-4 flex items-center justify-between text-left active:bg-ios-elevated/50 transition">
+            <button onclick="toggleHistoryCard(this.dataset.id)" data-id="${escapeHtml(s.id)}" class="w-full p-4 flex items-center justify-between text-left active:bg-ios-elevated/50 transition">
               <div>
                 <div class="flex items-center gap-2">
-                  <h3 class="text-sm font-bold text-white">${s.title}</h3>
-                  ${s.type === 'lifting' ? `<span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-ios-elevated text-ios-gray">${s.mode}</span>` : ''}
+                  <h3 class="text-sm font-bold text-white">${escapeHtml(s.title)}</h3>
+                  ${s.type === 'lifting' ? `<span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-ios-elevated text-ios-gray">${escapeHtml(s.mode)}</span>` : ''}
                 </div>
                 <p class="text-[11px] text-ios-gray mt-0.5">${dateStr} at ${timeStr}</p>
               </div>
@@ -905,11 +991,11 @@
                 <svg class="w-4 h-4 text-ios-gray" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
               </div>
             </button>
-            <div id="hist-body-${s.id}" class="hidden px-4 pb-4 pt-1 border-t border-ios-border/40 space-y-3">
+            <div id="hist-body-${escapeHtml(s.id)}" class="hidden px-4 pb-4 pt-1 border-t border-ios-border/40 space-y-3">
               ${detailsHtml}
-              ${s.notes ? `<p class="text-xs text-ios-gray italic bg-black/40 p-2.5 rounded-xl">"${s.notes}"</p>` : ''}
+              ${s.notes ? `<p class="text-xs text-ios-gray italic bg-black/40 p-2.5 rounded-xl">"${escapeHtml(s.notes)}"</p>` : ''}
               <div class="pt-1 flex justify-end">
-                <button onclick="promptDeleteSession('${s.id}')" class="text-xs font-semibold text-ios-red hover:underline px-2 py-1">Delete Entry</button>
+                <button onclick="promptDeleteSession(this.dataset.id)" data-id="${escapeHtml(s.id)}" class="text-sm font-semibold text-ios-red hover:underline px-3 py-2">Delete Entry</button>
               </div>
             </div>
           </div>
@@ -918,11 +1004,12 @@
     }
 
     function toggleHistoryCard(id) {
-      document.getElementById(`hist-body-${id}`).classList.toggle('hidden');
+      const body = document.getElementById(`hist-body-${id}`);
+      if (body) body.classList.toggle('hidden');
     }
 
     function promptDeleteSession(id) {
-      openModal('Delete Workout?', 'This will permanently remove this session from your local IndexedDB.', async () => {
+      openModal('Delete Workout?', 'This will permanently remove this session from this device.', async () => {
         await LocalDB.deleteSession(id);
         allSessions = await LocalDB.getAllSessions();
         renderHistory();
@@ -950,7 +1037,7 @@
         }
       });
 
-      select.innerHTML = options.map(o => `<option value="${o.id}">${o.label}</option>`).join('');
+      select.innerHTML = options.map(o => `<option value="${o.id}">${escapeHtml(o.label)}</option>`).join('');
       select.value = 'back_squat';
       setTrendMetric('maxWeight');
     }
@@ -1085,7 +1172,7 @@
     }
 
     function setTimerPreset(sec) {
-      clearInterval(timerInterval);
+      stopTicking();
       timerRunning = false;
       timerSeconds = sec;
       timerRemaining = sec;
@@ -1093,49 +1180,125 @@
       toggleTimerRunning();
     }
 
+    function secondsLeft() {
+      return Math.max(0, Math.ceil((timerEndAt - Date.now()) / 1000));
+    }
+
+    function stopTicking() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+
+    function tickTimer() {
+      if (!timerRunning) return;
+      timerRemaining = secondsLeft();
+      updateTimerUI();
+      if (timerRemaining <= 0) finishTimer();
+    }
+
+    function finishTimer() {
+      stopTicking();
+      timerRunning = false;
+      timerEndAt = null;
+      updateTimerUI();
+      releaseWakeLock();
+      playBeep();
+      showToast('Rest complete — hit your next set!');
+    }
+
     function toggleTimerRunning() {
+      unlockAudio(); // iOS only allows sound that was set up during a tap
       if (timerRunning) {
-        clearInterval(timerInterval);
+        timerRemaining = secondsLeft();
+        stopTicking();
         timerRunning = false;
+        timerEndAt = null;
+        releaseWakeLock();
       } else {
         if (timerRemaining <= 0) timerRemaining = timerSeconds;
+        timerEndAt = Date.now() + timerRemaining * 1000;
         timerRunning = true;
-        timerInterval = setInterval(() => {
-          timerRemaining--;
-          updateTimerUI();
-          if (timerRemaining <= 0) {
-            clearInterval(timerInterval);
-            timerRunning = false;
-            updateTimerUI();
-            playBeep();
-            showToast('Rest complete — hit your next set!');
-          }
-        }, 1000);
+        stopTicking();
+        timerInterval = setInterval(tickTimer, 250);
+        requestWakeLock();
       }
       updateTimerUI();
     }
 
     function resetTimer() {
-      clearInterval(timerInterval);
+      stopTicking();
       timerRunning = false;
+      timerEndAt = null;
       timerRemaining = timerSeconds;
+      releaseWakeLock();
       updateTimerUI();
+    }
+
+    // Catch up when returning to the app (timers pause while the phone is locked)
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        tickTimer();
+        if (wakeLockWanted) requestWakeLock();
+      } else {
+        saveDraft();
+      }
+    });
+
+    // One shared audio context, unlocked by a tap, so the end-of-rest beep can play on iPhone
+    let audioCtx = null;
+    function unlockAudio() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!audioCtx) audioCtx = new AudioCtx();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const buffer = audioCtx.createBuffer(1, 1, 22050);
+        const src = audioCtx.createBufferSource();
+        src.buffer = buffer;
+        src.connect(audioCtx.destination);
+        src.start(0);
+      } catch (e) {}
     }
 
     function playBeep() {
       try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        const ctx = new AudioCtx();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(880, ctx.currentTime);
-        gain.gain.setValueAtTime(0.15, ctx.currentTime);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.25);
+        if (!audioCtx) return;
+        if (audioCtx.state !== 'running') audioCtx.resume();
+        const t = audioCtx.currentTime + 0.05;
+        [0, 0.3, 0.6].forEach(offset => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(880, t + offset);
+          gain.gain.setValueAtTime(0.25, t + offset);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + offset + 0.2);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(t + offset);
+          osc.stop(t + offset + 0.22);
+        });
       } catch (e) {}
+    }
+
+    // Keep the screen awake while resting, so the countdown and beep stay on screen
+    let wakeLock = null;
+    let wakeLockWanted = false;
+    async function requestWakeLock() {
+      wakeLockWanted = true;
+      try {
+        if ('wakeLock' in navigator && document.visibilityState === 'visible' && !wakeLock) {
+          wakeLock = await navigator.wakeLock.request('screen');
+          wakeLock.addEventListener('release', () => { wakeLock = null; });
+        }
+      } catch (e) {}
+    }
+
+    function releaseWakeLock() {
+      wakeLockWanted = false;
+      if (wakeLock) {
+        wakeLock.release().catch(() => {});
+        wakeLock = null;
+      }
     }
 
     /* =========================================================================
@@ -1143,6 +1306,31 @@
        ========================================================================= */
     function updateDataTabStats() {
       document.getElementById('data-session-count').textContent = allSessions.length;
+    }
+
+    // Ask the browser to protect saved workouts from automatic cleanup, and explain where data lives
+    async function setupStorageStatus() {
+      let persisted = false;
+      try {
+        if (navigator.storage && navigator.storage.persist) {
+          persisted = (await navigator.storage.persisted()) || (await navigator.storage.persist());
+        }
+      } catch (e) {}
+
+      const standalone = isStandalone();
+      const statusEl = document.getElementById('data-storage-status');
+      statusEl.textContent = persisted ? 'Protected' : (standalone ? 'Home Screen app' : 'This browser only');
+      statusEl.className = `text-sm font-bold mt-2 ${persisted || standalone ? 'text-ios-green' : 'text-ios-orange'}`;
+
+      if (standalone) {
+        document.getElementById('storage-tip').className = 'bg-ios-green/10 border border-ios-green/30 rounded-2xl p-4 space-y-1.5';
+        document.getElementById('storage-tip-title').className = 'flex items-center gap-2 text-ios-green font-bold text-xs uppercase tracking-wider';
+        document.getElementById('storage-tip-heading').textContent = 'Running from your Home Screen';
+        document.getElementById('storage-tip-body').textContent = 'Your workouts stay on this iPhone and work offline. They are kept apart from Safari, and deleting this app from the Home Screen deletes them, so export a JSON backup now and then.';
+      } else if (!isIOS) {
+        document.getElementById('storage-tip-heading').textContent = 'Back up your log';
+        document.getElementById('storage-tip-body').textContent = 'Workouts are saved in this browser on this device only. Export a JSON backup now and then, and import it to move your log to another device.';
+      }
     }
 
     function downloadFile(content, filename, mimeType) {
@@ -1154,17 +1342,34 @@
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
     }
 
-    function exportJSON() {
+    // On iPhone, open the share sheet (Save to Files, AirDrop, Mail...). Elsewhere, download.
+    async function saveOrShareFile(content, filename, mimeType) {
+      if (isIOS && navigator.share && navigator.canShare) {
+        try {
+          const file = new File([content], filename, { type: mimeType });
+          if (navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file] });
+            return 'shared';
+          }
+        } catch (err) {
+          if (err && err.name === 'AbortError') return 'cancelled';
+        }
+      }
+      downloadFile(content, filename, mimeType);
+      return 'downloaded';
+    }
+
+    async function exportJSON() {
       const payload = {
         exportedAt: new Date().toISOString(),
         app: 'HybridAthleteTracker',
         sessions: allSessions
       };
-      downloadFile(JSON.stringify(payload, null, 2), `hybrid_tracker_backup_${new Date().toISOString().slice(0,10)}.json`, 'application/json');
-      showToast('JSON backup exported.');
+      const result = await saveOrShareFile(JSON.stringify(payload, null, 2), `hybrid_tracker_backup_${localDateStr(new Date())}.json`, 'application/json');
+      if (result !== 'cancelled') showToast('JSON backup exported.');
     }
 
     async function importJSON(event) {
@@ -1190,10 +1395,14 @@
       }
     }
 
-    function exportCSV() {
+    function localDateStr(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    async function exportCSV() {
       const rows = [['Date', 'Day', 'Workout', 'Mode', 'Exercise', 'Set', 'Weight (lbs)', 'Reps', 'RIR', 'Run Duration (min)', 'Avg HR (bpm)', 'Notes']];
       allSessions.forEach(s => {
-        const date = new Date(s.timestamp).toISOString().slice(0, 10);
+        const date = localDateStr(new Date(s.timestamp));
         const safeNotes = `"${(s.notes || '').replace(/"/g, '""')}"`;
         if (s.type === 'run') {
           rows.push([date, s.dayName, s.title, 'Outdoor', '5km Zone 2 Run', '', '', '', '', s.runData.duration, s.runData.avgHr || '', safeNotes]);
@@ -1206,12 +1415,12 @@
         }
       });
       const csvString = rows.map(r => r.join(',')).join('\n');
-      downloadFile(csvString, `hybrid_athlete_log_${new Date().toISOString().slice(0,10)}.csv`, 'text/csv');
-      showToast('CSV spreadsheet exported.');
+      const result = await saveOrShareFile(csvString, `hybrid_athlete_log_${localDateStr(new Date())}.csv`, 'text/csv');
+      if (result !== 'cancelled') showToast('CSV spreadsheet exported.');
     }
 
     function promptClearDatabase() {
-      openModal('Clear All Local Data?', 'This will permanently erase every workout stored in IndexedDB. Export a JSON backup first if you want to keep your history.', async () => {
+      openModal('Clear All Local Data?', 'This will permanently erase every workout saved on this device. Export a JSON backup first if you want to keep your history.', async () => {
         await LocalDB.clearAll();
         allSessions = [];
         updateDataTabStats();
