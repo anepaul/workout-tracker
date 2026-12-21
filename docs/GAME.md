@@ -83,6 +83,23 @@ Each muscle group is a district. For every set in the last 7 days, the exercise'
 
 The map (Stats → Turf, `js/turf.js`) is an original neon city: Ridgeline (shoulders), Chrome Heights (chest), The Backlot (back), Flex Row (biceps), Downtown Core (core), Tri Point (triceps), Grip Street (forearms), Quad Plaza (quads), Glute Park (glutes), Ham Hollow (hamstrings), Calf Creek (calves) and The Boardwalk (cardio). Lit windows and glow grow with control; held districts pulse.
 
+## Rampages
+
+Timed challenges, started from the Rampages card at the bottom of the Train tab (`js/rampage.js`). The list is `CHALLENGES` in `js/packages.js`:
+
+| Rampage | How it works | Cash per point |
+| --- | --- | --- |
+| Push-Up Blitz | Count push-ups for 60 s | $5 |
+| Squat Storm | Count squats for 90 s | $3 |
+| Burpee Breakout | Count burpees for 120 s | $8 |
+| Plank Standoff | Hold; the clock runs until you stop it | $1 per second |
+
+A 3-second countdown, then the clock runs (the screen stays awake). For counted rampages you tap once per rep and can fix the count before saving. Discarding asks first and saves nothing.
+
+Payout: $100 for every saved rampage, plus score × the cash per point, plus $250 for beating your previous best (not on the first attempt). This cash also earns XP.
+
+A rampage is not a workout: it doesn't count towards the workout count, heat, the weekly streak, the weekly goal, the heatmap, the week in review, packages or chapters, and the next workout's packages ignore it. It shows in History with its own card and can be deleted there.
+
 ## Shop
 
 Spend cash on cosmetics (`SHOP_ITEMS` in `js/shop.js`). Each kind has a free default that's always owned. Buying asks first, saves a purchase `{ id, itemId, price, at }` and equips the item. Owned items can be switched freely.

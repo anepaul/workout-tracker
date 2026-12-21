@@ -54,6 +54,15 @@ const PACKAGES = [
   { id: 'quick_draw', name: 'Quick Draw', hint: 'Log 20 sets with "same as last time".', check: c => c.totals.quickSets >= 20 }
 ];
 
+/* Rampages: timed challenges (docs/GAME.md, "Rampages"). Never rename or reuse an id.
+   mode 'reps': count reps until the clock runs out. mode 'hold': the clock runs until you stop it. */
+const CHALLENGES = [
+  { id: 'pushup_blitz', name: 'Push-Up Blitz', mode: 'reps', durationSec: 60, cashPerPoint: 5, blurb: 'As many push-ups as you can in 60 seconds.' },
+  { id: 'squat_storm', name: 'Squat Storm', mode: 'reps', durationSec: 90, cashPerPoint: 3, blurb: 'Bodyweight squats for 90 seconds. Full depth counts.' },
+  { id: 'burpee_breakout', name: 'Burpee Breakout', mode: 'reps', durationSec: 120, cashPerPoint: 8, blurb: 'Two minutes of burpees. Chest to floor, jump at the top.' },
+  { id: 'plank_standoff', name: 'Plank Standoff', mode: 'hold', cashPerPoint: 1, blurb: 'Hold a plank as long as you can. Stop when your hips drop.' }
+];
+
 /* Story chapters unlock in order: a chapter opens only after the one before it. */
 const LIFTING_GROUPS = ['chest', 'back', 'shoulders', 'biceps', 'triceps', 'core', 'quads', 'hamstrings', 'glutes', 'calves'];
 

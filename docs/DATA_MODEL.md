@@ -144,7 +144,7 @@ Muscle groups are a fixed list: `chest`, `back`, `shoulders`, `biceps`, `triceps
 ```
 
 - A run's set looks like `{ type: 'normal', distance: 5, distanceUnit: 'km', durationSec: 1710, avgHr: 142, done: true }`.
-- A challenge ("rampage") is a session with `kind: 'challenge'`, a `challengeId`, and a `score`.
+- A challenge ("rampage") is a session with `kind: 'challenge'`, a `challengeId` (from `CHALLENGES` in `js/packages.js`), `challengeName` (its name when played), a whole-number `score` (reps, or seconds for a hold), `startedAt`, `endedAt`, `localDate`, `notes: ''` and `entries: []`. It has no routine or day fields. Anything that reads sessions as workouts must skip `kind === 'challenge'`.
 - `prefilled` is what the "same as last time" cash bonus is calculated from.
 - `hitTarget` is only set on sets logged with a swipe in mission mode. Sets logged from the list leave it out.
 

@@ -1,6 +1,6 @@
 /* Offline support: serve the app from cache instantly, refresh it in the background.
    Bump CACHE when the asset list changes. */
-const CACHE = 'neonreps-v14';
+const CACHE = 'neonreps-v15';
 const ASSETS = [
   './',
   './index.html',
@@ -28,6 +28,7 @@ const ASSETS = [
   './js/drafts.js',
   './js/train.js',
   './js/mission.js',
+  './js/rampage.js',
   './js/history.js',
   './js/trends.js',
   './js/stats-screen.js',
