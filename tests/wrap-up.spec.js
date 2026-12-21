@@ -51,7 +51,7 @@ test.describe('a backup with one of everything', () => {
     const before = {};
     for (const name of STORES) before[name] = sortById(await readStore(page, name));
     const bank = await page.evaluate(() => formatCash(bankBalance(career, purchases)));
-    expect(bank).toBe('−$2,077'); // more spent than earned: owned items stay, the bank shows the debt
+    expect(bank).toBe('-$2,077'); // more spent than earned: owned items stay, the bank shows the debt
     await expect(page.locator('#hud-bank')).toHaveText(bank);
     const rank = await page.locator('#hud-rank').textContent();
     expect(before.sessions).toHaveLength(3);

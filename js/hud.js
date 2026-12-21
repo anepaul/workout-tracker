@@ -2,7 +2,7 @@
 
 function formatCash(n) {
   const whole = Math.round(n);
-  return `${whole < 0 ? '−' : ''}$${Math.abs(whole).toLocaleString('en-US')}`;
+  return `${whole < 0 ? '-' : ''}$${Math.abs(whole).toLocaleString('en-US')}`;
 }
 
 function motionReduced() {

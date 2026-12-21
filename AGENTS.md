@@ -67,7 +67,8 @@ To ship a new built-in routine, create `routines/<name>.js` that calls `register
 ### Data safety (most important)
 
 - Follow `docs/DATA_MODEL.md`. Adding an optional field, a new list value or a new store with defaults is fine. Renaming, removing or changing the meaning of a field needs a `SCHEMA_VERSION` bump and an upgrade step in `js/migrations.js`, with a test.
-- **Never rename or reuse an id** (exercise, routine, day, item, shop item, rampage, package, chapter). Retire things with `archived: true`. Purchases and rampage sessions point at shop and challenge ids.
+- **Never rename or reuse an id** (exercise, routine, day, item). Retire those with `archived: true`.
+- Game catalogue entries (`SHOP_ITEMS` in `js/shop.js`, `CHALLENGES`, packages and chapters in `js/packages.js`) are never removed, renamed or re-id'd: they have no `archived` flag, and purchases and rampage sessions point at their ids. Removing a challenge, for example, would zero its old scores and lower balances.
 - Game progress (cash, rank, stars, achievements) is calculated from sessions, never stored. So a change to a payout rule changes everyone's past cash too: never lower earnings for history people already have unless you mean to, since it can leave a bank below what they've spent.
 - Sessions have a `kind`. Rampages are `kind: 'challenge'` with no entries; anything that treats sessions as workouts (counts, heat, streaks, heatmap, the newspaper, packages) must skip them.
 - Backups must round-trip, and import must never overwrite silently.

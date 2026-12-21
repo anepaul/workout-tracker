@@ -79,7 +79,7 @@ function renderShop() {
       <div class="flex items-center justify-between gap-3 pt-2">
         <div>
           <p class="text-[10px] font-bold uppercase tracking-[0.25em] text-neon-cyan">The shop</p>
-          <p class="font-display text-2xl text-neon-green neon-glow-cyan tabular-nums">${formatCash(balance)}</p>
+          <p class="whitespace-nowrap font-display text-2xl text-neon-green neon-glow-cyan tabular-nums">${formatCash(balance)}</p>
         </div>
         <button onclick="closeShop()" class="text-xs font-semibold text-neon-gray border border-neon-border/70 rounded-full px-3 py-2">Close</button>
       </div>
