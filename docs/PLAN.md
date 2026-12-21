@@ -50,9 +50,11 @@ Task checklist for the rebuild. Tick a box when the task is merged to `main`. Th
 - [x] Turf: volume per muscle group (needs a muscle tag on each exercise in the exercise library).
 
 ## Step 3: look and feel
-- [ ] Neon sunset theme: gradient sky, grid horizon, palm silhouettes, chrome headings.
-- [ ] "Mission passed" and "new record" banners with synth sting and haptic buzz.
-- [ ] Rolling cash counter and bank balance on the home screen, with heat stars and rank.
+- [x] Neon sunset theme: gradient sky, grid horizon, palm silhouettes, chrome headings.
+- [x] "Mission passed" and "new record" banners with synth sting and haptic buzz.
+- [x] Rolling cash counter and bank balance on the home screen, with heat stars and rank.
+- [x] Settings for sound, reduced motion and the weekly goal. The app is now called Neon Reps, with new neon icons (`icons/icon.svg`, `npm run build:icons`).
+- Note: the banner says "Mission complete", not the game's exact wording, to keep it original.
 
 ## Step 4: easier tracking
 - [ ] Briefing card at workout start: today's job, last time's numbers, what to beat.

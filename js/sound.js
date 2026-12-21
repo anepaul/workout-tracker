@@ -1,0 +1,78 @@
+/* Sounds and haptics. Everything is synthesised with Web Audio (no audio files).
+   iOS only plays sound from an audio context unlocked during a tap, so call
+   Sound.unlock() at the start of any tap that may lead to a sound. */
+
+const NOTE = name => {
+  const [, letter, accidental, octave] = name.match(/^([A-G])(#|b)?(\d)$/);
+  const semis = { C: -9, D: -7, E: -5, F: -4, G: -2, A: 0, B: 2 }[letter] + (accidental === '#' ? 1 : accidental === 'b' ? -1 : 0);
+  return 440 * Math.pow(2, (semis + (Number(octave) - 4) * 12) / 12);
+};
+
+// Each sound is a list of [start seconds, note, length seconds, waveform].
+const SOUNDS = {
+  beep: [[0, 'A5', 0.2, 'sine'], [0.3, 'A5', 0.2, 'sine'], [0.6, 'A5', 0.2, 'sine']],
+  mission: [
+    [0, 'A3', 0.12, 'sawtooth'], [0.1, 'C4', 0.12, 'sawtooth'], [0.2, 'E4', 0.12, 'sawtooth'], [0.3, 'A4', 0.12, 'sawtooth'],
+    [0.42, 'A2', 0.9, 'square'], [0.42, 'E4', 0.9, 'sawtooth'], [0.42, 'C5', 0.9, 'sawtooth'], [0.42, 'A5', 0.9, 'triangle']
+  ],
+  record: [
+    [0, 'E5', 0.08, 'square'], [0.08, 'G#5', 0.08, 'square'], [0.16, 'B5', 0.08, 'square'], [0.24, 'E6', 0.5, 'triangle']
+  ],
+  promotion: [
+    [0, 'C4', 0.14, 'sawtooth'], [0.14, 'E4', 0.14, 'sawtooth'], [0.28, 'G4', 0.14, 'sawtooth'], [0.42, 'C5', 0.14, 'sawtooth'],
+    [0.56, 'E5', 0.14, 'sawtooth'], [0.7, 'G5', 0.14, 'sawtooth'], [0.84, 'C3', 1.1, 'square'], [0.84, 'G4', 1.1, 'sawtooth'], [0.84, 'C6', 1.1, 'triangle']
+  ]
+};
+
+const HAPTICS = { beep: [80, 60, 80], mission: [40, 60, 120], record: [30, 30, 30, 30, 90], promotion: [60, 40, 60, 40, 200] };
+
+const Sound = {
+  ctx: null,
+  played: [], // names played this session, newest last (read by tests)
+
+  unlock() {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      if (!this.ctx) this.ctx = new AudioCtx();
+      if (this.ctx.state === 'suspended') this.ctx.resume();
+      const src = this.ctx.createBufferSource();
+      src.buffer = this.ctx.createBuffer(1, 1, 22050);
+      src.connect(this.ctx.destination);
+      src.start(0);
+    } catch (e) {}
+  },
+
+  /** Play a named sound and buzz, if sound is on. */
+  play(name) {
+    if (!settings.sound || !SOUNDS[name]) return;
+    this.played.push(name);
+    try { if (navigator.vibrate) navigator.vibrate(HAPTICS[name] || 50); } catch (e) {}
+    const ctx = this.ctx;
+    if (!ctx) return;
+    try {
+      if (ctx.state !== 'running') ctx.resume();
+      const t0 = ctx.currentTime + 0.05;
+      const out = ctx.createGain();
+      out.gain.value = 0.18;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 2400;
+      out.connect(filter);
+      filter.connect(ctx.destination);
+      SOUNDS[name].forEach(([start, note, length, wave]) => {
+        const osc = ctx.createOscillator();
+        const env = ctx.createGain();
+        osc.type = wave;
+        osc.frequency.setValueAtTime(NOTE(note), t0 + start);
+        env.gain.setValueAtTime(0.0001, t0 + start);
+        env.gain.exponentialRampToValueAtTime(1, t0 + start + 0.015);
+        env.gain.exponentialRampToValueAtTime(0.0001, t0 + start + length);
+        osc.connect(env);
+        env.connect(out);
+        osc.start(t0 + start);
+        osc.stop(t0 + start + length + 0.05);
+      });
+    } catch (e) {}
+  }
+};

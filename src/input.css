@@ -1,3 +1,7 @@
+/* Bundled fonts (SIL Open Font License, see vendor/fonts/) */
+@font-face { font-family: 'Audiowide'; src: url('vendor/fonts/audiowide.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Monoton'; src: url('vendor/fonts/monoton.woff2') format('woff2'); font-display: swap; }
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -10,8 +14,8 @@
   --sar: env(safe-area-inset-right, 0px);
   color-scheme: dark;
 }
+html { background-color: #0B0420; }
 html, body {
-  background-color: #000000;
   color: #FFFFFF;
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
@@ -49,3 +53,45 @@ body.keyboard-open #app-nav { display: none; }
 input[type="number"]::-webkit-inner-spin-button,
 input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 input[type="number"] { -moz-appearance: textfield; }
+
+/* ---- Neon night scene (fixed behind everything) ------------------------- */
+#scene { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
+  background: linear-gradient(180deg, #0B0420 0%, #1A0838 38%, #4A0D5C 58%, #B0246F 70%, #FF7A45 78%, #0B0420 78.2%); }
+#scene .scene-stars { position: absolute; inset: 0 0 40% 0; opacity: .7;
+  background-image: radial-gradient(1px 1px at 12% 18%, #fff, transparent), radial-gradient(1px 1px at 32% 8%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 58% 22%, #ffd, transparent), radial-gradient(1px 1px at 76% 12%, #fff, transparent),
+    radial-gradient(1px 1px at 88% 30%, #fff, transparent), radial-gradient(1px 1px at 22% 36%, #fff, transparent),
+    radial-gradient(1px 1px at 45% 40%, #fff, transparent), radial-gradient(1.5px 1.5px at 66% 5%, #fff, transparent); }
+#scene .scene-sun { position: absolute; left: 50%; bottom: 22%; width: min(70vw, 340px); aspect-ratio: 1; transform: translateX(-50%); border-radius: 50%;
+  background: linear-gradient(180deg, #FFE45E 0%, #FF9E3D 45%, #FF2E88 100%);
+  -webkit-mask-image: repeating-linear-gradient(180deg, #000 0 58%, transparent 58% 62%, #000 62% 68%, transparent 68% 74%, #000 74% 78%, transparent 78% 86%, #000 86% 89%, transparent 89% 100%);
+  mask-image: repeating-linear-gradient(180deg, #000 0 58%, transparent 58% 62%, #000 62% 68%, transparent 68% 74%, #000 74% 78%, transparent 78% 86%, #000 86% 89%, transparent 89% 100%);
+  filter: drop-shadow(0 0 40px rgba(255, 79, 160, .55)); }
+#scene .scene-floor { position: absolute; left: 0; right: 0; bottom: 0; height: 22%; perspective: 220px; overflow: hidden;
+  background: linear-gradient(180deg, #2A0A4A 0%, #0B0420 100%); }
+#scene .scene-grid { position: absolute; left: -50%; right: -50%; top: 0; height: 200%; transform-origin: top; transform: rotateX(62deg);
+  background-image: linear-gradient(rgba(45, 226, 230, .55) 2px, transparent 2px), linear-gradient(90deg, rgba(255, 79, 160, .55) 2px, transparent 2px);
+  background-size: 48px 48px; animation: grid-drive 1.6s linear infinite; }
+#scene .scene-palms { position: absolute; left: 0; right: 0; bottom: 20%; height: 34%; width: 100%; }
+@keyframes grid-drive { from { background-position: 0 0, 0 0; } to { background-position: 0 48px, 0 0; } }
+
+/* Cards float over the scene: keep them dark and readable */
+.bg-neon-card { background-color: rgba(22, 10, 48, .92); }
+main .bg-neon-card, #timer-drawer { -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+
+/* ---- Type ----------------------------------------------------------------- */
+.chrome-text { font-family: Audiowide, system-ui, sans-serif; letter-spacing: .02em;
+  background: linear-gradient(180deg, #FFFFFF 0%, #DCE6FF 42%, #8C7BC8 50%, #FFE3F1 58%, #FF4FA0 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent; }
+.neon-glow-pink { text-shadow: 0 0 6px rgba(255, 79, 160, .9), 0 0 18px rgba(255, 79, 160, .6); }
+.neon-glow-cyan { text-shadow: 0 0 6px rgba(45, 226, 230, .9), 0 0 18px rgba(45, 226, 230, .5); }
+.neon-box { box-shadow: 0 0 0 1px rgba(255, 79, 160, .45), 0 0 18px rgba(255, 79, 160, .25), inset 0 0 18px rgba(45, 226, 230, .08); }
+
+/* ---- Mission banner -------------------------------------------------------- */
+#mission-banner .banner-title { animation: banner-slam .55s cubic-bezier(.2, 1.4, .4, 1) both; }
+#mission-banner .banner-line { animation: banner-rise .4s ease-out both; }
+@keyframes banner-slam { from { transform: scale(2.2) skewX(-8deg); opacity: 0; letter-spacing: .4em; } to { transform: none; opacity: 1; } }
+@keyframes banner-rise { from { transform: translateY(12px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* Reduced motion: from the phone setting or the in-app switch */
+html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after { animation: none !important; transition: none !important; }

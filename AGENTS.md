@@ -40,12 +40,14 @@ No build step for JavaScript: plain HTML, CSS and vanilla JS, loaded as ordinary
 | `js/migrations.js` | `SCHEMA_VERSION`, upgrade steps, `upgradeBackup` |
 | `js/store.js` | IndexedDB (`Store`), backups (`readBackup`, `planImport`, `applyImport`), legacy cleanup |
 | `js/ui.js`, `js/drafts.js`, `js/train.js`, `js/history.js`, `js/trends.js`, `js/timer.js` | One file per screen or concern |
+| `js/sound.js`, `js/hud.js`, `js/banner.js` | Synthesised sounds and haptics, the HUD (bank, rank, heat, streak), the mission banner |
 | `js/settings.js`, `js/data.js`, `js/editor.js` | Settings screen: routine list and units, backups, and the routine editor sheet |
 | `js/app.js` | App state and startup |
 | `app.css` | **Generated** Tailwind output. Don't hand-edit it |
 | `src/input.css`, `tailwind.config.js` | Tailwind source and theme |
 | `sw.js` | Service worker: cache-first with background refresh |
-| `vendor/` | Third-party files, vendored so the app works offline. Never swap them for a CDN |
+| `vendor/` | Third-party files (Chart.js, Audiowide and Monoton fonts with their OFL licences), vendored so the app works offline. Never swap them for a CDN |
+| `icons/` | `icon.svg` is the source; `npm run build:icons` renders the PNGs |
 | `tests/` | Playwright browser tests |
 | `docs/` | Plan, data model and game rules |
 
@@ -74,6 +76,8 @@ To ship a new built-in routine, create `routines/<name>.js` that calls `register
 ### Styling
 
 - Use Tailwind classes in `index.html` and `js/`. After adding classes that weren't used before, run `npm run build:css` and commit the regenerated `app.css`.
+- The look is an original 80s neon night: `neon-*` colours, `font-display` (Audiowide) for headings and numbers, `font-marquee` (Monoton) for big banners, `chrome-text` and `neon-glow-*` helpers in `src/input.css`. Fill buttons with `bg-neon-hot` (white text stays readable); use `neon-pink` for text and borders. Never copy names, logos, fonts, characters or art from existing games.
+- Every animation must stop under `html.reduce-motion`, and every sound goes through `Sound.play`, which respects the sound setting.
 - Respect safe areas (`pb-safe`, `px-safe`) and test layouts at small iPhone widths (375px, and down to 320px).
 
 ### Code style

@@ -10,28 +10,36 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="HybridLog" />
-  <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-title" content="Neon Reps" />
+  <meta name="theme-color" content="#0B0420" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png" />
-  <title>Hybrid Athlete Tracker</title>
+  <title>Neon Reps</title>
 
   <!-- Prebuilt styles (Tailwind, compiled from src/input.css) and local Chart.js, so the app works offline -->
   <link rel="stylesheet" href="app.css" />
   <script src="vendor/chart.umd.min.js" defer></script>
 </head>
-<body class="bg-ios-bg text-white min-h-screen antialiased selection:bg-ios-blue/30">
+<body class="text-white min-h-screen antialiased selection:bg-neon-pink/30">
+
+  <!-- Neon night scene behind the app (decorative) -->
+  <div id="scene" aria-hidden="true">
+    <div class="scene-stars"></div>
+    <div class="scene-sun"></div>
+    <svg class="scene-palms" viewBox="0 0 400 200" preserveAspectRatio="xMidYMax meet" fill="#0B0420"><path d="M36 200 Q 45.6 117.5 66 50 L 71 50 Q 51.6 117.5 45 200 Z"/><path transform="translate(68 50) rotate(-160) scale(1.25)" d="M0 0 Q 26 -16 58 4 Q 44 0 36 4 Q 26 -4 18 2 Q 10 -4 0 0 Z"/><path transform="translate(68 50) rotate(-130) scale(1.25)" d="M0 0 Q 26 -16 58 4 Q 44 0 36 4 Q 26 -4 18 2 Q 10 -4 0 0 Z"/><path transform="translate(68 50) rotate(-100) scale(1.25)" d="M0 0 Q 26 -16 58 4 Q 44 0 36 4 Q 26 -4 18 2 Q 10 -4 0 0 Z"/><path transform="translate(68 50) rotate(-70) scale(1.25)" d="M0 0 Q 26 -16 58 4 Q 44 0 36 4 Q 26 -4 18 2 Q 10 -4 0 0 Z"/><path transform="translate(68 50) rotate(-40) scale(1.25)" d="M0 0 Q 26 -16 58 4 Q 44 0 36 4 Q 26 -4 18 2 Q 10 -4 0 0 Z"/><path transform="translate(68 50) rotate(-15) scale(1.25)" d="M0 0 Q 26 -16 58 4 Q 44 0 36 4 Q 26 -4 18 2 Q 10 -4 0 0 Z"/><path transform="translate(68 50) rotate(10) scale(1.25)" d="M0 0 Q 26 -16 58 4 Q 44 0 36 4 Q 26 -4 18 2 Q 10 -4 0 0 Z"/><path d="M88 200 Q 89.2 139.5 76 90 L 81 90 Q 95.2 139.5 97 200 Z"/><path transform="translate(78 90) rotate(-160) scale(1.0)" d="M0 0 Q 26 -16 58 4 Q 44 0 36 4 Q 26 -4 18 2 Q 10 -4 0 0 Z"/><path transform="translate(78 90) rotate(-130) scale(1.0)" d="M0 0 Q 26 -16 58 4 Q 44 0 36 4 Q 26 -4 18 2 Q 10 -4 0 0 Z"/><path transform="translate(78 90) rotate(-100) scale(1.0)" d="M0 0 Q 26 -16 58 4 Q 44 0 36 4 Q 26 -4 18 2 Q 10 -4 0 0 Z"/><path transform="translate(78 90) rotate(-70) scale(1.0)" d="M0 0 Q 26 -16 58 4 Q 44 0 36 4 Q 26 -4 18 2 Q 10 -4 0 0 Z"/><path transform="translate(78 90) rotate(-40) scale(1.0)" d="M0 0 Q 26 -16 58 4 Q 44 0 36 4 Q 26 -4 18 2 Q 10 -4 0 0 Z"/><path transform="translate(78 90) rotate(-15) scale(1.0)" d="M0 0 Q 26 -16 58 4 Q 44 0 36 4 Q 26 -4 18 2 Q 10 -4 0 0 Z"/><path transform="translate(78 90) rotate(10) scale(1.0)" d="M0 0 Q 26 -16 58 4 Q 44 0 36 4 Q 26 -4 18 2 Q 10 -4 0 0 Z"/><path d="M348 200 Q 346.0 112.0 320 40 L 325 40 Q 352.0 112.0 357 200 Z"/><path transform="translate(322 40) rotate(-160) scale(1.3)" d="M0 0 Q 26 -16 58 4 Q 44 0 36 4 Q 26 -4 18 2 Q 10 -4 0 0 Z"/><path transform="translate(322 40) rotate(-130) scale(1.3)" d="M0 0 Q 26 -16 58 4 Q 44 0 36 4 Q 26 -4 18 2 Q 10 -4 0 0 Z"/><path transform="translate(322 40) rotate(-100) scale(1.3)" d="M0 0 Q 26 -16 58 4 Q 44 0 36 4 Q 26 -4 18 2 Q 10 -4 0 0 Z"/><path transform="translate(322 40) rotate(-70) scale(1.3)" d="M0 0 Q 26 -16 58 4 Q 44 0 36 4 Q 26 -4 18 2 Q 10 -4 0 0 Z"/><path transform="translate(322 40) rotate(-40) scale(1.3)" d="M0 0 Q 26 -16 58 4 Q 44 0 36 4 Q 26 -4 18 2 Q 10 -4 0 0 Z"/><path transform="translate(322 40) rotate(-15) scale(1.3)" d="M0 0 Q 26 -16 58 4 Q 44 0 36 4 Q 26 -4 18 2 Q 10 -4 0 0 Z"/><path transform="translate(322 40) rotate(10) scale(1.3)" d="M0 0 Q 26 -16 58 4 Q 44 0 36 4 Q 26 -4 18 2 Q 10 -4 0 0 Z"/></svg>
+    <div class="scene-floor"><div class="scene-grid"></div></div>
+  </div>
 
   <!-- Top Header -->
-  <header class="sticky top-0 z-30 bg-black/80 backdrop-blur-xl border-b border-ios-border/60 pt-safe px-safe pb-3">
+  <header class="sticky top-0 z-30 bg-neon-bg/80 backdrop-blur-xl border-b border-neon-border/60 pt-safe px-safe pb-3">
     <div class="max-w-lg mx-auto flex items-center justify-between">
       <div>
-        <h1 id="header-title" class="text-xl font-bold tracking-tight">Train</h1>
-        <p id="header-subtitle" class="text-xs text-ios-gray font-medium"></p>
+        <h1 id="header-title" class="chrome-text text-2xl leading-tight">Train</h1>
+        <p id="header-subtitle" class="text-xs text-neon-gray font-medium"></p>
       </div>
       <div class="flex items-center gap-2">
-        <button id="timer-toggle-btn" onclick="toggleTimerDrawer()" class="flex items-center gap-1.5 bg-ios-card hover:bg-ios-elevated border border-ios-border/80 px-3.5 py-2 rounded-full text-xs font-semibold text-ios-blue transition active:scale-95">
+        <button id="timer-toggle-btn" onclick="toggleTimerDrawer()" class="flex items-center gap-1.5 bg-neon-card hover:bg-neon-elevated border border-neon-border/80 px-3.5 py-2 rounded-full text-xs font-semibold text-neon-pink transition active:scale-95">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z"/>
           </svg>
@@ -46,19 +54,47 @@
 
     <!-- ==================== TRAIN TAB ==================== -->
     <section id="tab-train" class="space-y-4">
+      <!-- HUD: bank, rank, heat, streak -->
+      <div id="hud" class="neon-box bg-neon-card rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-neon-gray">Bank</p>
+            <p id="hud-bank" class="font-display text-3xl text-neon-green neon-glow-cyan tabular-nums leading-tight">$0</p>
+          </div>
+          <div class="text-right">
+            <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-neon-gray">Heat</p>
+            <div id="hud-heat" class="flex gap-0.5 text-neon-border" aria-label="Heat"><span data-lit="false"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg></span><span data-lit="false"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg></span><span data-lit="false"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg></span><span data-lit="false"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg></span><span data-lit="false"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg></span></div>
+          </div>
+        </div>
+        <div class="flex items-end justify-between gap-3">
+          <div class="flex-1 min-w-0">
+            <div class="flex items-baseline gap-2">
+              <p id="hud-rank" class="chrome-text text-base truncate">Street Rookie</p>
+              <p id="hud-level" class="text-[10px] font-bold text-neon-gray">LV 1</p>
+            </div>
+            <div class="mt-1.5 h-1.5 rounded-full bg-neon-elevated overflow-hidden"><div id="hud-rank-bar" class="h-full rounded-full bg-gradient-to-r from-neon-cyan to-neon-pink" style="width:0%"></div></div>
+            <p id="hud-next" class="text-[10px] text-neon-gray mt-1"></p>
+          </div>
+          <div class="text-right shrink-0">
+            <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-neon-gray">Streak</p>
+            <p id="hud-streak" class="font-display text-lg text-neon-orange leading-tight">0 wk</p>
+          </div>
+        </div>
+      </div>
+
       <!-- Day Selector Pills -->
       <div id="day-selector" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
 
       <!-- Active Workout Header Card -->
-      <div class="bg-ios-card border border-ios-border/60 rounded-2xl p-4 space-y-3">
+      <div class="bg-neon-card border border-neon-border/60 rounded-2xl p-4 space-y-3">
         <div class="flex items-start justify-between gap-2">
           <div>
-            <span id="workout-day-badge" class="inline-block text-[11px] font-bold uppercase tracking-wider text-ios-blue bg-ios-blue/15 px-2.5 py-0.5 rounded-full mb-1">Monday</span>
+            <span id="workout-day-badge" class="inline-block text-[11px] font-bold uppercase tracking-wider text-neon-pink bg-neon-pink/15 px-2.5 py-0.5 rounded-full mb-1">Monday</span>
             <h2 id="workout-title" class="text-lg font-bold leading-snug">Lower Body A</h2>
-            <p id="workout-focus" class="text-xs text-ios-gray mt-0.5">Heavy Quad/Glute & Hypertrophy Hamstring</p>
+            <p id="workout-focus" class="text-xs text-neon-gray mt-0.5">Heavy Quad/Glute & Hypertrophy Hamstring</p>
           </div>
           <!-- Gym / Home Toggle -->
-          <div id="mode-toggle-container" class="bg-black p-1 rounded-xl border border-ios-border/60 flex items-center shrink-0">
+          <div id="mode-toggle-container" class="bg-black p-1 rounded-xl border border-neon-border/60 flex items-center shrink-0">
           </div>
         </div>
       </div>
@@ -67,13 +103,13 @@
       <div id="workout-exercises" class="space-y-3"></div>
 
       <!-- Session Notes -->
-      <div class="bg-ios-card border border-ios-border/60 rounded-2xl p-4">
-        <label for="session-notes" class="block text-xs font-semibold text-ios-gray uppercase tracking-wider mb-2">Session Notes</label>
-        <textarea id="session-notes" rows="2" placeholder="How did it feel? Sleep, energy, anything to remember..." class="w-full bg-black/60 border border-ios-border/70 rounded-xl px-3 py-2.5 text-base text-white placeholder-ios-gray/60 focus:outline-none focus:border-ios-blue"></textarea>
+      <div class="bg-neon-card border border-neon-border/60 rounded-2xl p-4">
+        <label for="session-notes" class="block text-xs font-semibold text-neon-gray uppercase tracking-wider mb-2">Session Notes</label>
+        <textarea id="session-notes" rows="2" placeholder="How did it feel? Sleep, energy, anything to remember..." class="w-full bg-black/60 border border-neon-border/70 rounded-xl px-3 py-2.5 text-base text-white placeholder-neon-gray/60 focus:outline-none focus:border-neon-pink"></textarea>
       </div>
 
       <!-- Finish & Save Button -->
-      <button onclick="finishAndSaveWorkout()" class="w-full bg-ios-blue hover:bg-blue-500 active:scale-[0.98] transition text-white font-bold py-4 rounded-2xl shadow-lg shadow-ios-blue/20 flex items-center justify-center gap-2 text-base">
+      <button onclick="finishAndSaveWorkout()" class="w-full bg-neon-hot hover:brightness-110 active:scale-[0.98] transition text-white font-bold py-4 rounded-2xl shadow-lg shadow-neon-pink/20 flex items-center justify-center gap-2 text-base">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
         </svg>
@@ -84,19 +120,19 @@
     <!-- ==================== HISTORY TAB ==================== -->
     <section id="tab-history" class="hidden space-y-3">
       <div class="flex items-center justify-between">
-        <p id="history-count" class="text-xs text-ios-gray font-medium">0 logged sessions</p>
+        <p id="history-count" class="text-xs text-neon-gray font-medium">0 logged sessions</p>
       </div>
       <div id="history-list" class="space-y-3"></div>
     </section>
 
     <!-- ==================== TRENDS TAB ==================== -->
     <section id="tab-trends" class="hidden space-y-4">
-      <div class="bg-ios-card border border-ios-border/60 rounded-2xl p-4 space-y-3">
+      <div class="bg-neon-card border border-neon-border/60 rounded-2xl p-4 space-y-3">
         <div>
-          <label for="trend-exercise-select" class="block text-xs font-semibold text-ios-gray uppercase tracking-wider mb-1.5">Select Exercise / Metric</label>
-          <select id="trend-exercise-select" onchange="renderTrendsChart()" class="w-full bg-black border border-ios-border/80 rounded-xl px-3 py-2.5 text-base font-medium text-white focus:outline-none focus:border-ios-blue"></select>
+          <label for="trend-exercise-select" class="block text-xs font-semibold text-neon-gray uppercase tracking-wider mb-1.5">Select Exercise / Metric</label>
+          <select id="trend-exercise-select" onchange="renderTrendsChart()" class="w-full bg-black border border-neon-border/80 rounded-xl px-3 py-2.5 text-base font-medium text-white focus:outline-none focus:border-neon-pink"></select>
         </div>
-        <div id="trend-metric-toggle" class="bg-black p-1 rounded-xl border border-ios-border/60 grid grid-cols-2 gap-1">
+        <div id="trend-metric-toggle" class="bg-black p-1 rounded-xl border border-neon-border/60 grid grid-cols-2 gap-1">
           <button id="btn-metric-max" onclick="setTrendMetric('maxWeight')" class="py-2 rounded-lg text-xs font-semibold transition">Max Weight (lbs)</button>
           <button id="btn-metric-1rm" onclick="setTrendMetric('est1RM')" class="py-2 rounded-lg text-xs font-semibold transition">Est. 1RM (Epley)</button>
         </div>
@@ -104,72 +140,90 @@
 
       <!-- Summary Stats -->
       <div id="trend-stats" class="grid grid-cols-3 gap-2.5">
-        <div class="bg-ios-card border border-ios-border/60 rounded-2xl p-3 text-center">
-          <p class="text-[11px] text-ios-gray font-medium">Latest</p>
+        <div class="bg-neon-card border border-neon-border/60 rounded-2xl p-3 text-center">
+          <p class="text-[11px] text-neon-gray font-medium">Latest</p>
           <p id="stat-latest" class="text-base font-bold mt-0.5">--</p>
         </div>
-        <div class="bg-ios-card border border-ios-border/60 rounded-2xl p-3 text-center">
-          <p class="text-[11px] text-ios-gray font-medium">All-Time Best</p>
-          <p id="stat-best" class="text-base font-bold text-ios-green mt-0.5">--</p>
+        <div class="bg-neon-card border border-neon-border/60 rounded-2xl p-3 text-center">
+          <p class="text-[11px] text-neon-gray font-medium">All-Time Best</p>
+          <p id="stat-best" class="text-base font-bold text-neon-green mt-0.5">--</p>
         </div>
-        <div class="bg-ios-card border border-ios-border/60 rounded-2xl p-3 text-center">
-          <p class="text-[11px] text-ios-gray font-medium">Data Points</p>
-          <p id="stat-count" class="text-base font-bold text-ios-blue mt-0.5">0</p>
+        <div class="bg-neon-card border border-neon-border/60 rounded-2xl p-3 text-center">
+          <p class="text-[11px] text-neon-gray font-medium">Data Points</p>
+          <p id="stat-count" class="text-base font-bold text-neon-pink mt-0.5">0</p>
         </div>
       </div>
 
       <!-- Chart Container -->
-      <div class="bg-ios-card border border-ios-border/60 rounded-2xl p-4">
+      <div class="bg-neon-card border border-neon-border/60 rounded-2xl p-4">
         <div class="relative h-64 w-full">
           <canvas id="trends-canvas"></canvas>
         </div>
-        <p id="trends-empty-msg" class="hidden text-center text-xs text-ios-gray py-8">Log at least 1 session for this exercise to plot your progression curve.</p>
+        <p id="trends-empty-msg" class="hidden text-center text-xs text-neon-gray py-8">Log at least 1 session for this exercise to plot your progression curve.</p>
       </div>
     </section>
 
     <!-- ==================== SETTINGS TAB ==================== -->
     <section id="tab-settings" class="hidden space-y-4">
       <!-- Routines -->
-      <div class="bg-ios-card border border-ios-border/60 rounded-2xl p-4 space-y-3">
+      <div class="bg-neon-card border border-neon-border/60 rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between">
           <h2 class="text-base font-bold">Routine</h2>
-          <button onclick="openRoutineEditor()" class="text-ios-blue text-sm font-semibold px-2 py-1.5">New routine</button>
+          <button onclick="openRoutineEditor()" class="text-neon-pink text-sm font-semibold px-2 py-1.5">New routine</button>
         </div>
         <div id="routine-list" class="space-y-2"></div>
       </div>
 
+      <!-- Sound, motion and weekly goal -->
+      <div class="bg-neon-card border border-neon-border/60 rounded-2xl divide-y divide-neon-border/60">
+        <label class="flex items-center justify-between gap-3 p-4">
+          <span><span class="block text-sm font-semibold">Sound</span><span class="block text-xs text-neon-gray">Stings, chimes and the rest timer beep</span></span>
+          <input id="sound-toggle" type="checkbox" onchange="updateSetting('sound', this.checked)" class="w-6 h-6 accent-neon-pink" />
+        </label>
+        <label class="flex items-center justify-between gap-3 p-4">
+          <span><span class="block text-sm font-semibold">Reduce motion</span><span class="block text-xs text-neon-gray">Turn off big animations</span></span>
+          <input id="motion-toggle" type="checkbox" onchange="setReducedMotion(this.checked)" class="w-6 h-6 accent-neon-pink" />
+        </label>
+        <label class="flex items-center justify-between gap-3 p-4">
+          <span><span class="block text-sm font-semibold">Weekly goal</span><span class="block text-xs text-neon-gray">Workouts a week that keep your streak alive</span></span>
+          <select id="weekly-goal" onchange="setWeeklyGoal(this.value)" class="bg-black border border-neon-border/80 rounded-lg px-3 py-2 text-base text-white">
+            <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option>
+          </select>
+        </label>
+      </div>
+
       <!-- Units -->
-      <div class="bg-ios-card border border-ios-border/60 rounded-2xl p-4 flex items-center justify-between">
+      <div class="bg-neon-card border border-neon-border/60 rounded-2xl p-4 flex items-center justify-between">
         <h2 class="text-base font-bold">Weight unit</h2>
-        <div class="bg-black p-1 rounded-xl border border-ios-border/60 flex items-center">
+        <div class="bg-black p-1 rounded-xl border border-neon-border/60 flex items-center">
           <button id="unit-lb" onclick="setWeightUnit('lb')" class="px-4 py-2 rounded-lg text-xs font-semibold transition">lb</button>
           <button id="unit-kg" onclick="setWeightUnit('kg')" class="px-4 py-2 rounded-lg text-xs font-semibold transition">kg</button>
         </div>
       </div>
 
       <!-- Storage Status -->
-      <div class="bg-ios-card border border-ios-border/60 rounded-2xl p-4 space-y-3">
+      <div class="bg-neon-card border border-neon-border/60 rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between">
           <h2 class="text-base font-bold">Saved on This Device</h2>
-          <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-ios-green bg-ios-green/15 px-2.5 py-1 rounded-full">
-            <span class="w-2 h-2 rounded-full bg-ios-green"></span> Active
+          <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-neon-green bg-neon-green/15 px-2.5 py-1 rounded-full">
+            <span class="w-2 h-2 rounded-full bg-neon-green"></span> Active
           </span>
         </div>
         <div class="grid grid-cols-2 gap-3 pt-1">
-          <div class="bg-black/60 border border-ios-border/50 rounded-xl p-3">
-            <p class="text-xs text-ios-gray">Saved Sessions</p>
+          <div class="bg-black/60 border border-neon-border/50 rounded-xl p-3">
+            <p class="text-xs text-neon-gray">Saved Sessions</p>
             <p id="data-session-count" class="text-2xl font-bold mt-0.5">0</p>
           </div>
-          <div class="bg-black/60 border border-ios-border/50 rounded-xl p-3">
-            <p class="text-xs text-ios-gray">Storage</p>
-            <p id="data-storage-status" class="text-sm font-bold mt-2 text-ios-blue">Checking…</p>
+          <div class="bg-black/60 border border-neon-border/50 rounded-xl p-3">
+            <p class="text-xs text-neon-gray">Storage</p>
+            <p id="data-storage-status" class="text-sm font-bold mt-2 text-neon-pink">Checking…</p>
           </div>
         </div>
       </div>
 
       <!-- iOS Safari Persistence Warning -->
-      <div id="storage-tip" class="bg-ios-orange/10 border border-ios-orange/30 rounded-2xl p-4 space-y-1.5">
-        <div id="storage-tip-title" class="flex items-center gap-2 text-ios-orange font-bold text-xs uppercase tracking-wider">
+      <div id="storage-tip" class="bg-neon-orange/10 border border-neon-orange/30 rounded-2xl p-4 space-y-1.5">
+        <div id="storage-tip-title" class="flex items-center gap-2 text-neon-orange font-bold text-xs uppercase tracking-wider">
           <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
           </svg>
@@ -181,58 +235,61 @@
       </div>
 
       <!-- Backup & Export Actions -->
-      <div class="bg-ios-card border border-ios-border/60 rounded-2xl divide-y divide-ios-border/60 overflow-hidden">
-        <button onclick="exportJSON()" class="w-full px-4 py-4 flex items-center justify-between hover:bg-ios-elevated/60 active:bg-ios-elevated transition text-left">
+      <div class="bg-neon-card border border-neon-border/60 rounded-2xl divide-y divide-neon-border/60 overflow-hidden">
+        <button onclick="exportJSON()" class="w-full px-4 py-4 flex items-center justify-between hover:bg-neon-elevated/60 active:bg-neon-elevated transition text-left">
           <div>
             <p class="text-sm font-semibold text-white">Export JSON Backup</p>
-            <p class="text-xs text-ios-gray">Full database snapshot for iCloud / Files</p>
+            <p class="text-xs text-neon-gray">Full database snapshot for iCloud / Files</p>
           </div>
-          <span class="text-ios-blue text-xs font-bold">Export</span>
+          <span class="text-neon-pink text-xs font-bold">Export</span>
         </button>
 
-        <label class="w-full px-4 py-4 flex items-center justify-between hover:bg-ios-elevated/60 active:bg-ios-elevated transition cursor-pointer">
+        <label class="w-full px-4 py-4 flex items-center justify-between hover:bg-neon-elevated/60 active:bg-neon-elevated transition cursor-pointer">
           <div>
             <p class="text-sm font-semibold text-white">Import JSON Backup</p>
-            <p class="text-xs text-ios-gray">Add workouts from a backup file</p>
+            <p class="text-xs text-neon-gray">Add workouts from a backup file</p>
           </div>
-          <span class="text-ios-blue text-xs font-bold">Import</span>
+          <span class="text-neon-pink text-xs font-bold">Import</span>
           <input id="import-json-input" type="file" accept=".json,application/json" onchange="importJSON(event)" class="hidden" />
         </label>
 
-        <button onclick="exportCSV()" class="w-full px-4 py-4 flex items-center justify-between hover:bg-ios-elevated/60 active:bg-ios-elevated transition text-left">
+        <button onclick="exportCSV()" class="w-full px-4 py-4 flex items-center justify-between hover:bg-neon-elevated/60 active:bg-neon-elevated transition text-left">
           <div>
             <p class="text-sm font-semibold text-white">Export CSV Spreadsheet</p>
-            <p class="text-xs text-ios-gray">Open directly in Google Sheets or Excel</p>
+            <p class="text-xs text-neon-gray">Open directly in Google Sheets or Excel</p>
           </div>
-          <span class="text-ios-green text-xs font-bold">CSV</span>
+          <span class="text-neon-green text-xs font-bold">CSV</span>
         </button>
 
-        <button onclick="promptClearDatabase()" class="w-full px-4 py-4 flex items-center justify-between hover:bg-ios-red/10 active:bg-ios-red/20 transition text-left">
+        <button onclick="promptClearDatabase()" class="w-full px-4 py-4 flex items-center justify-between hover:bg-neon-red/10 active:bg-neon-red/20 transition text-left">
           <div>
-            <p class="text-sm font-semibold text-ios-red">Clear Local Database</p>
-            <p class="text-xs text-ios-gray">Permanently erase everything on this device</p>
+            <p class="text-sm font-semibold text-neon-red">Clear Local Database</p>
+            <p class="text-xs text-neon-gray">Permanently erase everything on this device</p>
           </div>
-          <span class="text-ios-red text-xs font-bold">Wipe</span>
+          <span class="text-neon-red text-xs font-bold">Wipe</span>
         </button>
       </div>
     </section>
 
   </main>
 
+  <!-- Mission banner after finishing a workout (filled in by js/banner.js) -->
+  <div id="mission-banner" class="hidden fixed inset-0 z-50 bg-neon-bg/95 backdrop-blur-md overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="banner-title"></div>
+
   <!-- Routine editor (full-screen sheet, filled in by js/editor.js) -->
-  <div id="routine-editor" class="hidden fixed inset-0 z-40 bg-ios-bg overflow-y-auto"></div>
+  <div id="routine-editor" class="hidden fixed inset-0 z-40 bg-neon-bg overflow-y-auto"></div>
 
   <!-- Floating Rest Timer Drawer -->
-  <div id="timer-drawer" class="hidden fixed timer-drawer-pos left-4 right-4 max-w-lg mx-auto z-40 bg-ios-elevated/95 backdrop-blur-xl border border-ios-border rounded-2xl p-4 shadow-2xl">
+  <div id="timer-drawer" class="hidden fixed timer-drawer-pos left-4 right-4 max-w-lg mx-auto z-40 bg-neon-elevated/95 backdrop-blur-xl border border-neon-border rounded-2xl p-4 shadow-2xl">
     <div class="flex items-center justify-between mb-3">
       <div class="flex items-center gap-2">
-        <span class="hidden min-[400px]:inline text-xs font-bold uppercase tracking-wider text-ios-gray">Rest Timer</span>
+        <span class="hidden min-[400px]:inline text-xs font-bold uppercase tracking-wider text-neon-gray">Rest Timer</span>
         <span id="timer-display" class="text-2xl font-mono font-bold text-white tabular-nums min-[400px]:ml-2">02:00</span>
       </div>
       <div class="flex items-center gap-2">
-        <button id="timer-start-btn" onclick="toggleTimerRunning()" class="bg-ios-blue text-white text-sm font-bold px-4 py-2.5 rounded-xl active:scale-95 transition min-w-[4.5rem]">Start</button>
-        <button onclick="resetTimer()" class="bg-black/60 text-ios-gray hover:text-white text-sm font-semibold px-3.5 py-2.5 rounded-xl border border-ios-border/60">Reset</button>
-        <button onclick="toggleTimerDrawer()" aria-label="Close timer" class="text-ios-gray hover:text-white p-2.5 -mr-2">
+        <button id="timer-start-btn" onclick="toggleTimerRunning()" class="bg-neon-hot text-white text-sm font-bold px-4 py-2.5 rounded-xl active:scale-95 transition min-w-[4.5rem]">Start</button>
+        <button onclick="resetTimer()" class="bg-black/60 text-neon-gray hover:text-white text-sm font-semibold px-3.5 py-2.5 rounded-xl border border-neon-border/60">Reset</button>
+        <button onclick="toggleTimerDrawer()" aria-label="Close timer" class="text-neon-gray hover:text-white p-2.5 -mr-2">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
@@ -241,27 +298,27 @@
   </div>
 
   <!-- Bottom Tab Navigation (iOS Style) -->
-  <nav id="app-nav" class="fixed bottom-0 left-0 right-0 z-30 bg-black/85 backdrop-blur-xl border-t border-ios-border/60 pb-safe pt-2 px-safe">
+  <nav id="app-nav" class="fixed bottom-0 left-0 right-0 z-30 bg-neon-bg/90 backdrop-blur-xl border-t border-neon-border/60 pb-safe pt-2 px-safe">
     <div class="max-w-lg mx-auto grid grid-cols-4 gap-1">
-      <button onclick="switchTab('train')" id="nav-train" class="nav-btn flex flex-col items-center gap-1 py-1.5 text-ios-blue">
+      <button onclick="switchTab('train')" id="nav-train" class="nav-btn flex flex-col items-center gap-1 py-1.5 text-neon-pink">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
         </svg>
         <span class="text-[10px] font-semibold">Train</span>
       </button>
-      <button onclick="switchTab('history')" id="nav-history" class="nav-btn flex flex-col items-center gap-1 py-1.5 text-ios-gray">
+      <button onclick="switchTab('history')" id="nav-history" class="nav-btn flex flex-col items-center gap-1 py-1.5 text-neon-gray">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
         </svg>
         <span class="text-[10px] font-semibold">History</span>
       </button>
-      <button onclick="switchTab('trends')" id="nav-trends" class="nav-btn flex flex-col items-center gap-1 py-1.5 text-ios-gray">
+      <button onclick="switchTab('trends')" id="nav-trends" class="nav-btn flex flex-col items-center gap-1 py-1.5 text-neon-gray">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"/>
         </svg>
         <span class="text-[10px] font-semibold">Trends</span>
       </button>
-      <button onclick="switchTab('settings')" id="nav-settings" class="nav-btn flex flex-col items-center gap-1 py-1.5 text-ios-gray">
+      <button onclick="switchTab('settings')" id="nav-settings" class="nav-btn flex flex-col items-center gap-1 py-1.5 text-neon-gray">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M10.3 4.3c.4-1.8 3-1.8 3.4 0a1.7 1.7 0 002.6 1.1c1.5-.9 3.3.8 2.4 2.4a1.7 1.7 0 001 2.5c1.8.5 1.8 3 0 3.5a1.7 1.7 0 00-1 2.5c.9 1.6-.9 3.4-2.4 2.4a1.7 1.7 0 00-2.6 1.1c-.4 1.8-3 1.8-3.4 0a1.7 1.7 0 00-2.6-1.1c-1.5.9-3.3-.8-2.4-2.4a1.7 1.7 0 00-1-2.5c-1.8-.5-1.8-3 0-3.5a1.7 1.7 0 001-2.5c-.9-1.6.9-3.4 2.4-2.4a1.7 1.7 0 002.6-1.1z"/>
           <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -272,16 +329,16 @@
   </nav>
 
   <!-- Custom Toast Notification -->
-  <div id="toast" role="status" aria-live="polite" class="fixed toast-pos left-1/2 -translate-x-1/2 z-50 hidden bg-ios-elevated border border-ios-border text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-2xl transition-all"></div>
+  <div id="toast" role="status" aria-live="polite" class="fixed toast-pos left-1/2 -translate-x-1/2 z-50 hidden bg-neon-elevated border border-neon-border text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-2xl transition-all"></div>
 
   <!-- Custom Confirmation Modal (No browser confirm/alert) -->
   <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-ios-card border border-ios-border rounded-2xl max-w-xs w-full p-5 space-y-4 shadow-2xl">
+    <div class="bg-neon-card border border-neon-border rounded-2xl max-w-xs w-full p-5 space-y-4 shadow-2xl">
       <h3 id="modal-title" class="text-base font-bold text-white">Confirm Action</h3>
-      <p id="modal-message" class="text-xs text-ios-gray leading-relaxed"></p>
+      <p id="modal-message" class="text-xs text-neon-gray leading-relaxed"></p>
       <div class="grid grid-cols-2 gap-2.5 pt-1">
-        <button id="modal-cancel-btn" class="bg-ios-elevated text-white text-xs font-semibold py-2.5 rounded-xl">Cancel</button>
-        <button id="modal-confirm-btn" class="bg-ios-red text-white text-xs font-bold py-2.5 rounded-xl">Confirm</button>
+        <button id="modal-cancel-btn" class="bg-neon-elevated text-white text-xs font-semibold py-2.5 rounded-xl">Cancel</button>
+        <button id="modal-confirm-btn" class="bg-neon-red text-white text-xs font-bold py-2.5 rounded-xl">Confirm</button>
       </div>
     </div>
   </div>
@@ -298,6 +355,9 @@
   <script src="js/migrations.js"></script>
   <script src="js/store.js"></script>
   <script src="js/ui.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/hud.js"></script>
+  <script src="js/banner.js"></script>
   <script src="js/drafts.js"></script>
   <script src="js/train.js"></script>
   <script src="js/history.js"></script>

@@ -6,8 +6,8 @@ function switchTab(tab) {
   TAB_NAMES.forEach(t => {
     document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
     const navBtn = document.getElementById(`nav-${t}`);
-    navBtn.classList.toggle('text-ios-blue', t === tab);
-    navBtn.classList.toggle('text-ios-gray', t !== tab);
+    navBtn.classList.toggle('text-neon-pink', t === tab);
+    navBtn.classList.toggle('text-neon-gray', t !== tab);
   });
   setHeader(tab);
   if (tab === 'history') renderHistory();
@@ -31,7 +31,7 @@ function showToast(msg, isError = false) {
   const toast = document.getElementById('toast');
   toast.textContent = msg;
   toast.className = `fixed toast-pos left-1/2 -translate-x-1/2 z-50 text-xs font-semibold px-4 py-2.5 rounded-full shadow-2xl border ${
-    isError ? 'bg-ios-red/90 border-ios-red text-white' : 'bg-ios-elevated border-ios-border text-white'
+    isError ? 'bg-neon-red/90 border-neon-red text-white' : 'bg-neon-elevated border-neon-border text-white'
   }`;
   toast.classList.remove('hidden');
   clearTimeout(toast._timeout);
@@ -49,8 +49,8 @@ function openModal({ title, message, confirmLabel = 'Confirm', cancelLabel = 'Ca
   const cancelBtn = document.getElementById('modal-cancel-btn');
   confirmBtn.textContent = confirmLabel;
   cancelBtn.textContent = cancelLabel;
-  confirmBtn.classList.toggle('bg-ios-red', danger);
-  confirmBtn.classList.toggle('bg-ios-blue', !danger);
+  confirmBtn.classList.toggle('bg-neon-red', danger);
+  confirmBtn.classList.toggle('bg-neon-hot', !danger);
   const run = action => async () => {
     closeModal();
     if (action) await action();

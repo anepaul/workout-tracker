@@ -16,11 +16,11 @@ async function setupStorageStatus() {
   const standalone = isStandalone();
   const statusEl = document.getElementById('data-storage-status');
   statusEl.textContent = persisted ? 'Protected' : (standalone ? 'Home Screen app' : 'This browser only');
-  statusEl.className = `text-sm font-bold mt-2 ${persisted || standalone ? 'text-ios-green' : 'text-ios-orange'}`;
+  statusEl.className = `text-sm font-bold mt-2 ${persisted || standalone ? 'text-neon-green' : 'text-neon-orange'}`;
 
   if (standalone) {
-    document.getElementById('storage-tip').className = 'bg-ios-green/10 border border-ios-green/30 rounded-2xl p-4 space-y-1.5';
-    document.getElementById('storage-tip-title').className = 'flex items-center gap-2 text-ios-green font-bold text-xs uppercase tracking-wider';
+    document.getElementById('storage-tip').className = 'bg-neon-green/10 border border-neon-green/30 rounded-2xl p-4 space-y-1.5';
+    document.getElementById('storage-tip-title').className = 'flex items-center gap-2 text-neon-green font-bold text-xs uppercase tracking-wider';
     document.getElementById('storage-tip-heading').textContent = 'Running from your Home Screen';
     document.getElementById('storage-tip-body').textContent = 'Your workouts stay on this iPhone and work offline. They are kept apart from Safari, and deleting this app from the Home Screen deletes them, so export a JSON backup now and then.';
   } else if (!isIOS) {

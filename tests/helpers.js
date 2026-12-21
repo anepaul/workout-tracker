@@ -43,9 +43,16 @@ async function logSet(page, { card = 0, set = 0, weight, reps, done = true }) {
   if (done) await row.locator('.set-check').click();
 }
 
+/** Finish the workout and dismiss the mission banner. Returns the banner's text. */
 async function finishWorkout(page) {
   await page.getByRole('button', { name: 'Finish & Save Workout' }).click();
-  await expect(page.locator('#toast')).toContainText('Workout saved');
+  const banner = page.locator('#mission-banner');
+  await expect(banner).toBeVisible();
+  await expect(banner).toContainText('Workout saved');
+  const text = await banner.textContent();
+  await banner.getByRole('button', { name: 'Continue' }).click();
+  await expect(banner).toBeHidden();
+  return text;
 }
 
 /** Give a JSON object to the backup import input as if the user picked a file. */

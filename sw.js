@@ -1,11 +1,13 @@
 /* Offline support: serve the app from cache instantly, refresh it in the background.
    Bump CACHE when the asset list changes. */
-const CACHE = 'hybridlog-v7';
+const CACHE = 'neonreps-v8';
 const ASSETS = [
   './',
   './index.html',
   './app.css',
   './vendor/chart.umd.min.js',
+  './vendor/fonts/audiowide.woff2',
+  './vendor/fonts/monoton.woff2',
   './js/util.js',
   './js/exercises.js',
   './js/routines.js',
@@ -18,6 +20,9 @@ const ASSETS = [
   './js/migrations.js',
   './js/store.js',
   './js/ui.js',
+  './js/sound.js',
+  './js/hud.js',
+  './js/banner.js',
   './js/drafts.js',
   './js/train.js',
   './js/history.js',

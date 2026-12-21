@@ -7,7 +7,27 @@ function isBuiltInRoutine(id) {
 function renderSettings() {
   renderRoutineList();
   renderUnitToggle();
+  document.getElementById('sound-toggle').checked = !!settings.sound;
+  document.getElementById('motion-toggle').checked = motionReduced();
+  document.getElementById('weekly-goal').value = String(settings.weeklyGoal);
   updateDataTabStats();
+}
+
+/** Reduce motion when the user asked to, or (if they never chose) when the phone asks. */
+function applyMotionSetting() {
+  const reduce = settings.reducedMotion ?? window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.documentElement.classList.toggle('reduce-motion', !!reduce);
+}
+
+async function setReducedMotion(on) {
+  await updateSetting('reducedMotion', on);
+  applyMotionSetting();
+}
+
+async function setWeeklyGoal(value) {
+  await updateSetting('weeklyGoal', Number(value));
+  refreshCareer();
+  renderHud();
 }
 
 function renderRoutineList() {
@@ -16,20 +36,20 @@ function renderRoutineList() {
     const active = r.id === activeRoutine.id;
     const builtIn = isBuiltInRoutine(r.id);
     return `
-      <div data-routine-id="${escapeHtml(r.id)}" class="rounded-xl border p-3 space-y-2 ${active ? 'border-ios-blue bg-ios-blue/10' : 'border-ios-border/60 bg-black/40'}">
+      <div data-routine-id="${escapeHtml(r.id)}" class="rounded-xl border p-3 space-y-2 ${active ? 'border-neon-pink bg-neon-pink/10' : 'border-neon-border/60 bg-black/40'}">
         <div class="flex items-start justify-between gap-2">
           <div class="min-w-0">
             <p class="text-sm font-bold text-white">${escapeHtml(r.name)}</p>
-            <p class="text-xs text-ios-gray">${escapeHtml(r.description || `${r.days.length} days`)}</p>
+            <p class="text-xs text-neon-gray">${escapeHtml(r.description || `${r.days.length} days`)}</p>
           </div>
           ${active
-            ? '<span class="shrink-0 text-[11px] font-bold uppercase tracking-wider text-ios-blue bg-ios-blue/15 px-2.5 py-1 rounded-full">Active</span>'
-            : `<button onclick="setActiveRoutine(this.dataset.id)" data-id="${escapeHtml(r.id)}" class="shrink-0 bg-ios-blue text-white ${smallBtn}">Use</button>`}
+            ? '<span class="shrink-0 text-[11px] font-bold uppercase tracking-wider text-neon-pink bg-neon-pink/15 px-2.5 py-1 rounded-full">Active</span>'
+            : `<button onclick="setActiveRoutine(this.dataset.id)" data-id="${escapeHtml(r.id)}" class="shrink-0 bg-neon-hot text-white ${smallBtn}">Use</button>`}
         </div>
         <div class="flex gap-2">
-          ${builtIn ? '' : `<button onclick="openRoutineEditor(this.dataset.id)" data-id="${escapeHtml(r.id)}" class="bg-ios-elevated text-white ${smallBtn}">Edit</button>`}
-          <button onclick="openRoutineEditor(this.dataset.id, { copy: true })" data-id="${escapeHtml(r.id)}" class="bg-ios-elevated text-white ${smallBtn}">Copy</button>
-          ${builtIn ? '' : `<button onclick="promptDeleteRoutine(this.dataset.id)" data-id="${escapeHtml(r.id)}" class="text-ios-red ${smallBtn}">Delete</button>`}
+          ${builtIn ? '' : `<button onclick="openRoutineEditor(this.dataset.id)" data-id="${escapeHtml(r.id)}" class="bg-neon-elevated text-white ${smallBtn}">Edit</button>`}
+          <button onclick="openRoutineEditor(this.dataset.id, { copy: true })" data-id="${escapeHtml(r.id)}" class="bg-neon-elevated text-white ${smallBtn}">Copy</button>
+          ${builtIn ? '' : `<button onclick="promptDeleteRoutine(this.dataset.id)" data-id="${escapeHtml(r.id)}" class="text-neon-red ${smallBtn}">Delete</button>`}
         </div>
       </div>`;
   }).join('');
@@ -37,7 +57,7 @@ function renderRoutineList() {
 
 function renderUnitToggle() {
   ['lb', 'kg'].forEach(u => {
-    document.getElementById(`unit-${u}`).className = `px-4 py-2 rounded-lg text-xs font-semibold transition ${settings.weightUnit === u ? 'bg-ios-elevated text-white' : 'text-ios-gray'}`;
+    document.getElementById(`unit-${u}`).className = `px-4 py-2 rounded-lg text-xs font-semibold transition ${settings.weightUnit === u ? 'bg-neon-elevated text-white' : 'text-neon-gray'}`;
   });
 }
 
