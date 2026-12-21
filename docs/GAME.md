@@ -29,6 +29,19 @@ A record is beating your best ever for an exercise. The first time you log an ex
 | Timed | Longest hold |
 | Distance and time | Fastest pace |
 
+## The briefing's target
+
+The briefing picks the day's first exercise that has history and suggests what to beat (`suggestNext` in `js/sessions.js`):
+
+- **Weight and reps:** if every planned set reached the top of the rep range last time, add 5 lb (2.5 kg) and aim for the bottom of the range. Otherwise keep the weight and aim for one more rep than last time's heaviest set, up to the top of the range.
+- **Bodyweight reps:** one more rep than your best set.
+- **Timed:** 5 seconds longer than your best hold.
+- **Distance and time:** beat last time.
+
+## Same as last time
+
+Tapping last time's numbers in the Prev column fills the set and ticks it. The set is saved with `prefilled: true`, which earns the quick-log bonus, only if the numbers are still the same when the workout is saved.
+
 ## XP and rank
 
 XP = 100 per workout + 1 per $10 earned.

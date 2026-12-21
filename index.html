@@ -85,18 +85,25 @@
       <!-- Day Selector Pills -->
       <div id="day-selector" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
 
-      <!-- Active Workout Header Card -->
-      <div class="bg-neon-card border border-neon-border/60 rounded-2xl p-4 space-y-3">
-        <div class="flex items-start justify-between gap-2">
-          <div>
-            <span id="workout-day-badge" class="inline-block text-[11px] font-bold uppercase tracking-wider text-neon-pink bg-neon-pink/15 px-2.5 py-0.5 rounded-full mb-1">Monday</span>
-            <h2 id="workout-title" class="text-lg font-bold leading-snug">Lower Body A</h2>
-            <p id="workout-focus" class="text-xs text-neon-gray mt-0.5">Heavy Quad/Glute & Hypertrophy Hamstring</p>
+      <!-- Briefing: today's mission, the job, and what to beat -->
+      <div id="briefing" class="neon-box bg-neon-card rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 text-neon-cyan">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.3a1 1 0 01.9.7l1.5 4.5a1 1 0 01-.5 1.2l-2.3 1.1a11 11 0 005.5 5.5l1.1-2.3a1 1 0 011.2-.5l4.5 1.5a1 1 0 01.7.9V19a2 2 0 01-2 2h-1C9.7 21 3 14.3 3 6V5z"/></svg>
+            <span class="text-[10px] font-bold uppercase tracking-[0.25em]">Incoming briefing</span>
           </div>
-          <!-- Gym / Home Toggle -->
-          <div id="mode-toggle-container" class="bg-black p-1 rounded-xl border border-neon-border/60 flex items-center shrink-0">
-          </div>
+          <span id="workout-day-badge" class="text-[10px] font-bold uppercase tracking-wider text-neon-pink bg-neon-pink/15 px-2.5 py-0.5 rounded-full">Monday</span>
         </div>
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <p id="workout-codename" class="chrome-text text-xl leading-tight"></p>
+            <h2 id="workout-title" class="text-base font-bold leading-snug mt-1">Lower Body A</h2>
+            <p id="workout-focus" class="text-xs text-neon-gray mt-0.5"></p>
+          </div>
+          <!-- Variant toggle (e.g. Gym / Home) -->
+          <div id="mode-toggle-container" class="bg-black p-1 rounded-xl border border-neon-border/60 flex items-center shrink-0"></div>
+        </div>
+        <div id="briefing-body" class="border-t border-neon-border/50 pt-3 space-y-1.5 text-sm"></div>
       </div>
 
       <!-- Exercises / Run Form Container -->
@@ -279,16 +286,16 @@
   <!-- Routine editor (full-screen sheet, filled in by js/editor.js) -->
   <div id="routine-editor" class="hidden fixed inset-0 z-40 bg-neon-bg overflow-y-auto"></div>
 
-  <!-- Floating Rest Timer Drawer -->
-  <div id="timer-drawer" class="hidden fixed timer-drawer-pos left-4 right-4 max-w-lg mx-auto z-40 bg-neon-elevated/95 backdrop-blur-xl border border-neon-border rounded-2xl p-4 shadow-2xl">
-    <div class="flex items-center justify-between mb-3">
-      <div class="flex items-center gap-2">
-        <span class="hidden min-[400px]:inline text-xs font-bold uppercase tracking-wider text-neon-gray">Rest Timer</span>
-        <span id="timer-display" class="text-2xl font-mono font-bold text-white tabular-nums min-[400px]:ml-2">02:00</span>
+  <!-- Floating rest timer: the getaway countdown -->
+  <div id="timer-drawer" class="hidden fixed timer-drawer-pos left-4 right-4 max-w-lg mx-auto z-40 bg-neon-card/95 neon-box rounded-2xl p-4 shadow-2xl">
+    <div class="flex items-center justify-between gap-2 mb-3">
+      <div class="min-w-0">
+        <p class="text-[10px] font-bold uppercase tracking-[0.25em] text-neon-cyan">Getaway</p>
+        <span id="timer-display" class="font-display text-[1.6rem] min-[400px]:text-3xl text-white neon-glow-pink tabular-nums leading-none">02:00</span>
       </div>
-      <div class="flex items-center gap-2">
-        <button id="timer-start-btn" onclick="toggleTimerRunning()" class="bg-neon-hot text-white text-sm font-bold px-4 py-2.5 rounded-xl active:scale-95 transition min-w-[4.5rem]">Start</button>
-        <button onclick="resetTimer()" class="bg-black/60 text-neon-gray hover:text-white text-sm font-semibold px-3.5 py-2.5 rounded-xl border border-neon-border/60">Reset</button>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="timer-start-btn" onclick="toggleTimerRunning()" class="bg-neon-hot text-white text-sm font-bold px-3 min-[400px]:px-4 py-2.5 rounded-xl active:scale-95 transition min-w-[4rem]">Start</button>
+        <button onclick="resetTimer()" aria-label="Reset timer" class="w-10 h-10 flex items-center justify-center bg-black/60 text-neon-gray hover:text-white rounded-xl border border-neon-border/60"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M5.1 15a7 7 0 101.7-7.3L4 9"/></svg></button>
         <button onclick="toggleTimerDrawer()" aria-label="Close timer" class="text-neon-gray hover:text-white p-2.5 -mr-2">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>

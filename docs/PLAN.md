@@ -57,10 +57,10 @@ Task checklist for the rebuild. Tick a box when the task is merged to `main`. Th
 - Note: the banner says "Mission complete", not the game's exact wording, to keep it original.
 
 ## Step 4: easier tracking
-- [ ] Briefing card at workout start: today's job, last time's numbers, what to beat.
-- [ ] One-tap "same as last time" per set, with a small cash bonus.
-- [ ] Rest timer restyled as a getaway countdown with a new end chime.
-- [ ] Days shown as missions with codenames, supersets as objectives.
+- [x] Briefing card at workout start: today's job, last time's numbers, what to beat.
+- [x] One-tap "same as last time" per set, with a small cash bonus.
+- [x] Rest timer restyled as a getaway countdown with a new end chime.
+- [x] Days shown as missions with codenames, supersets as objectives.
 
 ## Step 5: results and history
 - [ ] Stats screen: totals, streaks, favourite lift, fun comparisons, packages found.

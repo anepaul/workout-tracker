@@ -56,3 +56,45 @@ function formatSet(set, tracking, unit) {
 function estimatedOneRepMax(weight, reps) {
   return reps > 0 ? weight * (1 + reps / 30) : 0;
 }
+
+/** The heaviest set of an entry (first one if tied). */
+function topSet(entry, unit) {
+  return entry.sets.reduce((best, s) =>
+    !best || convertWeight(s.weight || 0, s.weightUnit || unit, unit) > convertWeight(best.weight || 0, best.weightUnit || unit, unit) ? s : best, null);
+}
+
+/**
+ * What to aim for next time, from what was done last time (docs/GAME.md has the rule).
+ * Weight and reps: hit the top of the rep range on every planned set -> add 5 lb (2.5 kg)
+ * and drop to the bottom of the range; otherwise same weight, one more rep.
+ * Returns { last, next } as short text, or null with no history.
+ */
+function suggestNext(item, tracking, lastEntry, unit) {
+  if (!lastEntry || !lastEntry.sets.length) return null;
+  const sets = lastEntry.sets;
+  switch (tracking) {
+    case 'distance_duration': {
+      const s = sets[0];
+      return { last: `${s.distance} ${s.distanceUnit} in ${formatTime(s.durationSec || 0)}`, next: `Beat ${formatTime(s.durationSec || 0)}` };
+    }
+    case 'duration': {
+      const best = Math.max(...sets.map(s => s.durationSec || 0));
+      return { last: `${best} s`, next: `Hold ${best + 5} s` };
+    }
+    case 'bodyweight_reps': {
+      const best = Math.max(...sets.map(s => s.reps || 0));
+      return { last: `${best} reps`, next: `Go for ${best + 1} reps` };
+    }
+    default: {
+      const top = topSet(lastEntry, unit);
+      const weight = roundWeight(convertWeight(top.weight || 0, top.weightUnit || unit, unit));
+      const [low, high] = item.target.reps || [top.reps, top.reps + 1];
+      const topReps = top.reps || 0;
+      const hitTop = sets.length >= item.sets && sets.every(s => (s.reps || 0) >= high);
+      const next = hitTop
+        ? `Go for ${weight + (unit === 'kg' ? 2.5 : 5)} × ${low}`
+        : `Go for ${weight} × ${Math.min(high, topReps + 1)}`;
+      return { last: `${weight} × ${topReps}`, next };
+    }
+  }
+}
