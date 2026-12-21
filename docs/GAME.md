@@ -79,7 +79,9 @@ Weeks run Monday to Sunday. A week counts when it has at least the weekly goal o
 
 ## Turf
 
-Each muscle group is a district. For every set in the last 7 days, the exercise's primary muscles get 1 and its secondary muscles get 0.5. A district is fully controlled at 10 sets and fades as those days pass.
+Each muscle group is a district. For every set in the last 7 days, the exercise's primary muscles get 1 and its secondary muscles get 0.5. A district is fully controlled (held) at 10 sets and fades as those days pass.
+
+The map (Stats → Turf, `js/turf.js`) is an original neon city: Ridgeline (shoulders), Chrome Heights (chest), The Backlot (back), Flex Row (biceps), Downtown Core (core), Tri Point (triceps), Grip Street (forearms), Quad Plaza (quads), Glute Park (glutes), Ham Hollow (hamstrings), Calf Creek (calves) and The Boardwalk (cardio). Lit windows and glow grow with control; held districts pulse.
 
 ## Hidden packages
 

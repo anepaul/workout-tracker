@@ -95,6 +95,13 @@ main .bg-neon-card, #timer-drawer { -webkit-backdrop-filter: blur(14px); backdro
 @keyframes banner-slam { from { transform: scale(2.2) skewX(-8deg); opacity: 0; letter-spacing: .4em; } to { transform: none; opacity: 1; } }
 @keyframes banner-rise { from { transform: translateY(12px); opacity: 0; } to { transform: none; opacity: 1; } }
 
+/* ---- Turf map: held districts pulse; the chosen one is outlined ------------- */
+.turf-held { animation: turf-pulse 2.4s ease-in-out infinite; }
+.turf-selected rect:first-child { stroke: #FFD319; stroke-width: 2.5; }
+.turf-district:focus { outline: none; }
+.turf-district:focus-visible rect:first-child { stroke: #FFD319; }
+@keyframes turf-pulse { 0%, 100% { filter: drop-shadow(0 0 2px rgba(45, 226, 230, .5)); } 50% { filter: drop-shadow(0 0 7px rgba(45, 226, 230, .9)); } }
+
 /* ---- Mission cards ------------------------------------------------------------ */
 /* The tab bar is hidden behind a mission, so the rest timer docks lower and the card can scroll clear of it */
 body.mission-open #timer-drawer { bottom: calc(var(--sab) + .75rem); }
