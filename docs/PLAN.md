@@ -61,6 +61,7 @@ Task checklist for the rebuild. Tick a box when the task is merged to `main`. Th
 - [x] One-tap "same as last time" per set, with a small cash bonus.
 - [x] Rest timer restyled as a getaway countdown with a new end chime.
 - [x] Days shown as missions with codenames, supersets as objectives.
+- [x] Ticking a set copies its weight and reps into the next set (shown dimmer, and only saved once ticked or edited).
 
 ## Step 5: results and history
 - [x] Stats screen: totals, streaks, favourite lift, fun comparisons, packages found.

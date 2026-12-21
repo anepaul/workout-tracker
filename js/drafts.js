@@ -67,8 +67,10 @@ function restoreDraft() {
         row.querySelector('.set-rir').value = valueOf(s.rir);
       }
       setCheckState(row.querySelector('.set-check'), !!s.done);
-      // A repeat restores as a repeat of exactly what is in the row now.
-      if (s.prefilled) row.dataset.prefilled = JSON.stringify(entry.tracking === 'duration' ? { durationSec: s.durationSec } : { weight: s.weight, reps: s.reps });
+      // A repeat or a copy from the set before restores as exactly what is in the row now.
+      if (s.prefilled) markRow(row, 'prefilled');
+      if (s.autofill) markRow(row, 'autofill');
+      showAutofill(row);
     });
   });
 }
@@ -97,7 +99,7 @@ function findRecentDraft() {
 
 function setupWorkoutAutosave() {
   const trainTab = document.getElementById('tab-train');
-  trainTab.addEventListener('input', saveDraft);
+  trainTab.addEventListener('input', e => { showAutofill(e.target.closest('.set-row')); saveDraft(); });
   trainTab.addEventListener('change', saveDraft);
   window.addEventListener('pagehide', saveDraft);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveDraft(); });

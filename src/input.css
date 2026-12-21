@@ -37,6 +37,8 @@ button, label, .nav-btn { -webkit-user-select: none; user-select: none; -webkit-
   gap: 0.375rem;
   align-items: center;
 }
+/* Numbers copied from the set before: a suggestion until ticked or edited */
+.set-row.autofilled :is(.set-weight, .set-reps, .set-duration) { color: #A99BCB; }
 /* Timed sets: Set | Prev | Seconds | Done */
 .duration-grid {
   display: grid;

@@ -36,7 +36,7 @@ A new IndexedDB database named `workout-tracker`. The pre-v1 database (`HybridAt
 | `settings` | name | Units, sound, active routine, equipped cosmetics |
 | `purchases` | `id` | Shop purchases |
 
-An unfinished workout is autosaved to `localStorage` under `wt:draft:<routineId>:<dayId>:<variant or ->`, in the same shape as a session plus `updatedAt`. Drafts keep empty sets too, so values go back into the right rows.
+An unfinished workout is autosaved to `localStorage` under `wt:draft:<routineId>:<dayId>:<variant or ->`, in the same shape as a session plus `updatedAt`. Drafts keep empty sets too, so values go back into the right rows. A draft set may carry `autofill: true`: its numbers were only copied from the set before (not ticked, not changed). Such a set is never saved into a session.
 
 ## Ids and times
 
