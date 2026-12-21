@@ -108,6 +108,7 @@ function renderItemCard(block, item, supersetLabel) {
         <div class="flex items-center gap-2 flex-wrap">
           <h3 class="text-sm font-bold text-white">${escapeHtml(ex.name)}</h3>
           ${supersetLabel ? `<span class="text-[10px] font-bold uppercase tracking-wider text-neon-purple bg-neon-purple/15 px-2 py-0.5 rounded-full">${supersetLabel}</span>` : ''}
+          ${missedLastChip(prev)}
         </div>
         <p class="text-[11px] text-neon-gray mt-0.5">${escapeHtml(targetText(item, ex.tracking))}</p>
       </div>
@@ -184,8 +185,16 @@ function cardioBody(item, prev) {
 /** The Prev column: last time's numbers, as a one-tap "same as last time" button when there are some. */
 function repeatCell(s, prevSet, label, values) {
   if (!prevSet) return '<div class="text-center text-[11px] font-medium text-neon-gray">—</div>';
-  return `<button type="button" onclick="repeatLastTime(this)" data-repeat='${escapeHtml(JSON.stringify(values))}' aria-label="Repeat last time for set ${s + 1}"
-    class="set-repeat min-h-[2.5rem] w-full rounded-lg border border-dashed border-neon-cyan/50 text-[10px] leading-tight font-semibold text-neon-cyan px-0.5 active:scale-95 transition">${label.split(' × ').map(escapeHtml).join('<br>×')}</button>`;
+  const missed = prevSet.hitTarget === false; // swiped "missed" in mission mode last session
+  const look = missed ? 'border-neon-red/70 text-neon-red bg-neon-red/10' : 'border-neon-cyan/50 text-neon-cyan';
+  return `<button type="button" onclick="repeatLastTime(this)" data-repeat='${escapeHtml(JSON.stringify(values))}' ${missed ? 'data-missed="true"' : ''} aria-label="Repeat last time for set ${s + 1}${missed ? ' (missed last time)' : ''}"
+    class="set-repeat relative min-h-[2.5rem] w-full rounded-lg border border-dashed ${look} text-[10px] leading-tight font-semibold px-0.5 active:scale-95 transition">${missed ? '<span class="absolute -top-1.5 -right-1 text-[9px] leading-none bg-neon-red text-white rounded-full w-3.5 h-3.5 flex items-center justify-center" aria-hidden="true">✗</span>' : ''}${label.split(' × ').map(escapeHtml).join('<br>×')}</button>`;
+}
+
+/** "2 missed last time" chip for an exercise card, or nothing. */
+function missedLastChip(prev) {
+  const n = prev ? prev.sets.filter(s => s.hitTarget === false).length : 0;
+  return n ? `<span data-missed-last class="text-[10px] font-bold uppercase tracking-wider text-neon-red bg-neon-red/15 px-2 py-0.5 rounded-full">${n} missed last time</span>` : '';
 }
 
 /** Fill a set with last time's numbers and tick it. It stays a "repeat" only while the numbers are unchanged. */

@@ -49,7 +49,7 @@ Shown on History, Stats and Trends (`js/stats.js`). All calculated, nothing stor
 
 - **Replay cards:** each workout's payout, the heat stars it was done at, and its records. The set that set a record is marked (the best set by the record measure, first if tied).
 - **Year heatmap:** one square per day for the last 52 weeks plus this week, Monday at the top.
-- **On target:** of the sets logged with a swipe in mission mode, the share that hit the target reps in reserve. Replay cards mark each judged set ✓ or ✗.
+- **On target:** of the sets logged with a swipe in mission mode, the share that hit the target reps in reserve. Replay cards mark each judged set ✓ or ✗. While logging the next session, a set missed last time is marked in red: on its previous-set button in the list (✗), as an "N missed last time" chip on the exercise, and as "Last time: … · ✗ missed" on its mission card.
 - **Favourite lift:** the weighted lift done in the most workouts; the most recent wins a tie.
 - **Comparisons:** total weight against a grand piano (1,000 lb) and a car (4,000 lb), distance against laps of a 400 m track, time against a two-hour movie. Only shown once reached.
 - **Weekly newspaper:** last week, Monday to Sunday before the current week: workouts, cash, weight moved, distance, records (one line per exercise), packages found and the most worked lift. Shared as plain text through the phone's share sheet, or copied when there is none.
