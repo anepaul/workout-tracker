@@ -39,7 +39,8 @@ No build step for JavaScript: plain HTML, CSS and vanilla JS, loaded as ordinary
 | `js/game.js`, `js/packages.js` | Game engine: cash, records, XP and rank, heat, streaks, turf; hidden packages and chapters (rules in `docs/GAME.md`) |
 | `js/migrations.js` | `SCHEMA_VERSION`, upgrade steps, `upgradeBackup` |
 | `js/store.js` | IndexedDB (`Store`), backups (`readBackup`, `planImport`, `applyImport`), legacy cleanup |
-| `js/ui.js`, `js/drafts.js`, `js/train.js`, `js/history.js`, `js/trends.js`, `js/timer.js` | One file per screen or concern |
+| `js/stats.js` | Pure results over sessions: heatmap days, weekly volume, favourite lift, comparisons, the week in review |
+| `js/ui.js`, `js/drafts.js`, `js/train.js`, `js/history.js`, `js/stats-screen.js`, `js/trends.js`, `js/timer.js` | One file per screen or concern |
 | `js/sound.js`, `js/hud.js`, `js/banner.js` | Synthesised sounds and haptics, the HUD (bank, rank, heat, streak), the mission banner |
 | `js/settings.js`, `js/data.js`, `js/editor.js` | Settings screen: routine list and units, backups, and the routine editor sheet |
 | `js/app.js` | App state and startup |

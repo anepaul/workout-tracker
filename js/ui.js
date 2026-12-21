@@ -1,6 +1,6 @@
 /* Navigation, toasts and the confirmation dialog. */
 
-const TAB_NAMES = ['train', 'history', 'trends', 'settings'];
+const TAB_NAMES = ['train', 'history', 'stats', 'trends', 'settings'];
 
 function switchTab(tab) {
   TAB_NAMES.forEach(t => {
@@ -11,7 +11,8 @@ function switchTab(tab) {
   });
   setHeader(tab);
   if (tab === 'history') renderHistory();
-  if (tab === 'trends') populateTrendsDropdown();
+  if (tab === 'stats') renderStats();
+  if (tab === 'trends') renderTrends();
   if (tab === 'settings') renderSettings();
   window.scrollTo({ top: 0, behavior: 'instant' });
 }
@@ -19,7 +20,8 @@ function switchTab(tab) {
 function setHeader(tab) {
   const titles = {
     train: ['Train', activeRoutine.name],
-    history: ['History', 'Your workout log'],
+    history: ['History', 'Every mission, replayed'],
+    stats: ['Stats', 'Your career on the coast'],
     trends: ['Trends', 'Progress over time'],
     settings: ['Settings', 'Routines, units and backups']
   };

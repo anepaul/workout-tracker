@@ -42,6 +42,16 @@ The briefing picks the day's first exercise that has history and suggests what t
 
 Tapping last time's numbers in the Prev column fills the set and ticks it. The set is saved with `prefilled: true`, which earns the quick-log bonus, only if the numbers are still the same when the workout is saved.
 
+## Results
+
+Shown on History, Stats and Trends (`js/stats.js`). All calculated, nothing stored.
+
+- **Replay cards:** each workout's payout, the heat stars it was done at, and its records. The set that set a record is marked (the best set by the record measure, first if tied).
+- **Year heatmap:** one square per day for the last 52 weeks plus this week, Monday at the top.
+- **Favourite lift:** the weighted lift done in the most workouts; the most recent wins a tie.
+- **Comparisons:** total weight against a grand piano (1,000 lb) and a car (4,000 lb), distance against laps of a 400 m track, time against a two-hour movie. Only shown once reached.
+- **Weekly newspaper:** last week, Monday to Sunday before the current week: workouts, cash, weight moved, distance, records (one line per exercise), packages found and the most worked lift. Shared as plain text through the phone's share sheet, or copied when there is none.
+
 ## XP and rank
 
 XP = 100 per workout + 1 per $10 earned.

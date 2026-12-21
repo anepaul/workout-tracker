@@ -126,10 +126,28 @@
 
     <!-- ==================== HISTORY TAB ==================== -->
     <section id="tab-history" class="hidden space-y-3">
+      <!-- The year on the streets: one square per day -->
+      <div class="neon-box bg-neon-card rounded-2xl p-4 space-y-2">
+        <div class="flex items-baseline justify-between gap-2">
+          <h2 class="text-[10px] font-bold uppercase tracking-[0.25em] text-neon-cyan">The year</h2>
+          <p id="heatmap-summary" class="text-[11px] text-neon-gray"></p>
+        </div>
+        <div id="heatmap"></div>
+      </div>
       <div class="flex items-center justify-between">
         <p id="history-count" class="text-xs text-neon-gray font-medium">0 logged sessions</p>
       </div>
       <div id="history-list" class="space-y-3"></div>
+    </section>
+
+    <!-- ==================== STATS TAB (filled in by js/stats-screen.js) ==================== -->
+    <section id="tab-stats" class="hidden space-y-4">
+      <div class="bg-black p-1 rounded-xl border border-neon-border/60 grid grid-cols-2 gap-1">
+        <button id="stats-view-career" onclick="setStatsView('career')" class="py-2.5 rounded-lg text-xs font-semibold transition">Career</button>
+        <button id="stats-view-story" onclick="setStatsView('story')" class="py-2.5 rounded-lg text-xs font-semibold transition">Story</button>
+      </div>
+      <div id="stats-career" class="space-y-4"></div>
+      <div id="stats-story" class="hidden space-y-3"></div>
     </section>
 
     <!-- ==================== TRENDS TAB ==================== -->
@@ -167,6 +185,19 @@
           <canvas id="trends-canvas"></canvas>
         </div>
         <p id="trends-empty-msg" class="hidden text-center text-xs text-neon-gray py-8">Log at least 1 session for this exercise to plot your progression curve.</p>
+      </div>
+
+      <!-- Weekly volume -->
+      <div class="bg-neon-card border border-neon-border/60 rounded-2xl p-4 space-y-2">
+        <h2 class="text-[10px] font-bold uppercase tracking-[0.25em] text-neon-cyan">Weekly volume</h2>
+        <div class="relative h-48 w-full"><canvas id="volume-canvas"></canvas></div>
+      </div>
+
+      <!-- Runs: pace and heart rate -->
+      <div class="bg-neon-card border border-neon-border/60 rounded-2xl p-4 space-y-2">
+        <h2 class="text-[10px] font-bold uppercase tracking-[0.25em] text-neon-cyan">Runs</h2>
+        <div class="relative h-48 w-full"><canvas id="run-canvas"></canvas></div>
+        <p id="run-empty-msg" class="hidden text-center text-xs text-neon-gray py-6">Log a run to see your pace and heart rate here.</p>
       </div>
     </section>
 
@@ -283,6 +314,9 @@
   <!-- Mission banner after finishing a workout (filled in by js/banner.js) -->
   <div id="mission-banner" class="hidden fixed inset-0 z-50 bg-neon-bg/95 backdrop-blur-md overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="banner-title"></div>
 
+  <!-- Weekly newspaper (full-screen sheet, filled in by js/stats-screen.js) -->
+  <div id="newspaper" class="hidden fixed inset-0 z-40 bg-neon-bg/95 backdrop-blur-md overflow-y-auto" role="dialog" aria-modal="true" aria-label="Last week's newspaper"></div>
+
   <!-- Routine editor (full-screen sheet, filled in by js/editor.js) -->
   <div id="routine-editor" class="hidden fixed inset-0 z-40 bg-neon-bg overflow-y-auto"></div>
 
@@ -306,7 +340,7 @@
 
   <!-- Bottom Tab Navigation (iOS Style) -->
   <nav id="app-nav" class="fixed bottom-0 left-0 right-0 z-30 bg-neon-bg/90 backdrop-blur-xl border-t border-neon-border/60 pb-safe pt-2 px-safe">
-    <div class="max-w-lg mx-auto grid grid-cols-4 gap-1">
+    <div class="max-w-lg mx-auto grid grid-cols-5 gap-1">
       <button onclick="switchTab('train')" id="nav-train" class="nav-btn flex flex-col items-center gap-1 py-1.5 text-neon-pink">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
@@ -318,6 +352,12 @@
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
         </svg>
         <span class="text-[10px] font-semibold">History</span>
+      </button>
+      <button onclick="switchTab('stats')" id="nav-stats" class="nav-btn flex flex-col items-center gap-1 py-1.5 text-neon-gray">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8 21h8m-4-4v4m-5-17h10v5a5 5 0 01-10 0V4zm0 2H4v1a3 3 0 003 3m10-4h3v1a3 3 0 01-3 3"/>
+        </svg>
+        <span class="text-[10px] font-semibold">Stats</span>
       </button>
       <button onclick="switchTab('trends')" id="nav-trends" class="nav-btn flex flex-col items-center gap-1 py-1.5 text-neon-gray">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -359,6 +399,7 @@
   <script src="js/sessions.js"></script>
   <script src="js/game.js"></script>
   <script src="js/packages.js"></script>
+  <script src="js/stats.js"></script>
   <script src="js/migrations.js"></script>
   <script src="js/store.js"></script>
   <script src="js/ui.js"></script>
@@ -369,6 +410,7 @@
   <script src="js/train.js"></script>
   <script src="js/history.js"></script>
   <script src="js/trends.js"></script>
+  <script src="js/stats-screen.js"></script>
   <script src="js/timer.js"></script>
   <script src="js/data.js"></script>
   <script src="js/settings.js"></script>

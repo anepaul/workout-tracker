@@ -61,21 +61,27 @@ function toKm(distance, unit) {
   return unit === 'mi' ? distance * KM_PER_MI : distance;
 }
 
-/** The number a record is measured by, per tracking type. Higher is always better. */
-function recordValue(entry) {
-  const sets = entry.sets;
-  switch (entry.tracking) {
-    case 'duration':
-      return { kind: 'duration', value: Math.max(0, ...sets.map(s => s.durationSec || 0)) };
-    case 'bodyweight_reps':
-      return { kind: 'reps', value: Math.max(0, ...sets.map(s => s.reps || 0)) };
-    case 'distance_duration': {
-      const paces = sets.filter(s => s.distance > 0 && s.durationSec > 0).map(s => toKm(s.distance, s.distanceUnit) / s.durationSec);
-      return { kind: 'pace', value: paces.length ? Math.max(...paces) : 0 }; // km per second: higher is faster
-    }
-    default:
-      return { kind: 'est1RM', value: Math.max(0, ...sets.map(s => estimatedOneRepMax(convertWeight(s.weight || 0, s.weightUnit || 'lb', 'lb'), s.reps || 0))) };
+/** The number a record is measured by, for one set. Higher is always better. */
+function setRecordValue(tracking, s) {
+  switch (tracking) {
+    case 'duration': return s.durationSec || 0;
+    case 'bodyweight_reps': return s.reps || 0;
+    case 'distance_duration': return s.distance > 0 && s.durationSec > 0 ? toKm(s.distance, s.distanceUnit) / s.durationSec : 0; // km per second
+    default: return estimatedOneRepMax(convertWeight(s.weight || 0, s.weightUnit || 'lb', 'lb'), s.reps || 0);
   }
+}
+
+const RECORD_KINDS = { duration: 'duration', bodyweight_reps: 'reps', distance_duration: 'pace' };
+
+/** An entry's best set by the record measure. */
+function recordValue(entry) {
+  return { kind: RECORD_KINDS[entry.tracking] || 'est1RM', value: Math.max(0, ...entry.sets.map(s => setRecordValue(entry.tracking, s))) };
+}
+
+/** Which set of an entry holds its record value (the first one if tied). */
+function recordSetIndex(entry) {
+  const values = entry.sets.map(s => setRecordValue(entry.tracking, s));
+  return values.indexOf(Math.max(...values));
 }
 
 /** What one session did, in game terms (before records and bonuses). */
@@ -237,7 +243,7 @@ function computeCareer(allSessionList, { now = Date.now(), weeklyGoal = GAME_RUL
       }
     });
 
-    perSession.set(session.id, { ...payout, prs, newPackages, stats });
+    perSession.set(session.id, { ...payout, prs, newPackages, stats, heat: heatThen });
     previous = session;
   });
 
