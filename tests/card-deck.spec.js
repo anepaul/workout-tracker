@@ -64,6 +64,45 @@ test('the card sits on a deck that shrinks as sets run out, in the middle of the
   await expect(page.locator('#mission [data-deck-card]')).toHaveCount(0);
 });
 
+test('a swipe deals the next card off the deck', async ({ page }) => {
+  await page.evaluate(() => setReducedMotion(false));
+  await page.clock.install();
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-ready', 'true');
+  await page.clock.pauseAt(Date.now() + 60000);
+  await pickDay(page, 'Mon');
+  await startMission(page);
+  const tones = () => page.locator('#mission [data-deck-card]').evaluateAll(els => els.map(e => `${e.dataset.depth}:${e.dataset.tone}`).sort());
+  const before = await tones();
+  await page.locator('#mission-card [data-field="weight"]').fill('135');
+  await page.getByRole('button', { name: /^Hit target/ }).click();
+
+  // While the card flies off, the deck moves up a place.
+  await expect(page.locator('#mission .mission-deck')).toHaveClass(/dealing/);
+  await page.clock.runFor(300);
+
+  // The card that was underneath is now on top, face up; the one below it moved up, same colour.
+  const card = page.locator('#mission-card');
+  await expect(page.locator('#mission-progress')).toContainText('1 /');
+  await expect(card).toHaveClass(/mission-card-deal/);
+  await expect(card).toHaveAttribute('data-back-tone', before.find(t => t.startsWith('1:')).slice(2)); // turned over from the card that rose
+  const after = await tones();
+  expect(after.find(t => t.startsWith('1:'))).toBe(before.find(t => t.startsWith('2:')).replace('2:', '1:'));
+  await expect(page.locator('#mission [data-deck-card][data-depth="2"]')).toHaveClass(/deck-card-new/);
+});
+
+test('with reduced motion the next card just appears, face up', async ({ page }) => {
+  await pickDay(page, 'Mon');
+  await startMission(page);
+  await page.locator('#mission-card [data-field="weight"]').fill('135');
+  await page.getByRole('button', { name: /^Hit target/ }).click();
+  await expect(page.locator('#mission-progress')).toContainText('1 /');
+  await expect(page.locator('#mission .mission-deck')).not.toHaveClass(/dealing/);
+  await expect(page.locator('#mission-card')).not.toHaveClass(/mission-card-deal/);
+  const backOpacity = await page.locator('#mission-card').evaluate(el => { el.classList.add('mission-card-deal'); return getComputedStyle(el, '::after').opacity; });
+  expect(backOpacity).toBe('0'); // even if the class were there, the card back never covers the face
+});
+
 test.describe('small screens', () => {
   test.use({ viewport: { width: 320, height: 568 } });
   test('the deck fits a 320px screen and the buttons stay reachable', async ({ page }) => {

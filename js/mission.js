@@ -199,7 +199,9 @@ function renderMissionCard() {
   const later = missionQueue.slice(missionPos + 1).filter(s => !slotDone(s));
   const next = later[0];
   const sets = slot.ex.tracking === 'distance_duration' ? 1 : slot.item.sets;
-  const deck = Array.from({ length: Math.min(2, later.length) }, (_, i) => `<div data-deck-card data-depth="${i + 1}" class="deck-card" aria-hidden="true"></div>`).reverse().join('');
+  // Cards still to come, face down. A card keeps its colour as it moves up the deck (tone follows its place in the queue).
+  const deck = Array.from({ length: Math.min(2, later.length) }, (_, i) =>
+    `<div data-deck-card data-depth="${i + 1}" data-tone="${(missionPos + i + 1) % 2 ? 'pink' : 'cyan'}" class="deck-card" aria-hidden="true"></div>`).reverse().join('');
 
   document.getElementById('mission').innerHTML = missionShell(`
     <div class="flex-1 flex flex-col justify-center gap-5 pb-6">
@@ -285,12 +287,21 @@ function logMissionSet(hit) {
   if (nextPos === -1) nextPos = firstOpenSlot();
   if (shouldRestBefore(slot, missionQueue[nextPos])) startRest(slot.item.restSec || timerSeconds);
   missionBusy = true;
+  const deck = el.closest('.mission-deck');
+  const dealt = deck ? deck.querySelectorAll('[data-deck-card]').length : 0;
+  const riser = deck && deck.querySelector('[data-deck-card][data-depth="1"]'); // becomes the new top card
+  if (deck && dealt && !motionReduced()) deck.classList.add('dealing'); // the deck moves up while the card flies off
   flyAway(el, hit ? 1 : -1, () => {
     missionBusy = false;
     missionPos = nextPos;
     renderMissionCard();
     const next = document.getElementById('mission-card');
-    if (next) next.classList.add('mission-card-enter');
+    if (!next) return;
+    // The top of the deck turns face up; a fresh card slides in underneath if the deck is still as deep.
+    if (riser) next.dataset.backTone = riser.dataset.tone; // it starts face down, showing the back that rose
+    if (!motionReduced()) next.classList.add(dealt ? 'mission-card-deal' : 'mission-card-enter');
+    const bottom = document.querySelectorAll('#mission [data-deck-card]');
+    if (dealt && bottom.length === dealt) bottom[0].classList.add('deck-card-new');
   });
 }
 
