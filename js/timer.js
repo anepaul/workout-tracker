@@ -108,15 +108,16 @@ function resetTimer() {
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') {
     tickTimer();
-    if (wakeLockWanted) requestWakeLock();
+    if (wakeLockReasons.size) requestWakeLock(null);
   }
 });
 
-// Keep the screen awake while resting, so the countdown and beep stay on screen
+// Keep the screen awake while resting or during a rampage. Each asks under its own reason
+// ('rest', 'rampage'); the lock is let go only when nobody still wants it.
 let wakeLock = null;
-let wakeLockWanted = false;
-async function requestWakeLock() {
-  wakeLockWanted = true;
+const wakeLockReasons = new Set();
+async function requestWakeLock(reason = 'rest') {
+  if (reason) wakeLockReasons.add(reason);
   try {
     if ('wakeLock' in navigator && document.visibilityState === 'visible' && !wakeLock) {
       wakeLock = await navigator.wakeLock.request('screen');
@@ -125,9 +126,9 @@ async function requestWakeLock() {
   } catch (e) {}
 }
 
-function releaseWakeLock() {
-  wakeLockWanted = false;
-  if (wakeLock) {
+function releaseWakeLock(reason = 'rest') {
+  wakeLockReasons.delete(reason);
+  if (wakeLockReasons.size === 0 && wakeLock) {
     wakeLock.release().catch(() => {});
     wakeLock = null;
   }

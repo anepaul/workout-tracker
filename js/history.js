@@ -4,14 +4,14 @@ function sessionSummary(session) {
   const cardio = sessionCardioSet(session);
   if (cardio) return `${secondsToMinutes(cardio.durationSec)} min${cardio.avgHr ? ` • ${cardio.avgHr} bpm` : ''}`;
   const sets = sessionSetCount(session);
-  return `${sets} set${sets === 1 ? '' : 's'} • ${sessionVolume(session, settings.weightUnit).toLocaleString()} ${settings.weightUnit}`;
+  return `${plural(sets, 'set')} • ${sessionVolume(session, settings.weightUnit).toLocaleString()} ${settings.weightUnit}`;
 }
 
 const STAR_PATH = 'M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z';
 
 /** The heat a session was done at, as five small stars. */
 function heatStars(heat) {
-  return `<span data-heat="${heat}" class="flex gap-px" aria-label="${heat} heat star${heat === 1 ? '' : 's'}">${
+  return `<span data-heat="${heat}" class="flex gap-px" aria-label="${plural(heat, 'heat star')}">${
     Array.from({ length: GAME_RULES.maxHeat }, (_, i) => `<svg class="w-3 h-3 ${i < heat ? 'text-neon-yellow' : 'text-neon-border'}" viewBox="0 0 24 24" fill="currentColor"><path d="${STAR_PATH}"/></svg>`).join('')
   }</span>`;
 }
@@ -36,7 +36,7 @@ function renderHeatmap() {
   const total = days.reduce((n, d) => n + d.count, 0);
   const active = days.filter(d => d.count).length;
   document.getElementById('heatmap-summary').textContent =
-    `${total} workout${total === 1 ? '' : 's'} · ${active} day${active === 1 ? '' : 's'} on the streets`;
+    `${plural(total, 'workout')} · ${plural(active, 'day')} on the streets`;
   const el = document.getElementById('heatmap');
   el.className = 'overflow-x-auto no-scrollbar';
   el.innerHTML = `<svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="Workouts per day over the last year">${months}${cells}</svg>`;
@@ -51,11 +51,17 @@ function setChip(st, entry, isRecord) {
     </span>`;
 }
 
+/** "Mon, Dec 14, 2026 at 07:00 AM" */
+function whenLabel(ms) {
+  const when = new Date(ms);
+  return `${when.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })} at ${when.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}`;
+}
+
 function renderHistory() {
   renderHeatmap();
   const listEl = document.getElementById('history-list');
   const n = allSessions.length;
-  document.getElementById('history-count').textContent = `${n} logged session${n === 1 ? '' : 's'}`;
+  document.getElementById('history-count').textContent = `${plural(n, 'logged session')}`;
 
   if (n === 0) {
     listEl.innerHTML = `
@@ -70,9 +76,6 @@ function renderHistory() {
     if (s.kind === 'challenge') return challengeCard(s);
     const result = career.sessions.get(s.id);
     const recordIds = new Set(result ? result.prs.map(pr => pr.exerciseId) : []);
-    const when = new Date(s.startedAt);
-    const dateStr = when.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
-    const timeStr = when.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
     const variant = s.variant && (activeRoutine.variants.find(v => v.id === s.variant)?.name || s.variant);
     const details = s.entries.map(e => {
       const recordIdx = recordIds.has(e.exerciseId) ? recordSetIndex(e) : -1;
@@ -95,7 +98,7 @@ function renderHistory() {
                 <h3 class="text-sm font-bold text-white truncate">${escapeHtml(s.dayName)}</h3>
                 ${variant ? `<span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-neon-elevated text-neon-gray shrink-0">${escapeHtml(variant)}</span>` : ''}
               </div>
-              <p class="text-[11px] text-neon-gray mt-0.5">${dateStr} at ${timeStr}</p>
+              <p class="text-[11px] text-neon-gray mt-0.5">${whenLabel(s.startedAt)}</p>
             </div>
             <div class="text-right shrink-0">
               <p data-cash class="font-display text-base text-neon-green tabular-nums leading-tight">${result ? formatCash(result.total) : ''}</p>
@@ -104,9 +107,9 @@ function renderHistory() {
           </div>
           <div class="flex items-center flex-wrap gap-1.5">
             <span class="text-[11px] font-semibold text-neon-gray">${escapeHtml(sessionSummary(s))}</span>
-            ${prCount ? `<span data-record-count class="text-[10px] font-bold uppercase tracking-wider text-neon-pink bg-neon-pink/15 px-2 py-0.5 rounded-full">${prCount} record${prCount === 1 ? '' : 's'}</span>` : ''}
+            ${prCount ? `<span data-record-count class="text-[10px] font-bold uppercase tracking-wider text-neon-pink bg-neon-pink/15 px-2 py-0.5 rounded-full">${plural(prCount, 'record')}</span>` : ''}
             ${aim.judged ? `<span data-on-target class="text-[10px] font-bold uppercase tracking-wider text-neon-green bg-neon-green/15 px-2 py-0.5 rounded-full">${aim.hit}/${aim.judged} on target</span>` : ''}
-            ${found ? `<span class="text-[10px] font-bold uppercase tracking-wider text-neon-yellow bg-neon-yellow/15 px-2 py-0.5 rounded-full">${found} package${found === 1 ? '' : 's'}</span>` : ''}
+            ${found ? `<span class="text-[10px] font-bold uppercase tracking-wider text-neon-yellow bg-neon-yellow/15 px-2 py-0.5 rounded-full">${plural(found, 'package')}</span>` : ''}
           </div>
         </button>
         <div data-history-body="${escapeHtml(s.id)}" class="hidden px-4 pb-4 pt-1 border-t border-neon-border/40 space-y-3">
@@ -124,9 +127,6 @@ function renderHistory() {
 function challengeCard(s) {
   const result = career.sessions.get(s.id);
   const challenge = challengeOf(s);
-  const when = new Date(s.startedAt);
-  const dateStr = when.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
-  const timeStr = when.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
   return `
     <div data-replay="challenge" class="bg-neon-card border border-neon-orange/40 rounded-2xl overflow-hidden">
       <button onclick="toggleHistoryCard(this.dataset.id)" data-id="${escapeHtml(s.id)}" class="w-full p-4 text-left active:bg-neon-elevated/50 transition space-y-2">
@@ -136,7 +136,7 @@ function challengeCard(s) {
               <h3 class="text-sm font-bold text-white truncate">${escapeHtml(challenge ? challenge.name : s.challengeName || 'Rampage')}</h3>
               <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-neon-orange/15 text-neon-orange shrink-0">Rampage</span>
             </div>
-            <p class="text-[11px] text-neon-gray mt-0.5">${dateStr} at ${timeStr}</p>
+            <p class="text-[11px] text-neon-gray mt-0.5">${whenLabel(s.startedAt)}</p>
           </div>
           <p data-cash class="shrink-0 font-display text-base text-neon-green tabular-nums leading-tight">${result ? formatCash(result.total) : ''}</p>
         </div>

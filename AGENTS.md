@@ -19,7 +19,11 @@ When a feature trades off between these, prefer *easy* over *feature-rich*.
 
 ## Current state
 
-A rebuild is under way: configurable routines, an 80s-neon game layer, and richer results. The task list is `docs/PLAN.md`; tick items there as they merge. `docs/HANDOFF.md` says what is in progress. The saved-data format is specified in `docs/DATA_MODEL.md` and is the source of truth for anything stored or exported.
+Neon Reps: configurable routines, an 80s-neon game layer (cash, rank, heat, streaks, turf map, hidden packages, chapters, rampages and a cosmetic shop), mission mode for one-card-per-set logging, and results (Stats, History replays, Trends). The rebuild in `docs/PLAN.md` is finished; add new work there as a new step. Three docs are the source of truth:
+
+- `docs/DATA_MODEL.md`: everything stored or exported.
+- `docs/GAME.md`: every game rule and number (payouts, ranks, heat, packages, rampages, shop prices). Change the doc with the code.
+- `docs/PLAN.md`: the task list and decisions made.
 
 - Live at https://anepaul.github.io/workout-tracker/ (GitHub Pages, served from `main`).
 - Installable as an iPhone Home Screen app (PWA). iOS Safari is the primary target.
@@ -63,15 +67,17 @@ To ship a new built-in routine, create `routines/<name>.js` that calls `register
 ### Data safety (most important)
 
 - Follow `docs/DATA_MODEL.md`. Adding an optional field, a new list value or a new store with defaults is fine. Renaming, removing or changing the meaning of a field needs a `SCHEMA_VERSION` bump and an upgrade step in `js/migrations.js`, with a test.
-- **Never rename or reuse an id** (exercise, routine, day, item). Retire things with `archived: true`.
-- Game progress (cash, rank, stars, achievements) is calculated from sessions, never stored.
+- **Never rename or reuse an id** (exercise, routine, day, item). Retire those with `archived: true`.
+- Game catalogue entries (`SHOP_ITEMS` in `js/shop.js`, `CHALLENGES`, packages and chapters in `js/packages.js`) are never removed, renamed or re-id'd: they have no `archived` flag, and purchases and rampage sessions point at their ids. Removing a challenge, for example, would zero its old scores and lower balances.
+- Game progress (cash, rank, stars, achievements) is calculated from sessions, never stored. So a change to a payout rule changes everyone's past cash too: never lower earnings for history people already have unless you mean to, since it can leave a bank below what they've spent.
+- Sessions have a `kind`. Rampages are `kind: 'challenge'` with no entries; anything that treats sessions as workouts (counts, heat, streaks, heatmap, the newspaper, packages) must skip them.
 - Backups must round-trip, and import must never overwrite silently.
 - Destructive actions (delete, clear, overwrite on import) need explicit confirmation.
 
 ### Offline and service worker
 
 - Adding, renaming or removing any file the app loads means updating `ASSETS` in `sw.js` **and** bumping `CACHE`. `tests/offline.spec.js` fails if a loaded file is missing from `ASSETS`.
-- Changing an existing cached file's contents also needs a `CACHE` bump, so installed copies pick it up promptly.
+- Changing an existing cached file's contents also needs a `CACHE` bump, so installed copies pick it up promptly. One bump per release is enough: `tests/wrap-up.spec.js` compares cached files with `origin/main` and fails if any differ while `CACHE` doesn't.
 - No external network requests: no fonts, analytics or CDN scripts.
 
 ### Styling
@@ -100,6 +106,9 @@ npm test
 - Work test-first: write the acceptance test for a feature, watch it fail for the right reason, then implement.
 - `tests/helpers.js` has shared steps (`openApp`, `pickDay`, `logSet`, `finishWorkout`, `readStore`, `importBackupFile`). `tests/factories.js` builds sessions (`session`) and writes them into the app (`seedSessions`).
 - Pages set `data-ready="true"` on `<html>` when startup is finished; tests wait for it.
+- Anything timed (rest timer, rampages) is tested with `page.clock.install()`, then `page.clock.pauseAt()` after startup, so only `runFor` moves time.
+- Turn on reduced motion (`setReducedMotion(true)`) before screenshots, or numbers will be caught mid-roll and charts mid-animation.
+- `tests/wrap-up.spec.js` holds the whole-app checks: a backup with one of every record type round-trips exactly, every screen works offline, and the `CACHE` check above.
 - Also look at new screens at 320px wide before calling them done.
 
 ## Git

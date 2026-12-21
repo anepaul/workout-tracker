@@ -129,6 +129,19 @@ test('the shop is also in Settings', async ({ page }) => {
 
 test.describe('small screens', () => {
   test.use({ viewport: { width: 320, height: 568 } });
+  test('a big bank, or one below zero, stays inside the HUD', async ({ page }) => {
+    for (const price of [0, 1234567]) { // $0, then -$1,234,567: the widest a bank gets
+      await page.evaluate(p => Store.put('purchases', { id: 'big', itemId: 'theme_midnight', price: p, at: 1 }), price);
+      await page.reload();
+      await expect(page.locator('html')).toHaveAttribute('data-ready', 'true');
+      const fits = await page.evaluate(() => {
+        const hud = document.getElementById('hud').getBoundingClientRect();
+        return ['hud-bank', 'hud-heat'].every(id => document.getElementById(id).getBoundingClientRect().right <= hud.right);
+      });
+      expect(fits).toBe(true);
+    }
+  });
+
   test('the shop fits a 320px screen', async ({ page }) => {
     await openShop(page);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);

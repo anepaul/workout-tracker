@@ -1,7 +1,8 @@
 /* The HUD at the top of the workout screen: bank, rank, heat stars and streak. */
 
 function formatCash(n) {
-  return `$${Math.round(n).toLocaleString('en-US')}`;
+  const whole = Math.round(n);
+  return `${whole < 0 ? '-' : ''}$${Math.abs(whole).toLocaleString('en-US')}`;
 }
 
 function motionReduced() {

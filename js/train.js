@@ -54,7 +54,7 @@ function renderBriefing(day) {
   const cardio = items.find(x => x.ex.tracking === 'distance_duration');
   const job = isCardioOnly(day) && cardio
     ? `${cardio.ex.name}${cardio.item.target.distance ? ` ${cardio.item.target.distance} ${cardio.item.target.distanceUnit || settings.distanceUnit}` : ''}`
-    : `${items.length} exercise${items.length === 1 ? '' : 's'} · ${items.reduce((n, x) => n + x.item.sets, 0)} sets`;
+    : `${plural(items.length, 'exercise')} · ${plural(items.reduce((n, x) => n + x.item.sets, 0), 'set')}`;
 
   const main = items.map(x => ({ ...x, last: lastEntryFor(allSessions, x.ex.id) })).find(x => x.last);
   const tip = main && suggestNext(main.item, main.ex.tracking, main.last, settings.weightUnit);

@@ -8,10 +8,7 @@ function formatScore(challenge, score) {
   return plural(score, 'rep');
 }
 
-function formatClock(sec) {
-  const s = Math.max(0, Math.round(sec));
-  return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
-}
+const formatClock = sec => formatTime(Math.max(0, Math.round(sec)));
 
 const challengeOf = session => CHALLENGES.find(c => c.id === session.challengeId);
 
@@ -49,7 +46,7 @@ function openRampage(id) {
 
 function closeRampage() {
   stopRampageTimer();
-  releaseWakeLock();
+  releaseWakeLock('rampage');
   rampage = null;
   rampageEl().classList.add('hidden');
   document.body.classList.remove('overflow-hidden');
@@ -65,7 +62,7 @@ function stopRampageTimer() {
 function startRampage() {
   rampage.phase = 'countdown';
   rampage.goAt = Date.now() + 3000;
-  requestWakeLock();
+  requestWakeLock('rampage');
   renderRampage();
   rampage.timer = setInterval(tickRampage, 200);
 }
@@ -99,7 +96,7 @@ function tickRampage() {
 /** Stop the clock and go to the score form. `why` is 'time', 'stop' or 'early'. */
 function endRampage(why) {
   stopRampageTimer();
-  releaseWakeLock();
+  releaseWakeLock('rampage');
   const now = Date.now();
   rampage.endedAt = Math.min(now, rampage.endsAt || now);
   if (rampage.challenge.mode === 'hold') rampage.score = Math.min(rampage.challenge.maxScore, Math.floor((rampage.endedAt - rampage.startedAt) / 1000));
