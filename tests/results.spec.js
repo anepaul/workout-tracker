@@ -162,6 +162,20 @@ test.describe('weekly newspaper', () => {
     await expect(paper).toBeHidden();
   });
 
+  test('an exercise with several records in the week shows its best one', async ({ page }) => {
+    await openAt(page);
+    await seedSessions(page, [
+      session({ date: '2026-12-07', entries: [squat([[135, 8]])] }),
+      session({ date: '2026-12-14', entries: [squat([[155, 8]])] }),
+      session({ date: '2026-12-16', entries: [squat([[165, 8]])] })
+    ]);
+    await page.locator('#nav-stats').click();
+    await page.getByRole('button', { name: /read last week/i }).click();
+    const paper = page.locator('#newspaper');
+    await expect(paper).toContainText('est. 1RM 209 lb'); // 165 × (1 + 8/30)
+    await expect(paper).not.toContainText('196.5');
+  });
+
   test('a quiet week still prints an edition', async ({ page }) => {
     await openAt(page);
     await seedSessions(page, [HISTORY[0]]);

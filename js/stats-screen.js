@@ -156,7 +156,9 @@ function openNewspaper() {
       <p class="text-[10px] font-bold uppercase tracking-[0.25em] text-neon-cyan border-b border-neon-border/60 pb-1">${title}</p>
       ${rows.join('')}
     </div>` : '';
-  const records = [...new Map(review.prs.map(pr => [pr.exerciseId, pr])).values()].map(pr => `<p class="text-sm"><span class="font-bold text-white">${escapeHtml(getExercise(pr.exerciseId).name)}</span> <span class="text-neon-gray">${escapeHtml(formatRecord(pr))}</span></p>`);
+  const bestPerExercise = new Map();
+  review.prs.forEach(pr => { if (!(bestPerExercise.get(pr.exerciseId)?.value >= pr.value)) bestPerExercise.set(pr.exerciseId, pr); });
+  const records = [...bestPerExercise.values()].map(pr => `<p class="text-sm"><span class="font-bold text-white">${escapeHtml(getExercise(pr.exerciseId).name)}</span> <span class="text-neon-gray">${escapeHtml(formatRecord(pr))}</span></p>`);
   const packages = review.packages.map(id => PACKAGES.find(p => p.id === id)).filter(Boolean)
     .map(p => `<p class="text-sm"><span class="font-bold text-neon-yellow">${escapeHtml(p.name)}</span> <span class="text-neon-gray">${escapeHtml(p.hint)}</span></p>`);
   const top = review.topLift ? [`<p class="text-sm"><span class="font-bold text-white">${escapeHtml(review.topLift.name)}</span> <span class="text-neon-gray">in ${plural(review.topLift.workouts, 'workout')}</span></p>`] : [];
