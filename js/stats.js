@@ -49,9 +49,9 @@ function targetRate(sessions) {
   return { judged, hit };
 }
 
-/** Minutes spent in workouts, from start to finish. */
+/** Minutes spent in workouts, from start to finish. Rampages don't count. */
 function minutesTrained(sessions) {
-  return Math.round(sessions.reduce((sum, s) => sum + Math.max(0, (s.endedAt || s.startedAt) - s.startedAt), 0) / 60000);
+  return Math.round(sessions.filter(s => s.kind !== 'challenge').reduce((sum, s) => sum + Math.max(0, (s.endedAt || s.startedAt) - s.startedAt), 0) / 60000);
 }
 
 /** Everyday things to measure the career against. Only the ones reached at least once. */

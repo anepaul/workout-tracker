@@ -195,10 +195,11 @@ function computeCareer(allSessionList, { now = Date.now(), weeklyGoal = GAME_RUL
   };
 
   const challengeBests = new Map(); // challengeId -> best score so far
+  const paidChallengeDays = new Set(); // "challengeId|localDate" that already paid
   let previous = null;
   sessions.forEach(session => {
     if (session.kind === 'challenge') {
-      perSession.set(session.id, scoreChallenge(session, challengeBests, totals));
+      perSession.set(session.id, scoreChallenge(session, challengeBests, paidChallengeDays, totals));
       return; // not a workout: no count, heat, streak, packages, and not "previous" for the next workout
     }
     const stats = sessionStats(session);
@@ -267,16 +268,20 @@ function computeCareer(allSessionList, { now = Date.now(), weeklyGoal = GAME_RUL
   return career;
 }
 
-/** A rampage's payout: a base, its score at the challenge's rate, and a bonus for beating your best. */
-function scoreChallenge(session, bests, totals) {
+/** A rampage's payout (docs/GAME.md, "Rampages"). Only the first scoring try at a challenge each day
+    pays the base and the score; a new best always pays its bonus. Scores are capped at maxScore. */
+function scoreChallenge(session, bests, paidDays, totals) {
   const challenge = CHALLENGES.find(c => c.id === session.challengeId);
-  const score = Math.max(0, Number(session.score) || 0);
+  const score = Math.min(Math.max(0, Math.floor(Number(session.score)) || 0), challenge ? challenge.maxScore : 0);
   const before = bests.get(session.challengeId);
   const isBest = before !== undefined && score > before;
   if (before === undefined || score > before) bests.set(session.challengeId, score);
+  const dayKey = `${session.challengeId}|${session.localDate}`;
+  const pays = score > 0 && !paidDays.has(dayKey);
+  if (pays) paidDays.add(dayKey);
   const payout = {
-    base: GAME_RULES.rampagePayout,
-    work: Math.floor(score * (challenge ? challenge.cashPerPoint : 1)),
+    base: pays ? GAME_RULES.rampagePayout : 0,
+    work: pays ? Math.floor(score * challenge.cashPerPoint) : 0,
     prBonus: isBest ? GAME_RULES.rampageBestBonus : 0,
     quickBonus: 0
   };

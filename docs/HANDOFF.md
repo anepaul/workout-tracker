@@ -12,13 +12,14 @@ Steps 0–5 of `docs/PLAN.md` are merged to `main` and live:
 - **3 Neon look:** "Neon Reps" name and icons, scene, HUD, mission banner, sound and reduced-motion settings.
 - **4 Easier tracking:** briefing card (`renderBriefing` in `js/train.js`, target rule `suggestNext` in `js/sessions.js`); one-tap "same as last time" in the Prev column, saved as `prefilled: true` only if the numbers are unchanged; supersets and circuits labelled "Objective N"; "Getaway" rest timer with a `getaway` sound. Ticking a set copies its numbers into the next set (`fillNextSet` in `js/train.js`); untouched copies are never saved. Tests: `tests/tracking.spec.js`, `tests/autofill.spec.js`.
 - **Mission mode (experiment):** "Start mission" under the briefing (`js/mission.js`): overview, then one swipe card per set that writes into the list's set rows. Right = `hitTarget: true`, left = `false`; supersets per `supersetMode`; the rest timer starts after each swipe (`autoRest`); History and Stats show on-target rates; `suggestNext` holds the target after a miss. Tests: `tests/mission.spec.js`, `tests/on-target.spec.js`.
-- **5 Results:** new Stats tab (`js/stats-screen.js`: career totals, favourite lift, comparisons, packages, chapters, the weekly newspaper with share); replay cards and the year heatmap on History; Trends restyled with weekly volume and run pace/heart rate. Pure helpers in `js/stats.js`. `CACHE` is `neonreps-v15`. Tests: `tests/results.spec.js`.
+- **5 Results:** new Stats tab (`js/stats-screen.js`: career totals, favourite lift, comparisons, packages, chapters, the weekly newspaper with share); replay cards and the year heatmap on History; Trends restyled with weekly volume and run pace/heart rate. Pure helpers in `js/stats.js`. Tests: `tests/results.spec.js`.
 
 ## Step 6: done
 
 - **Turf map** done: Stats → Turf (`js/turf.js`), over `career.turf`. Tests: `tests/turf.spec.js`.
 - **Shop** done: tap the bank or Settings → Shop (`js/shop.js`); themes are `theme-*` classes on `<html>` styling `#scene`. Tests: `tests/shop.spec.js`.
-- **Rampages** done: `js/rampage.js`, scored in `scoreChallenge` (js/game.js); `kind: 'challenge'` sessions are skipped by workout stats. Tests: `tests/rampage.spec.js` (fake clock, paused after startup).
+- **Rampages** done: `js/rampage.js`, scored in `scoreChallenge` (js/game.js); `kind: 'challenge'` sessions are skipped by workout stats. Tests: `tests/rampage.spec.js` (fake clock, paused after startup). `CACHE` is `neonreps-v15`.
+- Known gap: the rampage and the rest timer share one wake lock (`requestWakeLock`/`releaseWakeLock` in js/timer.js), so a rest timer ending mid-plank releases it. Low priority.
 - Step 6 is finished.
 
 ## Next

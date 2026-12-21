@@ -89,16 +89,16 @@ Timed challenges, started from the Rampages card at the bottom of the Train tab 
 
 | Rampage | How it works | Cash per point |
 | --- | --- | --- |
-| Push-Up Blitz | Count push-ups for 60 s | $5 |
-| Squat Storm | Count squats for 90 s | $3 |
-| Burpee Breakout | Count burpees for 120 s | $8 |
-| Plank Standoff | Hold; the clock runs until you stop it | $1 per second |
+| Push-Up Blitz | Count push-ups for 60 s (up to 120) | $5 |
+| Squat Storm | Count squats for 90 s (up to 150) | $3 |
+| Burpee Breakout | Count burpees for 120 s (up to 60) | $8 |
+| Plank Standoff | Hold; the clock runs until you stop it (up to 10 min) | $1 per second |
 
 A 3-second countdown, then the clock runs (the screen stays awake). For counted rampages you tap once per rep and can fix the count before saving. Discarding asks first and saves nothing.
 
-Payout: $100 for every saved rampage, plus score × the cash per point, plus $250 for beating your previous best (not on the first attempt). This cash also earns XP.
+Payout: the first rampage at each challenge each day with a score above 0 pays $100 plus score × the cash per point. Later tries at the same challenge that day pay nothing, except that beating your previous best (not on the first attempt ever) always pays $250. Scores are capped (Push-Up Blitz 120, Squat Storm 150, Burpee Breakout 60, Plank Standoff 10 minutes), so a typo can't print money. This cash also earns XP.
 
-A rampage is not a workout: it doesn't count towards the workout count, heat, the weekly streak, the weekly goal, the heatmap, the week in review, packages or chapters, and the next workout's packages ignore it. It shows in History with its own card and can be deleted there.
+A rampage is not a workout: it doesn't count towards the workout count, training time, heat, the weekly streak, the weekly goal, the heatmap, the week in review, packages or chapters, and the next workout's packages ignore it. It shows in History with its own card and can be deleted there.
 
 ## Shop
 

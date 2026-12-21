@@ -53,7 +53,8 @@ function closeRampage() {
   rampage = null;
   rampageEl().classList.add('hidden');
   document.body.classList.remove('overflow-hidden');
-  renderAll();
+  renderRampages(); // only the rampage list and the bank changed; the workout underneath is left alone
+  renderHud();
 }
 
 function stopRampageTimer() {
@@ -101,7 +102,7 @@ function endRampage(why) {
   releaseWakeLock();
   const now = Date.now();
   rampage.endedAt = Math.min(now, rampage.endsAt || now);
-  if (rampage.challenge.mode === 'hold') rampage.score = Math.floor((rampage.endedAt - rampage.startedAt) / 1000);
+  if (rampage.challenge.mode === 'hold') rampage.score = Math.min(rampage.challenge.maxScore, Math.floor((rampage.endedAt - rampage.startedAt) / 1000));
   rampage.phase = 'result';
   rampage.why = why;
   if (why !== 'early') Sound.play(equippedItem('timerSound').sound);
@@ -116,12 +117,16 @@ function countRep(delta) {
 
 async function saveRampage() {
   const input = rampageEl().querySelector('[data-field="score"]');
+  const c = rampage.challenge;
   const score = Math.floor(Number(input.value));
   if (!Number.isFinite(score) || score < 0 || input.value.trim() === '') {
     input.focus();
     return showToast('Enter your score first.', true);
   }
-  const c = rampage.challenge;
+  if (score > c.maxScore) {
+    input.focus();
+    return showToast(`The most this rampage counts is ${formatScore(c, c.maxScore)}.`, true);
+  }
   const session = {
     id: newId(), kind: 'challenge', challengeId: c.id, challengeName: c.name, score,
     startedAt: rampage.startedAt, endedAt: rampage.endedAt, localDate: localDateStr(new Date(rampage.startedAt)), notes: '', entries: []
@@ -191,7 +196,7 @@ function rampageBody() {
       <p class="font-marquee text-5xl text-neon-pink neon-glow-pink uppercase">${heading}</p>
       <label class="block space-y-1">
         <span class="text-xs text-neon-gray">Your score (${unit})</span>
-        <input data-field="score" type="number" inputmode="numeric" min="0" step="1" value="${rampage.score}" class="w-full bg-black border border-neon-border rounded-xl text-center font-display text-4xl text-white py-3 focus:border-neon-pink focus:outline-none">
+        <input data-field="score" type="number" inputmode="numeric" min="0" max="${c.maxScore}" step="1" value="${rampage.score}" class="w-full bg-black border border-neon-border rounded-xl text-center font-display text-4xl text-white py-3 focus:border-neon-pink focus:outline-none">
       </label>
       <button type="button" onclick="saveRampage()" class="${big}">Save</button>
       <button type="button" onclick="promptDiscardRampage()" class="${quiet}">Discard</button>`;
@@ -202,6 +207,7 @@ function rampageBody() {
     <p class="chrome-text text-2xl">${escapeHtml(formatScore(c, rampage.score))}</p>
     <p class="font-display text-4xl text-neon-green neon-glow-cyan tabular-nums">+${formatCash(result ? result.total : 0)}</p>
     ${result && result.prBonus ? `<p class="text-xs text-neon-yellow">Includes a ${formatCash(result.prBonus)} best-score bonus</p>` : ''}
+    ${result && !result.base && rampage.score > 0 ? '<p class="text-xs text-neon-gray">Each rampage pays once a day. Come back tomorrow, or beat your best for a bonus.</p>' : ''}
     <button type="button" onclick="closeRampage()" class="${big}">Done</button>`;
 }
 

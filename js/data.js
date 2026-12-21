@@ -64,8 +64,11 @@ async function exportJSON() {
   if (result !== 'cancelled') showToast('JSON backup exported.');
 }
 
-function workoutCount(n) {
-  return `${n} workout${n === 1 ? '' : 's'}`;
+/** "2 workouts", "1 rampage", "2 workouts and 1 rampage". */
+function sessionCount(sessions) {
+  const rampages = sessions.filter(s => s.kind === 'challenge').length;
+  const workouts = sessions.length - rampages;
+  return [workouts && plural(workouts, 'workout'), rampages && plural(rampages, 'rampage')].filter(Boolean).join(' and ') || plural(0, 'workout');
 }
 
 async function importJSON(event) {
@@ -86,7 +89,8 @@ async function importJSON(event) {
     try {
       const written = await applyImport(plan, { useFileCopies });
       await reloadData();
-      showToast(written ? `Imported ${workoutCount(written)}.` : 'Nothing new to import.');
+      const sessions = [...plan.fresh.sessions, ...(useFileCopies ? plan.conflicts.sessions : [])];
+      showToast(written ? `Imported ${sessionCount(sessions)}.` : 'Nothing new to import.');
     } catch (err) {
       showToast('Import failed: ' + err.message, true);
     }
@@ -96,7 +100,7 @@ async function importJSON(event) {
   const conflictingOther = RECORD_STORES.reduce((n, name) => n + (name === 'sessions' ? 0 : plan.conflicts[name].length), 0);
   if (!conflictingSessions && !conflictingOther) return finish(false);
 
-  const parts = [conflictingSessions && workoutCount(conflictingSessions), conflictingOther && `${conflictingOther} other item${conflictingOther === 1 ? '' : 's'}`].filter(Boolean);
+  const parts = [conflictingSessions && sessionCount(plan.conflicts.sessions), conflictingOther && `${conflictingOther} other item${conflictingOther === 1 ? '' : 's'}`].filter(Boolean);
   openModal({
     title: 'Already on this phone',
     message: `${parts.join(' and ')} in this file already exist here with different details. Everything else will be added either way.`,
@@ -112,6 +116,14 @@ async function exportCSV() {
   const unit = settings.weightUnit;
   const rows = [['Date', 'Routine', 'Day', 'Variant', 'Exercise', 'Set', 'Set Type', 'Weight', 'Weight Unit', 'Reps', 'RIR', 'Distance', 'Distance Unit', 'Duration (s)', 'Avg HR (bpm)', 'Done', 'Notes']];
   [...allSessions].reverse().forEach(s => {
+    if (s.kind === 'challenge') { // one row per rampage: the score goes under Reps, or Duration for a hold
+      const c = challengeOf(s);
+      const hold = c && c.mode === 'hold';
+      const name = (c && c.name) || s.challengeName || s.challengeId;
+      rows.push([s.localDate, 'Rampage', name, '', name, 1, 'challenge',
+        '', '', hold ? '' : s.score, '', '', '', hold ? s.score : '', '', 'yes', s.notes || '']);
+      return;
+    }
     s.entries.forEach(e => e.sets.forEach((st, i) => {
       rows.push([s.localDate, s.routineName, s.dayName, s.variant || '', e.exerciseName, i + 1, st.type,
         st.weight ?? '', st.weight != null ? (st.weightUnit || unit) : '', st.reps ?? '', st.rir ?? '',

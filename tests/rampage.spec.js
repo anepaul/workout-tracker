@@ -1,7 +1,7 @@
 // Step 6: rampages. Timed challenges with a countdown and a score, saved to history as
 // `kind: 'challenge'` sessions. They pay cash but never count as workouts.
 const { test, expect } = require('@playwright/test');
-const { openApp, readStore, importBackupFile } = require('./helpers');
+const { openApp, readStore, importBackupFile, pickDay, logSet } = require('./helpers');
 const { session, seedSessions, at } = require('./factories');
 
 let n = 0;
@@ -30,6 +30,26 @@ test.describe('rules', () => {
     expect(c.sessions[worse.id]).toMatchObject({ prBonus: 0, best: false });
     expect(c.challengeBests).toEqual({ pushup_blitz: 35 });
     expect(c.cash).toBe(250 + 525 + 200);
+  });
+
+  test('only the first scoring try at a challenge each day pays; a new best still pays its bonus', async ({ page }) => {
+    const first = challenge({ date: '2026-12-10', score: 30, hour: 7 });
+    const zero = challenge({ date: '2026-12-11', score: 0, hour: 7 });
+    const again = challenge({ date: '2026-12-11', score: 20, hour: 8 });
+    const sameDay = challenge({ date: '2026-12-11', score: 25, hour: 9 });
+    const best = challenge({ date: '2026-12-11', score: 40, hour: 10 });
+    const c = await career(page, [first, zero, again, sameDay, best]);
+    expect(c.sessions[zero.id].total).toBe(0); // a zero pays nothing and doesn't use up the day
+    expect(c.sessions[again.id].total).toBe(200);
+    expect(c.sessions[sameDay.id].total).toBe(0);
+    expect(c.sessions[best.id]).toMatchObject({ base: 0, work: 0, prBonus: 250, total: 250 });
+  });
+
+  test('scores are capped, so a typo can\'t print money', async ({ page }) => {
+    const typo = challenge({ score: 9999 });
+    const c = await career(page, [typo]);
+    expect(c.sessions[typo.id].work).toBe(120 * 5);
+    expect(c.challengeBests).toEqual({ pushup_blitz: 120 });
   });
 
   test('rampages are not workouts: no workout count, heat, streak or packages', async ({ page }) => {
@@ -103,6 +123,29 @@ test.describe('playing a rampage', () => {
     expect(saved).toMatchObject({ challengeId: 'plank_standoff', score: 95 });
   });
 
+  test('a score over the cap is refused', async ({ page }) => {
+    const r = await start(page, /Push-Up Blitz/);
+    await page.clock.runFor(61000);
+    await r.locator('[data-field="score"]').fill('500');
+    await r.getByRole('button', { name: 'Save' }).click();
+    await expect(page.locator('#toast')).toContainText('120 reps');
+    expect(await readStore(page, 'sessions')).toEqual([]);
+  });
+
+  test('playing a rampage mid-workout leaves the logged sets alone', async ({ page }) => {
+    await pickDay(page, 'Mon');
+    await logSet(page, { set: 0, weight: 135, reps: 8 });
+    const row = page.locator('.set-row').first();
+    const r = await start(page, /Push-Up Blitz/);
+    await r.getByRole('button', { name: /Count a rep/ }).click();
+    await page.clock.runFor(61000);
+    await r.getByRole('button', { name: 'Save' }).click();
+    await r.getByRole('button', { name: 'Done' }).click();
+    await expect(row.locator('.set-weight')).toHaveValue('135');
+    await expect(row.locator('.set-reps')).toHaveValue('8');
+    await expect(row.locator('.set-check')).toHaveAttribute('data-done', 'true');
+  });
+
   test('discarding asks first and saves nothing', async ({ page }) => {
     const r = await start(page, /Push-Up Blitz/);
     await r.getByRole('button', { name: 'End early' }).click();
@@ -133,14 +176,31 @@ test.describe('in history and backups', () => {
     await expect(page.locator('#heatmap [data-count="1"]')).toHaveCount(1); // the heatmap counts workouts only
     await card.locator('button').first().click();
     await card.getByRole('button', { name: 'Delete Entry' }).click();
+    await expect(page.locator('#modal-title')).toHaveText('Delete Rampage?');
     await page.locator('#modal-confirm-btn').click();
     await expect(page.locator('[data-replay="challenge"]')).toHaveCount(0);
+  });
+
+  test('CSV export has a row for each rampage', async ({ page }) => {
+    await seedSessions(page, [challenge({ score: 30 }), challenge({ id: 'plank_standoff', score: 95, date: '2026-12-15' })]);
+    const csv = await page.evaluate(async () => {
+      let out = '';
+      saveOrShareFile = async content => { out = content; return 'saved'; };
+      await exportCSV();
+      return out;
+    });
+    const lines = csv.split('\n');
+    expect(lines).toHaveLength(3);
+    expect(lines[1]).toContain('2026-12-14,Rampage,Push-Up Blitz'); // oldest first
+    expect(lines[1].split(',')[9]).toBe('30');  // Reps
+    expect(lines[2]).toContain('2026-12-15,Rampage,Plank Standoff');
+    expect(lines[2].split(',')[13]).toBe('95'); // Duration (s)
   });
 
   test('a rampage survives a backup round trip', async ({ page }) => {
     const ch = challenge({ score: 30 });
     await importBackupFile(page, { app: 'workout-tracker', schemaVersion: 1, exportedAt: Date.now(), data: { sessions: [ch], exercises: [], routines: [], purchases: [], settings: {} } });
-    await expect(page.locator('#toast')).toContainText(/Imported|import/i);
+    await expect(page.locator('#toast')).toContainText('Imported 1 rampage');
     const [saved] = await readStore(page, 'sessions');
     expect(saved).toEqual(ch);
   });

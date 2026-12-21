@@ -157,8 +157,9 @@ function toggleHistoryCard(id) {
 }
 
 function promptDeleteSession(id) {
+  const session = allSessions.find(s => s.id === id);
   openModal({
-    title: 'Delete Workout?',
+    title: session && session.kind === 'challenge' ? 'Delete Rampage?' : 'Delete Workout?',
     message: 'This will permanently remove this session from this device.',
     confirmLabel: 'Delete',
     onConfirm: async () => {
