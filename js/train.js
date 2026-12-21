@@ -191,21 +191,65 @@ function repeatCell(s, prevSet, label, values) {
 /** Fill a set with last time's numbers and tick it. It stays a "repeat" only while the numbers are unchanged. */
 function repeatLastTime(btn) {
   const row = btn.closest('.set-row');
-  const values = JSON.parse(btn.dataset.repeat);
-  if (values.durationSec != null) row.querySelector('.set-duration').value = values.durationSec;
-  if (values.weight != null) row.querySelector('.set-weight').value = values.weight;
-  if (values.reps != null) row.querySelector('.set-reps').value = values.reps;
-  row.dataset.prefilled = JSON.stringify(values);
+  fillRow(row, JSON.parse(btn.dataset.repeat));
+  markRow(row, 'prefilled');
   setCheckState(row.querySelector('.set-check'), true);
+  fillNextSet(row);
   saveDraft();
+}
+
+const SET_FIELDS = { weight: '.set-weight', reps: '.set-reps', durationSec: '.set-duration' };
+
+/** The numbers in a set row that carry over: seconds, or weight and reps (RIR doesn't). */
+function rowValues(row) {
+  const keys = row.querySelector('.set-duration') ? ['durationSec'] : ['weight', 'reps'];
+  return Object.fromEntries(keys.map(k => [k, numOrNull(row.querySelector(SET_FIELDS[k]).value)]));
+}
+
+function fillRow(row, values) {
+  Object.entries(values).forEach(([k, v]) => { if (v != null) row.querySelector(SET_FIELDS[k]).value = v; });
+}
+
+/** Remember what a row holds now, as a repeat (`prefilled`) or a copy from the set before (`autofill`). */
+function markRow(row, key) {
+  row.dataset[key] = JSON.stringify(rowValues(row));
+}
+
+/** True if a row was marked with `key` and still holds those numbers. */
+function rowHolds(row, key) {
+  if (!row.dataset[key]) return false;
+  const values = JSON.parse(row.dataset[key]);
+  return Object.entries(values).every(([k, v]) => v == null || numOrNull(row.querySelector(SET_FIELDS[k]).value) === v);
 }
 
 /** True if a row was filled by "same as last time" and still holds those numbers. */
 function rowIsRepeat(row) {
-  if (!row.dataset.prefilled) return false;
-  const values = JSON.parse(row.dataset.prefilled);
-  const field = { weight: '.set-weight', reps: '.set-reps', durationSec: '.set-duration' };
-  return Object.entries(values).every(([key, v]) => v == null || numOrNull(row.querySelector(field[key]).value) === v);
+  return rowHolds(row, 'prefilled');
+}
+
+/** True if a row only holds numbers copied from the set before: not ticked, not changed. */
+function rowIsAutofill(row) {
+  return row.querySelector('.set-check').dataset.done !== 'true' && rowHolds(row, 'autofill');
+}
+
+/** After a set is ticked, copy its numbers into the next set if that one is empty or an untouched copy. */
+function fillNextSet(row) {
+  const next = row.nextElementSibling;
+  if (!next || !next.classList.contains('set-row') || next.querySelector('.set-check').dataset.done === 'true') return;
+  const values = rowValues(row);
+  if (Object.values(values).every(v => v == null)) return;
+  const empty = Object.values(rowValues(next)).every(v => v == null);
+  if (!empty && !rowIsAutofill(next)) return;
+  Object.keys(values).forEach(k => { next.querySelector(SET_FIELDS[k]).value = ''; });
+  fillRow(next, values);
+  markRow(next, 'autofill');
+  delete next.dataset.prefilled;
+  showAutofill(next);
+}
+
+/** Copied numbers look dimmer until the set is ticked or edited. */
+function showAutofill(row) {
+  if (row) row.classList.toggle('autofilled', rowIsAutofill(row));
 }
 
 function setCheckState(btn, done) {
@@ -217,10 +261,13 @@ function setCheckState(btn, done) {
   btn.classList.toggle('bg-neon-green', done);
   btn.classList.toggle('border-neon-green', done);
   btn.classList.toggle('text-black', done);
+  showAutofill(btn.closest('.set-row'));
 }
 
 function toggleSetComplete(btn) {
-  setCheckState(btn, btn.dataset.done !== 'true');
+  const done = btn.dataset.done !== 'true';
+  setCheckState(btn, done);
+  if (done) fillNextSet(btn.closest('.set-row'));
   saveDraft();
 }
 
@@ -241,13 +288,15 @@ function readCardSets(card, tracking) {
   return [...card.querySelectorAll('.set-row')].map(row => {
     const done = row.querySelector('.set-check').dataset.done === 'true';
     const prefilled = rowIsRepeat(row);
-    if (tracking === 'duration') return { durationSec: numOrNull(row.querySelector('.set-duration').value), done, prefilled };
+    const autofill = rowIsAutofill(row);
+    if (tracking === 'duration') return { durationSec: numOrNull(row.querySelector('.set-duration').value), done, prefilled, autofill };
     return {
       weight: numOrNull(row.querySelector('.set-weight').value),
       reps: numOrNull(row.querySelector('.set-reps').value),
       rir: numOrNull(row.querySelector('.set-rir').value),
       done,
-      prefilled
+      prefilled,
+      autofill
     };
   });
 }
@@ -255,6 +304,7 @@ function readCardSets(card, tracking) {
 /** Turn raw values into a saved set, or null if nothing was logged. */
 function toSavedSet(raw, tracking) {
   const set = { type: 'normal' };
+  if (raw.autofill && !raw.done) return null; // only copied from the set before, never done or changed
   if (tracking === 'distance_duration') {
     if (!raw.durationSec) return null;
     Object.assign(set, { distance: raw.distance, distanceUnit: raw.distanceUnit, durationSec: raw.durationSec });
