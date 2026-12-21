@@ -25,7 +25,8 @@ Task checklist for the rebuild. Tick a box when the task is merged to `main`. Th
 - [x] `docs/PLAN.md` with this plan and a task checklist that gets ticked as work lands.
 - [x] `package.json`, Playwright config, and a static test server. (The helper that seeds fake workout history comes with the v1 storage code.)
 - [x] A baseline test of today's flow: pick day, log sets, finish, see it in History.
-- [ ] Research and design data model v1 before any feature work. Drafted in `docs/DATA_MODEL.md`; tick once the owner has reviewed it. It covers a version number on every export, units (lb/kg, km/mi), an exercise library separate from routines, set types beyond weight × reps (timed, distance, bodyweight), and room for game data.
+- [x] Research and design data model v1 before any feature work. Written up in `docs/DATA_MODEL.md` and approved by the owner.
+- [ ] One-time cleanup on first v1 launch that deletes the old database and old drafts, with a test.
 - [ ] No migration from today's format: v1 starts fresh. Instead, build the mechanism for future migrations now: a version number on stored data and exports, and a place where upgrade steps run in order on launch and on import, with a test that proves a step runs.
 - [ ] Split the 1,100-line inline script into plain files under `js/` (storage, routines, game, UI per tab). No bundler.
 

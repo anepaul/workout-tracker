@@ -1,6 +1,6 @@
 # Data model v1
 
-Status: **draft for review.** Nothing here is implemented yet.
+Status: **approved by the owner on 2026-12-20.** Not implemented yet.
 
 This is the format for everything the app saves and exports. It is designed once, as v1, so that later features add to it without breaking it.
 
@@ -25,7 +25,7 @@ Sources are listed at the end.
 
 ## Where it lives
 
-A new IndexedDB database named `workout-tracker`. The current database (`HybridAthleteDB`) is left on the device untouched: v1 does not read it and does not delete it.
+A new IndexedDB database named `workout-tracker`. The pre-v1 database (`HybridAthleteDB`) is not read. The first time v1 launches, a one-time cleanup deletes it, along with the old `hat_draft_*` entries in `localStorage`, and records in `meta` that the cleanup ran.
 
 | Store | Key | Holds |
 | --- | --- | --- |
@@ -101,7 +101,8 @@ Muscle groups are a fixed list: `chest`, `back`, `shoulders`, `biceps`, `triceps
 ```
 
 - A **block** groups items done together. A superset is a block with two or more items. This replaces today's `superset: 'Superset 1'` label.
-- A **swap** points to a different exercise. Today, the gym and home versions of a slot share one id, so squats and split squats land on one progress chart. In v1 they are separate exercises with separate charts.
+- A **swap** points to a different exercise. Before v1, the gym and home versions of a slot shared one id, so squats and split squats landed on one progress chart. In v1 they are separate exercises with separate charts.
+- **Any variant counts as doing the day.** A session records its `dayId` and its `variant`. Whether today's workout is done, and everything built on that (missions, heat stars, streaks, cash), looks only at `dayId`. A home session of Lower Body A is Lower Body A.
 - A run is an ordinary item whose exercise has `tracking: 'distance_duration'` and a target such as `{ distance: 5, distanceUnit: 'km' }`.
 - Possible target fields: `reps`, `rir`, `durationSec`, `distance` + `distanceUnit`. All optional.
 
@@ -205,11 +206,11 @@ How an upgrade works:
 - Because both paths use the same functions on the same shape, one test per step covers both.
 - Step 1 does not exist (v1 is the starting point). The mechanism ships with a test that registers a pretend step 2 and proves it runs on launch and on import.
 
-## Open questions
+## Decisions
 
-1. **Units.** Defaults are pounds and kilometres. Change either?
-2. **Gym and home versions get separate progress charts** (see "swap" above). This differs from today. OK?
-3. **Old data stays on the phone but hidden.** v1 never deletes the old database. A one-off "bring in my old workouts" button could be added later if you want it.
+1. **Units.** Weights default to pounds. Distance defaults to kilometres.
+2. **Gym and home versions are separate exercises** with separate progress charts, and a workout done in any variant counts as that day's workout.
+3. **v1 starts fresh.** Old workouts are not brought over, and the old database is deleted by a one-time cleanup on first launch.
 
 ## Sources
 
