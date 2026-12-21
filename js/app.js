@@ -32,7 +32,7 @@ function renderAll() {
   renderDaySelector();
   renderActiveWorkout();
   renderTimerPresets();
-  updateDataTabStats();
+  renderSettings();
 }
 
 /** Reopen an unfinished workout (e.g. if iOS closed the app between sets). */

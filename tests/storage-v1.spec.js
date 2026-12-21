@@ -108,7 +108,7 @@ test.describe('backups', () => {
     await finishWorkout(page);
     const before = await readStore(page, 'sessions');
 
-    await page.locator('#nav-data').click();
+    await page.locator('#nav-settings').click();
     const downloadPromise = page.waitForEvent('download');
     await page.getByRole('button', { name: /Export JSON Backup/ }).click();
     const download = await downloadPromise;

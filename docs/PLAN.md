@@ -34,10 +34,11 @@ Task checklist for the rebuild. Tick a box when the task is merged to `main`. Th
 
 ## Step 1: configurable routines
 - [x] A routine is one data file in `routines/` (days, exercises, sets, reps, rest presets, mission codenames). The current plan becomes the first one.
-- [ ] Keep the existing Hybrid Athlete routine as the default, and ship two more starters alongside it (3-day full body, push/pull/legs) to prove it works.
-- [ ] Routine picker in settings. Switching routines keeps all history.
-- [ ] In-app editor: add, remove, reorder and edit days and exercises of a copy of any routine.
-- [ ] Routines included in JSON export and import.
+- [x] Keep the existing Hybrid Athlete routine as the default, and ship two more starters alongside it (3-day full body, push/pull/legs) to prove it works.
+- [x] Routine picker in settings. Switching routines keeps all history.
+- [x] Weight unit switch (lb/kg) in settings.
+- [x] In-app editor: add, remove, reorder and edit days and exercises of a copy of any routine.
+- [x] Routines included in JSON export and import.
 
 ## Step 2: game engine (logic only, no visuals)
 - [ ] Cash payout per workout from volume, with a run formula for cardio.

@@ -50,7 +50,7 @@ async function finishWorkout(page) {
 
 /** Give a JSON object to the backup import input as if the user picked a file. */
 async function importBackupFile(page, json, name = 'backup.json') {
-  await page.locator('#nav-data').click();
+  await page.locator('#nav-settings').click();
   await page.locator('#import-json-input').setInputFiles({
     name,
     mimeType: 'application/json',

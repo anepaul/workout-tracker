@@ -38,7 +38,8 @@ No build step for JavaScript: plain HTML, CSS and vanilla JS, loaded as ordinary
 | `js/sessions.js` | Pure functions over saved sessions (volume, last entry, set formatting) |
 | `js/migrations.js` | `SCHEMA_VERSION`, upgrade steps, `upgradeBackup` |
 | `js/store.js` | IndexedDB (`Store`), backups (`readBackup`, `planImport`, `applyImport`), legacy cleanup |
-| `js/ui.js`, `js/drafts.js`, `js/train.js`, `js/history.js`, `js/trends.js`, `js/timer.js`, `js/data.js` | One file per screen or concern |
+| `js/ui.js`, `js/drafts.js`, `js/train.js`, `js/history.js`, `js/trends.js`, `js/timer.js` | One file per screen or concern |
+| `js/settings.js`, `js/data.js`, `js/editor.js` | Settings screen: routine list and units, backups, and the routine editor sheet |
 | `js/app.js` | App state and startup |
 | `app.css` | **Generated** Tailwind output. Don't hand-edit it |
 | `src/input.css`, `tailwind.config.js` | Tailwind source and theme |
@@ -49,7 +50,9 @@ No build step for JavaScript: plain HTML, CSS and vanilla JS, loaded as ordinary
 
 ### Adding a routine
 
-Create `routines/<name>.js` that calls `registerRoutine({...})` (copy `routines/hybrid-athlete.js`), add a `<script>` tag for it after `js/routines.js` in `index.html`, and add it to `ASSETS` in `sw.js`. Use exercise ids from `js/exercises.js`; add new exercises there if needed.
+Users build their own routines in the app (Settings → New routine, or Copy on any routine); those are stored, not files. Built-in routines are read-only in the app so their ids never change.
+
+To ship a new built-in routine, create `routines/<name>.js` that calls `registerRoutine({...})` (copy `routines/push-pull-legs.js`), add a `<script>` tag for it after `js/routines.js` in `index.html`, and add it to `ASSETS` in `sw.js`. Use exercise ids from `js/exercises.js`; add new exercises there if needed.
 
 ## Rules for changes
 
