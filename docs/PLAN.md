@@ -63,6 +63,7 @@ Task checklist for the rebuild. Tick a box when the task is merged to `main`. Th
 - [x] Days shown as missions with codenames, supersets as objectives.
 - [x] Ticking a set copies its weight and reps into the next set (shown dimmer, and only saved once ticked or edited).
 - [x] Experiment: mission mode. "Start mission" under the briefing opens an overview, then one card per set: swipe right if you hit the target RIR, left if you missed (logged either way, as `hitTarget`). Supersets alternate or run one after another.
+- [x] Mission follow-ups: the rest timer starts after each swipe (not between the two halves of a superset round, and it can be turned off); on-target and missed sets show in History and Stats; the briefing holds the target after a missed set.
 
 ## Step 5: results and history
 - [x] Stats screen: totals, streaks, favourite lift, fun comparisons, packages found.

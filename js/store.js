@@ -14,6 +14,7 @@ const DEFAULT_SETTINGS = {
   activeRoutineId: 'hybrid_athlete',
   weeklyGoal: 3, // workouts a week that keep the streak going
   supersetMode: 'alternate', // mission cards: 'alternate' between superset exercises or 'sequential'
+  autoRest: true, // mission cards: start the rest timer after each set
   equipped: {}
 };
 

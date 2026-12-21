@@ -38,6 +38,17 @@ function heatmapDays(sessions, today) {
   return days;
 }
 
+/** Sets judged in mission mode (`hitTarget`), and how many hit the target. */
+function targetRate(sessions) {
+  let judged = 0, hit = 0;
+  sessions.forEach(s => s.entries.forEach(e => e.sets.forEach(set => {
+    if (set.hitTarget == null) return;
+    judged++;
+    if (set.hitTarget) hit++;
+  })));
+  return { judged, hit };
+}
+
 /** Minutes spent in workouts, from start to finish. */
 function minutesTrained(sessions) {
   return Math.round(sessions.reduce((sum, s) => sum + Math.max(0, (s.endedAt || s.startedAt) - s.startedAt), 0) / 60000);

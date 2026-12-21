@@ -35,6 +35,7 @@ The briefing picks the day's first exercise that has history and suggests what t
 
 - **Weight and reps:** if every planned set reached the top of the rep range last time, add 5 lb (2.5 kg) and aim for the bottom of the range. Otherwise keep the weight and aim for one more rep than last time's heaviest set, up to the top of the range.
 - **Bodyweight reps:** one more rep than your best set.
+- **After a missed set:** if any set was swiped as missed in mission mode (`hitTarget: false`), the target is to repeat last time's weight and reps on target: no added weight, no extra rep. This applies to weight-and-reps and bodyweight exercises.
 - **Timed:** 5 seconds longer than your best hold.
 - **Distance and time:** beat last time.
 
@@ -48,6 +49,7 @@ Shown on History, Stats and Trends (`js/stats.js`). All calculated, nothing stor
 
 - **Replay cards:** each workout's payout, the heat stars it was done at, and its records. The set that set a record is marked (the best set by the record measure, first if tied).
 - **Year heatmap:** one square per day for the last 52 weeks plus this week, Monday at the top.
+- **On target:** of the sets logged with a swipe in mission mode, the share that hit the target reps in reserve. Replay cards mark each judged set ✓ or ✗.
 - **Favourite lift:** the weighted lift done in the most workouts; the most recent wins a tie.
 - **Comparisons:** total weight against a grand piano (1,000 lb) and a car (4,000 lb), distance against laps of a 400 m track, time against a two-hour movie. Only shown once reached.
 - **Weekly newspaper:** last week, Monday to Sunday before the current week: workouts, cash, weight moved, distance, records (one line per exercise), packages found and the most worked lift. Shared as plain text through the phone's share sheet, or copied when there is none.

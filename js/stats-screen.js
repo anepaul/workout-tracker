@@ -38,9 +38,9 @@ function renderStats() {
   setStatsView(statsView);
 }
 
-function statTile(key, label, value, color = 'text-white', sub = '') {
+function statTile(key, label, value, color = 'text-white', sub = '', wide = false) {
   return `
-    <div class="bg-black/60 border border-neon-border/50 rounded-xl p-3 min-w-0">
+    <div class="bg-black/60 border border-neon-border/50 rounded-xl p-3 min-w-0 ${wide ? 'col-span-2' : ''}">
       <p class="text-[10px] font-bold uppercase tracking-wider text-neon-gray">${label}</p>
       <p data-stat="${key}" class="font-display text-base min-[380px]:text-lg ${color} tabular-nums truncate mt-0.5">${escapeHtml(value)}</p>
       ${sub ? `<p class="text-[10px] text-neon-gray">${escapeHtml(sub)}</p>` : ''}
@@ -51,6 +51,7 @@ function renderCareerStats() {
   const review = weekInReview(allSessions, career, localDateStr());
   const fav = favouriteLift(allSessions);
   const minutes = minutesTrained(allSessions);
+  const aim = targetRate(allSessions);
   const facts = funFacts({ volumeLb: career.volumeLb, km: career.km, minutes });
   const best = fav && career.records.get(fav.exerciseId);
   const foundById = new Map(career.packages.map(p => [p.id, p]));
@@ -71,6 +72,8 @@ function renderCareerStats() {
         ${statTile('time', 'Time trained', formatDuration(minutes))}
         ${statTile('records', 'Records', String(career.prCount), 'text-neon-pink')}
         ${statTile('streak', 'Streak', `${career.streakWeeks} wk`, 'text-neon-orange', `Best ${career.bestStreakWeeks} wk`)}
+        ${statTile('on-target', 'On target', aim.judged ? `${Math.round(aim.hit / aim.judged * 100)}%` : '—', 'text-neon-green',
+          aim.judged ? `of ${plural(aim.judged, 'judged set')} in missions` : 'Swipe through a mission to start', true)}
       </div>
     </div>
 
