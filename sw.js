@@ -1,6 +1,6 @@
 /* Offline support: serve the app from cache instantly, refresh it in the background.
    Bump CACHE when the asset list changes. */
-const CACHE = 'hybridlog-v6';
+const CACHE = 'hybridlog-v7';
 const ASSETS = [
   './',
   './index.html',
@@ -13,6 +13,8 @@ const ASSETS = [
   './routines/full-body-3-day.js',
   './routines/push-pull-legs.js',
   './js/sessions.js',
+  './js/game.js',
+  './js/packages.js',
   './js/migrations.js',
   './js/store.js',
   './js/ui.js',

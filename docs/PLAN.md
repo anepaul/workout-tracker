@@ -24,7 +24,7 @@ Task checklist for the rebuild. Tick a box when the task is merged to `main`. Th
 ## Step 0: foundation
 - [x] `docs/PLAN.md` with this plan and a task checklist that gets ticked as work lands.
 - [x] `package.json`, Playwright config, and a static test server.
-- [ ] A helper that seeds fake workout history for tests (comes with the first feature that needs lots of history).
+- [x] A helper that seeds fake workout history for tests (comes with the first feature that needs lots of history).
 - [x] A baseline test of today's flow: pick day, log sets, finish, see it in History.
 - [x] Research and design data model v1 before any feature work. Written up in `docs/DATA_MODEL.md` and approved by the owner.
 - [x] One-time cleanup on first v1 launch that deletes the old database and old drafts, with a test.
@@ -41,12 +41,13 @@ Task checklist for the rebuild. Tick a box when the task is merged to `main`. Th
 - [x] Routines included in JSON export and import.
 
 ## Step 2: game engine (logic only, no visuals)
-- [ ] Cash payout per workout from volume, with a run formula for cardio.
-- [ ] XP and rank ladder.
-- [ ] Heat stars from workouts in the last 7 days.
-- [ ] Hidden packages: about 30 secret achievements to start, as a data list that's easy to extend.
-- [ ] Story chapters from milestones.
-- [ ] Turf: volume per muscle group (needs a muscle tag on each exercise in the exercise library).
+- [x] Cash payout per workout from volume, with a run formula for cardio.
+- [x] XP and rank ladder.
+- [x] Heat stars from workouts in the last 7 days.
+- [x] Hidden packages: 33 secret achievements to start, as a data list that's easy to extend.
+- [x] Weekly streak against a weekly goal setting (default 3). Rules written up in `docs/GAME.md`.
+- [x] Story chapters from milestones.
+- [x] Turf: volume per muscle group (needs a muscle tag on each exercise in the exercise library).
 
 ## Step 3: look and feel
 - [ ] Neon sunset theme: gradient sky, grid horizon, palm silhouettes, chrome headings.

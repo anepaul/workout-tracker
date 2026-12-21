@@ -157,6 +157,7 @@ Stored one value per name. All have defaults, so a missing value is never an err
 | `sound` | `true` | Sounds on |
 | `reducedMotion` | follows the phone | Turn off big animations |
 | `activeRoutineId` | `'hybrid_athlete'` | The routine shown on the workout screen |
+| `weeklyGoal` | `3` | Workouts a week that keep the weekly streak going |
 | `equipped` | `{}` | Chosen theme, timer sound and banner style |
 
 ## Purchases
