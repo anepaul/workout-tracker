@@ -19,13 +19,17 @@ const SOUNDS = {
   record: [
     [0, 'E5', 0.08, 'square'], [0.08, 'G#5', 0.08, 'square'], [0.16, 'B5', 0.08, 'square'], [0.24, 'E6', 0.5, 'triangle']
   ],
+  // Shop timer sounds
+  siren: [[0, 'A4', 0.3, 'sawtooth'], [0.3, 'E5', 0.3, 'sawtooth'], [0.6, 'A4', 0.3, 'sawtooth'], [0.9, 'E5', 0.4, 'sawtooth']],
+  arcade: [[0, 'B5', 0.07, 'square'], [0.07, 'E6', 0.35, 'square'], [0.5, 'B5', 0.07, 'square'], [0.57, 'E6', 0.35, 'square']],
+  synthbell: [[0, 'A2', 1.2, 'triangle'], [0, 'E5', 0.6, 'sine'], [0.25, 'A5', 0.6, 'sine'], [0.5, 'C#6', 0.9, 'sine']],
   promotion: [
     [0, 'C4', 0.14, 'sawtooth'], [0.14, 'E4', 0.14, 'sawtooth'], [0.28, 'G4', 0.14, 'sawtooth'], [0.42, 'C5', 0.14, 'sawtooth'],
     [0.56, 'E5', 0.14, 'sawtooth'], [0.7, 'G5', 0.14, 'sawtooth'], [0.84, 'C3', 1.1, 'square'], [0.84, 'G4', 1.1, 'sawtooth'], [0.84, 'C6', 1.1, 'triangle']
   ]
 };
 
-const HAPTICS = { getaway: [80, 60, 80, 60, 160], mission: [40, 60, 120], record: [30, 30, 30, 30, 90], promotion: [60, 40, 60, 40, 200] };
+const HAPTICS = { getaway: [80, 60, 80, 60, 160], siren: [200, 100, 200, 100, 200], arcade: [40, 60, 120], synthbell: [60, 200, 60], mission: [40, 60, 120], record: [30, 30, 30, 30, 90], promotion: [60, 40, 60, 40, 200] };
 
 const Sound = {
   ctx: null,

@@ -96,6 +96,7 @@ test('sound is on by default and plays the mission sting; turning it off is reme
 
   await page.locator('#nav-settings').click();
   await page.locator('#sound-toggle').uncheck();
+  await expect.poll(() => page.evaluate(async () => (await Store.getSettings()).sound)).toBe(false); // saved before reloading
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-ready', 'true');
   await page.locator('#nav-settings').click();

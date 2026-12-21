@@ -162,7 +162,7 @@ Stored one value per name. All have defaults, so a missing value is never an err
 | `weeklyGoal` | `3` | Workouts a week that keep the weekly streak going |
 | `autoRest` | `true` | Mission mode starts the rest timer after each set |
 | `supersetMode` | `'alternate'` | Mission cards for supersets and circuits: `'alternate'` between the exercises, or `'sequential'` |
-| `equipped` | `{}` | Chosen theme, timer sound and banner style |
+| `equipped` | `{}` | Worn shop items: `{ theme, timerSound, bannerStyle }`, each a shop item id (`docs/GAME.md`, "Shop"). Missing or unowned falls back to the free item |
 
 ## Purchases
 

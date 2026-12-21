@@ -15,7 +15,7 @@ const DEFAULT_SETTINGS = {
   weeklyGoal: 3, // workouts a week that keep the streak going
   supersetMode: 'alternate', // mission cards: 'alternate' between superset exercises or 'sequential'
   autoRest: true, // mission cards: start the rest timer after each set
-  equipped: {}
+  equipped: {} // { theme, timerSound, bannerStyle } shop item ids; unowned or missing falls back to the free item
 };
 
 function promisify(req) {
