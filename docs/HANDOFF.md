@@ -17,7 +17,8 @@ Steps 0–5 of `docs/PLAN.md` are merged to `main` and live:
 ## In progress: step 6
 
 - **Turf map** done: Stats → Turf (`js/turf.js`), over `career.turf`. Tests: `tests/turf.spec.js`.
-- Next: the shop, then rampages (challenge sessions must be kept out of workout counts, heat, streaks, the briefing and History, which all assume every session is a workout).
+- **Shop** done: tap the bank or Settings → Shop (`js/shop.js`); themes are `theme-*` classes on `<html>` styling `#scene`. Tests: `tests/shop.spec.js`.
+- Next: rampages (challenge sessions must be kept out of workout counts, heat, streaks, the briefing and History, which all assume every session is a workout).
 
 ## Next
 

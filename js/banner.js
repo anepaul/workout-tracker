@@ -64,6 +64,8 @@ function showMissionBanner(session, before, after) {
         <button type="button" onclick="closeMissionBanner()" class="banner-line w-full bg-neon-hot text-white font-bold py-4 rounded-2xl shadow-lg shadow-neon-pink/30 active:scale-[0.98] transition" style="animation-delay:800ms">Continue</button>
       </div>
     </div>`;
+  const style = equippedItem('bannerStyle').style;
+  if (style) document.getElementById('banner-title').classList.add(style);
   el.classList.remove('hidden');
   el.scrollTop = 0;
   Sound.play(promoted ? 'promotion' : result.prs.length ? 'record' : 'mission');

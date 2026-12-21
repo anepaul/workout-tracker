@@ -23,6 +23,7 @@ async function reloadData() {
   purchases = bought;
   applyMotionSetting();
   refreshCareer();
+  applyCosmetics();
   setCustomExercises(customExercises);
   setCustomRoutines(routines);
   useRoutine(settings.activeRoutineId);

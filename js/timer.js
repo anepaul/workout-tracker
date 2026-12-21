@@ -72,7 +72,7 @@ function finishTimer() {
   timerEndAt = null;
   updateTimerUI();
   releaseWakeLock();
-  Sound.play('getaway');
+  Sound.play(equippedItem('timerSound').sound);
   showToast('Clear. Hit your next set!');
 }
 

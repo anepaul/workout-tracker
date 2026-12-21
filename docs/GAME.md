@@ -83,6 +83,18 @@ Each muscle group is a district. For every set in the last 7 days, the exercise'
 
 The map (Stats → Turf, `js/turf.js`) is an original neon city: Ridgeline (shoulders), Chrome Heights (chest), The Backlot (back), Flex Row (biceps), Downtown Core (core), Tri Point (triceps), Grip Street (forearms), Quad Plaza (quads), Glute Park (glutes), Ham Hollow (hamstrings), Calf Creek (calves) and The Boardwalk (cardio). Lit windows and glow grow with control; held districts pulse.
 
+## Shop
+
+Spend cash on cosmetics (`SHOP_ITEMS` in `js/shop.js`). Each kind has a free default that's always owned. Buying asks first, saves a purchase `{ id, itemId, price, at }` and equips the item. Owned items can be switched freely.
+
+| Kind | Items (price) |
+| --- | --- |
+| Theme (the scene behind the app) | Sunset Strip (free), Midnight Marina ($4,000), Acid Rain ($8,000), Heatwave ($12,000) |
+| Timer sound (end of rest) | Getaway (free), Siren Wail ($2,500), Arcade Coin ($3,000), Synth Bell ($3,500) |
+| Banner style ("Mission complete") | Neon Pink (free), Gold Rush ($6,000), Chrome ($6,000), Ice Cold ($9,000) |
+
+An item can only be bought when the bank balance covers it. If deleting workouts later pushes the balance below zero, owned items stay owned and nothing new can be bought until it's positive again. An equipped item with no purchase behind it (for example after clearing data) falls back to the free one.
+
 ## Hidden packages
 
 Secret achievements. The app shows how many you've found, and a found package shows its name and what earned it. See `PACKAGES` in `js/packages.js` (33 to start). Each remembers the workout that found it.

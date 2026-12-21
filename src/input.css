@@ -89,6 +89,28 @@ main .bg-neon-card, #timer-drawer { -webkit-backdrop-filter: blur(14px); backdro
 .neon-glow-cyan { text-shadow: 0 0 6px rgba(45, 226, 230, .9), 0 0 18px rgba(45, 226, 230, .5); }
 .neon-box { box-shadow: 0 0 0 1px rgba(255, 79, 160, .45), 0 0 18px rgba(255, 79, 160, .25), inset 0 0 18px rgba(45, 226, 230, .08); }
 
+/* ---- Shop themes: restyle the scene only (classes on <html>, js/shop.js) ------ */
+html.theme-midnight, html.theme-midnight body { background-color: #020618; }
+html.theme-midnight #scene { background: linear-gradient(180deg, #020618 0%, #071A3A 38%, #0B3B6B 58%, #1E78B4 70%, #7FD3FF 78%, #020618 78.2%); }
+html.theme-midnight #scene .scene-sun { background: linear-gradient(180deg, #FFFFFF 0%, #BDEBFF 45%, #4FA3FF 100%); filter: drop-shadow(0 0 40px rgba(127, 211, 255, .55)); }
+html.theme-midnight #scene .scene-floor { background: linear-gradient(180deg, #0A2246 0%, #020618 100%); }
+html.theme-midnight #scene .scene-grid { background-image: linear-gradient(rgba(127, 211, 255, .55) 2px, transparent 2px), linear-gradient(90deg, rgba(79, 163, 255, .55) 2px, transparent 2px); }
+html.theme-toxic, html.theme-toxic body { background-color: #031208; }
+html.theme-toxic #scene { background: linear-gradient(180deg, #031208 0%, #08281A 38%, #0E5A2C 58%, #3FA34D 70%, #9DFF5C 78%, #031208 78.2%); }
+html.theme-toxic #scene .scene-sun { background: linear-gradient(180deg, #F4FF7A 0%, #9DFF5C 45%, #1FCB6B 100%); filter: drop-shadow(0 0 40px rgba(157, 255, 92, .5)); }
+html.theme-toxic #scene .scene-floor { background: linear-gradient(180deg, #0B3A1E 0%, #031208 100%); }
+html.theme-toxic #scene .scene-grid { background-image: linear-gradient(rgba(157, 255, 92, .55) 2px, transparent 2px), linear-gradient(90deg, rgba(45, 226, 230, .45) 2px, transparent 2px); }
+html.theme-inferno, html.theme-inferno body { background-color: #1A0204; }
+html.theme-inferno #scene { background: linear-gradient(180deg, #1A0204 0%, #3A0509 38%, #7A0A12 58%, #D42A1A 70%, #FF8A3D 78%, #1A0204 78.2%); }
+html.theme-inferno #scene .scene-sun { background: linear-gradient(180deg, #FFE45E 0%, #FF5A1F 50%, #B3000F 100%); filter: drop-shadow(0 0 40px rgba(255, 90, 31, .6)); }
+html.theme-inferno #scene .scene-floor { background: linear-gradient(180deg, #4A0A0A 0%, #1A0204 100%); }
+html.theme-inferno #scene .scene-grid { background-image: linear-gradient(rgba(255, 138, 61, .55) 2px, transparent 2px), linear-gradient(90deg, rgba(255, 77, 94, .55) 2px, transparent 2px); }
+
+/* ---- Shop banner styles: override the title's neon pink ------------------- */
+.banner-gold { color: #FFD319 !important; text-shadow: 0 0 6px rgba(255, 211, 25, .9), 0 0 20px rgba(255, 158, 61, .7) !important; }
+.banner-chrome { background: linear-gradient(180deg, #FFFFFF 0%, #DCE6FF 42%, #8C7BC8 50%, #FFE3F1 58%, #C9C9FF 100%); -webkit-background-clip: text; background-clip: text; color: transparent !important; text-shadow: none !important; filter: drop-shadow(0 0 6px rgba(220, 230, 255, .6)); }
+.banner-ice { color: #BDF7FF !important; text-shadow: 0 0 6px rgba(45, 226, 230, .9), 0 0 20px rgba(127, 211, 255, .7) !important; }
+
 /* ---- Mission banner -------------------------------------------------------- */
 #mission-banner .banner-title { animation: banner-slam .55s cubic-bezier(.2, 1.4, .4, 1) both; }
 #mission-banner .banner-line { animation: banner-rise .4s ease-out both; }
