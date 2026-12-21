@@ -1,0 +1,14 @@
+{
+  "name": "workout-tracker",
+  "private": true,
+  "description": "Offline workout tracker. Dev tooling only: nothing here ships to users.",
+  "scripts": {
+    "serve": "python3 -m http.server 8000",
+    "test": "playwright test",
+    "build:css": "tailwindcss -c tailwind.config.js -i src/input.css -o app.css --minify"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "tailwindcss": "^3.4.19"
+  }
+}

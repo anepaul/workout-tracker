@@ -1,6 +1,6 @@
-/** Build: npx tailwindcss@3 -c tailwind.config.js -i src/input.css -o app.css --minify */
+/** Build: npm run build:css */
 module.exports = {
-  content: ['./index.html'],
+  content: ['./index.html', './js/**/*.js', './routines/**/*.js'],
   darkMode: 'class',
   theme: {
     extend: {

@@ -1,16 +1,20 @@
-# Hybrid Athlete Tracker
+# Workout Tracker
 
-Workout log for the hybrid lifting and running plan. Live at https://anepaul.github.io/workout-tracker/
+An offline workout log with configurable routines. Live at https://anepaul.github.io/workout-tracker/
 
 - Works offline and can be added to the iPhone Home Screen (Safari > Share > Add to Home Screen).
 - Workouts are stored on each device. Use the Data tab to export or import a JSON backup.
 
-## Editing styles
+## Development
 
-`app.css` is built from `src/input.css` with Tailwind. After changing classes in `index.html`, rebuild it:
+See `AGENTS.md` for how the code is organised and the rules for changes, `docs/PLAN.md` for the current plan, and `docs/DATA_MODEL.md` for the saved-data format.
 
 ```
-npx tailwindcss@3 -c tailwind.config.js -i src/input.css -o app.css --minify
+npm install
+npx playwright install chromium webkit   # first time only
+npm test            # browser tests
+npm run build:css   # after adding Tailwind classes
+npm run serve       # http://localhost:8000
 ```
 
-Then bump `CACHE` in `sw.js` if you add or rename files, so installed copies pick them up.
+Bump `CACHE` in `sw.js` whenever app files change, so installed copies pick them up.

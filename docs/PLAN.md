@@ -1,0 +1,84 @@
+# Plan: neon gamified tracker with configurable routines
+
+Task checklist for the rebuild. Tick a box when the task is merged to `main`. The data format is specified in [DATA_MODEL.md](DATA_MODEL.md).
+
+## How each feature gets built
+- Write a browser acceptance test first (Playwright, iPhone-size screen, Chromium and WebKit). Run it and confirm it fails for the right reason.
+- Implement the feature until the test passes, with all earlier tests still green.
+- Do a simplify pass: remove duplication, move shared logic into helpers, re-run tests.
+- Each feature lives on its own branch and merges to `main` once it is complete and all tests pass. `main` is the live site, so half-finished work never lands there.
+
+## Ground rules
+- All names, art and sounds are original. 80s neon vibe only, nothing copied from the game.
+- The saved data format is redesigned once, as "v1", to be extendable. From v1 on, breaking changes are avoided: new things are added as optional fields.
+- Workout history saved by the current version is not carried into v1, and old backups will not import. Export anything you want to keep before v1 lands.
+- Cash, rank, heat stars, packages and turf are calculated from saved sessions, not stored. Only purchases and settings are stored.
+- Still fully offline: every new file is vendored and added to the service worker cache.
+- Sounds and animations get an off switch, and respect the phone's reduced-motion setting.
+
+## New dependencies
+- Playwright (dev only, for tests). Never shipped to users.
+- Audiowide and Monoton fonts (open licence), bundled in `vendor/`.
+- Chart.js stays (already vendored). Nothing else unless a task proves it's needed.
+
+## Step 0: foundation
+- [x] `docs/PLAN.md` with this plan and a task checklist that gets ticked as work lands.
+- [x] `package.json`, Playwright config, and a static test server.
+- [ ] A helper that seeds fake workout history for tests (comes with the first feature that needs lots of history).
+- [x] A baseline test of today's flow: pick day, log sets, finish, see it in History.
+- [x] Research and design data model v1 before any feature work. Written up in `docs/DATA_MODEL.md` and approved by the owner.
+- [x] One-time cleanup on first v1 launch that deletes the old database and old drafts, with a test.
+- [x] No migration from today's format: v1 starts fresh. Instead, build the mechanism for future migrations now: a version number on stored data and exports, and a place where upgrade steps run in order on launch and on import, with a test that proves a step runs.
+- [x] Split the 1,100-line inline script into plain files under `js/` (storage, routines, UI per screen). No bundler.
+- [x] Offline test: the app starts and saves with no network, and every loaded file is in the service worker's cache list.
+
+## Step 1: configurable routines
+- [x] A routine is one data file in `routines/` (days, exercises, sets, reps, rest presets, mission codenames). The current plan becomes the first one.
+- [ ] Keep the existing Hybrid Athlete routine as the default, and ship two more starters alongside it (3-day full body, push/pull/legs) to prove it works.
+- [ ] Routine picker in settings. Switching routines keeps all history.
+- [ ] In-app editor: add, remove, reorder and edit days and exercises of a copy of any routine.
+- [ ] Routines included in JSON export and import.
+
+## Step 2: game engine (logic only, no visuals)
+- [ ] Cash payout per workout from volume, with a run formula for cardio.
+- [ ] XP and rank ladder.
+- [ ] Heat stars from workouts in the last 7 days.
+- [ ] Hidden packages: about 30 secret achievements to start, as a data list that's easy to extend.
+- [ ] Story chapters from milestones.
+- [ ] Turf: volume per muscle group (needs a muscle tag on each exercise in the exercise library).
+
+## Step 3: look and feel
+- [ ] Neon sunset theme: gradient sky, grid horizon, palm silhouettes, chrome headings.
+- [ ] "Mission passed" and "new record" banners with synth sting and haptic buzz.
+- [ ] Rolling cash counter and bank balance on the home screen, with heat stars and rank.
+
+## Step 4: easier tracking
+- [ ] Briefing card at workout start: today's job, last time's numbers, what to beat.
+- [ ] One-tap "same as last time" per set, with a small cash bonus.
+- [ ] Rest timer restyled as a getaway countdown with a new end chime.
+- [ ] Days shown as missions with codenames, supersets as objectives.
+
+## Step 5: results and history
+- [ ] Stats screen: totals, streaks, favourite lift, fun comparisons, packages found.
+- [ ] History as mission replay cards with cash, stars and highlighted PRs.
+- [ ] Graphs in neon style: estimated one-rep max per lift, weekly volume, run pace and heart rate.
+- [ ] Year calendar heatmap.
+- [ ] Weekly "newspaper" front page built from last week's highlights, with a share button.
+- [ ] Chapters screen showing unlocked and locked milestones.
+
+## Step 6: bigger game features
+- [ ] Turf map: an original neon city drawn in SVG, districts light up or fade by muscle-group volume.
+- [ ] Rampages: timed challenges with countdown and score, saved to history.
+- [ ] Shop: spend cash on cosmetic themes, timer sounds and banner styles.
+
+## Step 7: wrap-up
+- [ ] Bump the service worker cache and asset list, test offline install end to end.
+- [ ] Export and re-import test: a v1 backup restores everything exactly.
+- [ ] Update `AGENTS.md` and `README.md` (new structure, new data rules, how to add a routine, how to run tests).
+- [ ] Final whole-codebase simplify pass.
+
+## Decisions made
+- Sound is on by default, with a mute toggle.
+- Each feature merges to `main` (and is pushed) as soon as it is complete and all tests pass, without asking first.
+- The old look is not kept. The neon theme replaces it.
+- No migration into v1; the migration mechanism is built for future breaking changes.

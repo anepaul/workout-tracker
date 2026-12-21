@@ -1,11 +1,26 @@
 /* Offline support: serve the app from cache instantly, refresh it in the background.
    Bump CACHE when the asset list changes. */
-const CACHE = 'hybridlog-v3';
+const CACHE = 'hybridlog-v5';
 const ASSETS = [
   './',
   './index.html',
   './app.css',
   './vendor/chart.umd.min.js',
+  './js/util.js',
+  './js/exercises.js',
+  './js/routines.js',
+  './routines/hybrid-athlete.js',
+  './js/sessions.js',
+  './js/migrations.js',
+  './js/store.js',
+  './js/ui.js',
+  './js/drafts.js',
+  './js/train.js',
+  './js/history.js',
+  './js/trends.js',
+  './js/timer.js',
+  './js/data.js',
+  './js/app.js',
   './manifest.webmanifest',
   './icons/apple-touch-icon.png',
   './icons/icon-192.png',

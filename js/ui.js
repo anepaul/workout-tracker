@@ -1,0 +1,77 @@
+/* Navigation, toasts and the confirmation dialog. */
+
+const TAB_NAMES = ['train', 'history', 'trends', 'data'];
+
+function switchTab(tab) {
+  TAB_NAMES.forEach(t => {
+    document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+    const navBtn = document.getElementById(`nav-${t}`);
+    navBtn.classList.toggle('text-ios-blue', t === tab);
+    navBtn.classList.toggle('text-ios-gray', t !== tab);
+  });
+  setHeader(tab);
+  if (tab === 'history') renderHistory();
+  if (tab === 'trends') populateTrendsDropdown();
+  if (tab === 'data') updateDataTabStats();
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+function setHeader(tab) {
+  const titles = {
+    train: ['Train', activeRoutine.name],
+    history: ['History', 'Your workout log'],
+    trends: ['Trends', 'Progress over time'],
+    data: ['Data', 'Storage and backups']
+  };
+  document.getElementById('header-title').textContent = titles[tab][0];
+  document.getElementById('header-subtitle').textContent = titles[tab][1];
+}
+
+function showToast(msg, isError = false) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.className = `fixed toast-pos left-1/2 -translate-x-1/2 z-50 text-xs font-semibold px-4 py-2.5 rounded-full shadow-2xl border ${
+    isError ? 'bg-ios-red/90 border-ios-red text-white' : 'bg-ios-elevated border-ios-border text-white'
+  }`;
+  toast.classList.remove('hidden');
+  clearTimeout(toast._timeout);
+  toast._timeout = setTimeout(() => toast.classList.add('hidden'), 2800);
+}
+
+/**
+ * Ask the user to choose. `onCancel` runs when they pick the cancel button.
+ * `danger: false` shows the confirm button in blue instead of red.
+ */
+function openModal({ title, message, confirmLabel = 'Confirm', cancelLabel = 'Cancel', danger = true, onConfirm, onCancel }) {
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-message').textContent = message;
+  const confirmBtn = document.getElementById('modal-confirm-btn');
+  const cancelBtn = document.getElementById('modal-cancel-btn');
+  confirmBtn.textContent = confirmLabel;
+  cancelBtn.textContent = cancelLabel;
+  confirmBtn.classList.toggle('bg-ios-red', danger);
+  confirmBtn.classList.toggle('bg-ios-blue', !danger);
+  const run = action => async () => {
+    closeModal();
+    if (action) await action();
+  };
+  confirmBtn.onclick = run(onConfirm);
+  cancelBtn.onclick = run(onCancel);
+  document.getElementById('confirm-modal').classList.remove('hidden');
+}
+
+function closeModal() {
+  document.getElementById('confirm-modal').classList.add('hidden');
+}
+
+function setupKeyboardHandling() {
+  const isField = el => el && el.matches && el.matches('input:not([type="file"]), textarea, select');
+  document.addEventListener('focusin', e => {
+    if (isField(e.target)) document.body.classList.add('keyboard-open');
+  });
+  document.addEventListener('focusout', () => {
+    setTimeout(() => {
+      if (!isField(document.activeElement)) document.body.classList.remove('keyboard-open');
+    }, 60);
+  });
+}
