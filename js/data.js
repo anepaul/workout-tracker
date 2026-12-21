@@ -100,7 +100,7 @@ async function importJSON(event) {
   const conflictingOther = RECORD_STORES.reduce((n, name) => n + (name === 'sessions' ? 0 : plan.conflicts[name].length), 0);
   if (!conflictingSessions && !conflictingOther) return finish(false);
 
-  const parts = [conflictingSessions && sessionCount(plan.conflicts.sessions), conflictingOther && `${conflictingOther} other item${conflictingOther === 1 ? '' : 's'}`].filter(Boolean);
+  const parts = [conflictingSessions && sessionCount(plan.conflicts.sessions), conflictingOther && plural(conflictingOther, 'other item')].filter(Boolean);
   openModal({
     title: 'Already on this phone',
     message: `${parts.join(' and ')} in this file already exist here with different details. Everything else will be added either way.`,

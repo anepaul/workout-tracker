@@ -52,6 +52,20 @@ test.describe('rules', () => {
     expect(c.challengeBests).toEqual({ pushup_blitz: 120 });
   });
 
+  test('a rest timer ending mid-rampage keeps the screen awake', async ({ page }) => {
+    const held = await page.evaluate(async () => {
+      let released = 0;
+      Object.defineProperty(navigator, 'wakeLock', { configurable: true, value: { request: async () => ({ release: async () => { released++; }, addEventListener() {} }) } });
+      await requestWakeLock('rampage');
+      await requestWakeLock('rest');
+      releaseWakeLock('rest');
+      const afterRest = { held: !!wakeLock, released };
+      releaseWakeLock('rampage');
+      return { afterRest, afterRampage: { held: !!wakeLock, released } };
+    });
+    expect(held).toEqual({ afterRest: { held: true, released: 0 }, afterRampage: { held: false, released: 1 } });
+  });
+
   test('rampages are not workouts: no workout count, heat, streak or packages', async ({ page }) => {
     const c = await career(page, [challenge({ date: '2026-12-18' }), challenge({ date: '2026-12-19', hour: 5 })]);
     expect(c.workouts).toBe(0);

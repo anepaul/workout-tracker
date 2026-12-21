@@ -81,10 +81,10 @@ Task checklist for the rebuild. Tick a box when the task is merged to `main`. Th
 - [x] Shop: spend cash on cosmetic themes, timer sounds and banner styles.
 
 ## Step 7: wrap-up
-- [ ] Bump the service worker cache and asset list, test offline install end to end.
-- [ ] Export and re-import test: a v1 backup restores everything exactly.
-- [ ] Update `AGENTS.md` and `README.md` (new structure, new data rules, how to add a routine, how to run tests).
-- [ ] Final whole-codebase simplify pass.
+- [x] Bump the service worker cache and asset list, test offline install end to end.
+- [x] Export and re-import test: a v1 backup restores everything exactly.
+- [x] Update `AGENTS.md` and `README.md` (new structure, new data rules, how to add a routine, how to run tests).
+- [x] Final whole-codebase simplify pass.
 
 ## Decisions made
 - Sound is on by default, with a mute toggle.

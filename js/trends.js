@@ -133,7 +133,7 @@ function renderTrendsChart() {
   [...allSessions].reverse().forEach(s => {
     const entry = s.entries.find(e => e.exerciseId === exercise.id && e.sets.length);
     if (!entry) return;
-    labels.push(new Date(s.startedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }));
+    labels.push(shortLabel(s.localDate));
     values.push(series.value(entry));
   });
 
