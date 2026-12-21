@@ -13,6 +13,7 @@ const DEFAULT_SETTINGS = {
   reducedMotion: null, // null follows the phone
   activeRoutineId: 'hybrid_athlete',
   weeklyGoal: 3, // workouts a week that keep the streak going
+  supersetMode: 'alternate', // mission cards: 'alternate' between superset exercises or 'sequential'
   equipped: {}
 };
 

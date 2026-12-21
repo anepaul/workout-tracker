@@ -14,7 +14,13 @@ function renderTimerPresets() {
 }
 
 function toggleTimerDrawer() {
-  document.getElementById('timer-drawer').classList.toggle('hidden');
+  const open = document.getElementById('timer-drawer').classList.toggle('hidden') === false;
+  document.body.classList.toggle('timer-open', open);
+  // In mission mode, keep the card's log buttons in sight above the drawer.
+  if (open && document.body.classList.contains('mission-open')) {
+    const buttons = document.querySelector('#mission-card [aria-label^="Hit target"]');
+    if (buttons) buttons.scrollIntoView({ block: 'nearest' });
+  }
 }
 
 function updateTimerUI() {

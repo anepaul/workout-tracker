@@ -104,6 +104,10 @@
           <div id="mode-toggle-container" class="bg-black p-1 rounded-xl border border-neon-border/60 flex items-center shrink-0"></div>
         </div>
         <div id="briefing-body" class="border-t border-neon-border/50 pt-3 space-y-1.5 text-sm"></div>
+        <button onclick="openMission()" class="w-full bg-neon-hot text-white font-bold py-3.5 rounded-xl active:scale-[0.98] transition flex items-center justify-center gap-2">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 001.5.9l10.2-6.5a1 1 0 000-1.7L9.5 4.6A1 1 0 008 5.5z"/></svg>
+          Start mission
+        </button>
       </div>
 
       <!-- Exercises / Run Form Container -->
@@ -314,6 +318,9 @@
   <!-- Mission banner after finishing a workout (filled in by js/banner.js) -->
   <div id="mission-banner" class="hidden fixed inset-0 z-50 bg-neon-bg/95 backdrop-blur-md overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="banner-title"></div>
 
+  <!-- Mission mode: overview, then one swipe card per set (filled in by js/mission.js) -->
+  <div id="mission" class="hidden fixed inset-0 z-40 bg-neon-bg overflow-y-auto overflow-x-hidden" role="dialog" aria-modal="true" aria-label="Mission"></div>
+
   <!-- Weekly newspaper (full-screen sheet, filled in by js/stats-screen.js) -->
   <div id="newspaper" class="hidden fixed inset-0 z-40 bg-neon-bg/95 backdrop-blur-md overflow-y-auto" role="dialog" aria-modal="true" aria-label="Last week's newspaper"></div>
 
@@ -321,7 +328,7 @@
   <div id="routine-editor" class="hidden fixed inset-0 z-40 bg-neon-bg overflow-y-auto"></div>
 
   <!-- Floating rest timer: the getaway countdown -->
-  <div id="timer-drawer" class="hidden fixed timer-drawer-pos left-4 right-4 max-w-lg mx-auto z-40 bg-neon-card/95 neon-box rounded-2xl p-4 shadow-2xl">
+  <div id="timer-drawer" class="hidden fixed timer-drawer-pos left-4 right-4 max-w-lg mx-auto z-50 bg-neon-card/95 neon-box rounded-2xl p-4 shadow-2xl">
     <div class="flex items-center justify-between gap-2 mb-3">
       <div class="min-w-0">
         <p class="text-[10px] font-bold uppercase tracking-[0.25em] text-neon-cyan">Getaway</p>
@@ -408,6 +415,7 @@
   <script src="js/banner.js"></script>
   <script src="js/drafts.js"></script>
   <script src="js/train.js"></script>
+  <script src="js/mission.js"></script>
   <script src="js/history.js"></script>
   <script src="js/trends.js"></script>
   <script src="js/stats-screen.js"></script>

@@ -54,6 +54,7 @@ function restoreDraft() {
       if (s.distance != null) card.querySelector('.cardio-distance').value = s.distance;
       card.querySelector('.cardio-duration').value = s.durationSec != null ? s.durationSec / 60 : '';
       card.querySelector('.cardio-hr').value = valueOf(s.avgHr);
+      if (s.hitTarget != null) card.dataset.hitTarget = String(s.hitTarget);
       return;
     }
     card.querySelectorAll('.set-row').forEach((row, i) => {
@@ -70,6 +71,7 @@ function restoreDraft() {
       // A repeat or a copy from the set before restores as exactly what is in the row now.
       if (s.prefilled) markRow(row, 'prefilled');
       if (s.autofill) markRow(row, 'autofill');
+      if (s.hitTarget != null) row.dataset.hitTarget = String(s.hitTarget);
       showAutofill(row);
     });
   });
