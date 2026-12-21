@@ -196,21 +196,30 @@ function renderMissionCard() {
     ? (t.distance ? `${t.distance} ${t.distanceUnit || settings.distanceUnit}` : 'Go the distance')
     : [t.reps ? `${formatRange(t.reps)} reps` : t.durationSec ? `${t.durationSec} s` : '', t.rir ? `${formatRange(t.rir)} RIR` : ''].filter(Boolean).join(' · ');
   const hitLabel = t.rir ? `Hit target (${formatRange(t.rir)} RIR)` : 'Hit target';
-  const next = missionQueue.slice(missionPos + 1).find(s => !slotDone(s));
+  const later = missionQueue.slice(missionPos + 1).filter(s => !slotDone(s));
+  const next = later[0];
   const sets = slot.ex.tracking === 'distance_duration' ? 1 : slot.item.sets;
+  const deck = Array.from({ length: Math.min(2, later.length) }, (_, i) => `<div data-deck-card data-depth="${i + 1}" class="deck-card" aria-hidden="true"></div>`).reverse().join('');
 
   document.getElementById('mission').innerHTML = missionShell(`
+    <div class="flex-1 flex flex-col justify-center gap-5 pb-6">
     <div>
       <div class="flex justify-between text-[11px] text-neon-gray mb-1"><span id="mission-progress">${done} / ${total} sets</span><span>${total - done} to go</span></div>
       <div class="h-1.5 rounded-full bg-neon-elevated overflow-hidden"><div class="h-full bg-gradient-to-r from-neon-cyan to-neon-pink" style="width:${Math.round(done / total * 100)}%"></div></div>
     </div>
-    <div class="relative">
-      <div id="mission-card" class="mission-card neon-box bg-neon-card rounded-3xl p-5 space-y-4">
-        <div data-swipe-handle class="space-y-1 cursor-grab select-none">
-          ${slot.label ? `<p class="text-[10px] font-bold uppercase tracking-wider text-neon-purple">${slot.label}</p>` : ''}
-          <h2 data-card-exercise class="chrome-text text-xl leading-tight">${escapeHtml(slot.ex.name)}</h2>
-          <p class="text-sm text-white">${sets > 1 ? `Set ${slot.setIdx + 1} of ${sets}` : 'One set'}${target ? ` <span class="text-neon-cyan">· ${escapeHtml(target)}</span>` : ''}</p>
-          ${slot.item.note ? `<p class="text-[11px] text-neon-orange/90">${escapeHtml(slot.item.note)}</p>` : ''}
+    <div class="mission-deck">
+      ${deck}
+      <div id="mission-card" class="mission-card rounded-3xl p-5 space-y-4">
+        <span class="card-suit" aria-hidden="true">◆</span>
+        <div data-swipe-handle class="relative flex gap-3 cursor-grab select-none">
+          <div class="card-corner" aria-hidden="true"><span>${sets > 1 ? slot.setIdx + 1 : '1'}</span><span class="text-neon-pink">◆</span></div>
+          <div class="min-w-0 space-y-1">
+            ${slot.label ? `<p class="text-[10px] font-bold uppercase tracking-wider text-neon-yellow">${slot.label}</p>` : ''}
+            <h2 data-card-exercise class="chrome-text text-xl leading-tight">${escapeHtml(slot.ex.name)}</h2>
+            <p class="text-sm text-white">${sets > 1 ? `Set ${slot.setIdx + 1} of ${sets}` : 'One set'}${target ? ` <span class="text-neon-cyan">· ${escapeHtml(target)}</span>` : ''}</p>
+            ${lastTimeLine(slot)}
+            ${slot.item.note ? `<p class="text-[11px] text-neon-orange/90">${escapeHtml(slot.item.note)}</p>` : ''}
+          </div>
         </div>
         <div class="space-y-3">${cardFields(slot, cardValues(slot))}</div>
         <div class="grid grid-cols-2 gap-2.5 pt-1">
@@ -220,8 +229,20 @@ function renderMissionCard() {
         <span data-swipe-stamp class="mission-stamp hidden"></span>
       </div>
     </div>
-    <p class="text-[11px] text-neon-gray text-center">${next ? `Up next: <span class="text-white">${escapeHtml(next.ex.name)}</span>${next.ex.tracking === 'distance_duration' ? '' : ` · set ${next.setIdx + 1}`}` : 'Last set of the mission'}</p>`);
+    <p class="text-[11px] text-neon-gray text-center">${next ? `Up next: <span class="text-white">${escapeHtml(next.ex.name)}</span>${next.ex.tracking === 'distance_duration' ? '' : ` · set ${next.setIdx + 1}`}` : 'Last set of the mission'}</p>
+    </div>`);
   setupSwipe(document.getElementById('mission-card'));
+}
+
+/** "Last time: 300 × 8 · ✗ missed" for this set, from the last session with this exercise. */
+function lastTimeLine(slot) {
+  const entry = lastEntryFor(allSessions, slot.ex.id);
+  const set = entry && entry.sets[slot.ex.tracking === 'distance_duration' ? 0 : slot.setIdx];
+  if (!set) return '';
+  const unit = settings.weightUnit;
+  const text = formatSet(set, slot.ex.tracking, unit).replace(` ${unit}`, '');
+  const missed = set.hitTarget === false;
+  return `<p data-last-time ${missed ? 'data-missed="true"' : ''} class="text-[11px] ${missed ? 'text-neon-red font-semibold' : 'text-neon-gray'}">Last time: ${escapeHtml(text)}${missed ? ' · ✗ missed' : ''}</p>`;
 }
 
 function stepMission(field, delta) {

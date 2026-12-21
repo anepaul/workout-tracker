@@ -1,5 +1,7 @@
 # Plan: neon gamified tracker with configurable routines
 
+**Status: v1, work in progress.** Steps 0–7 built v1 and are all merged and live. Work since then is listed under "After v1" at the end.
+
 Task checklist for the rebuild. Tick a box when the task is merged to `main`. The data format is specified in [DATA_MODEL.md](DATA_MODEL.md).
 
 ## How each feature gets built
@@ -85,6 +87,10 @@ Task checklist for the rebuild. Tick a box when the task is merged to `main`. Th
 - [x] Export and re-import test: a v1 backup restores everything exactly.
 - [x] Update `AGENTS.md` and `README.md` (new structure, new data rules, how to add a routine, how to run tests).
 - [x] Final whole-codebase simplify pass.
+
+## After v1 (work in progress)
+- [x] Mission cards look like a bright, fanned deck and sit in the middle of the screen.
+- [x] Sets missed last session are marked: on the list's previous-set button, as a "missed last time" chip on the exercise, and on the mission card.
 
 ## Decisions made
 - Sound is on by default, with a mute toggle.

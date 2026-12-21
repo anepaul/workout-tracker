@@ -19,7 +19,9 @@ When a feature trades off between these, prefer *easy* over *feature-rich*.
 
 ## Current state
 
-Neon Reps: configurable routines, an 80s-neon game layer (cash, rank, heat, streaks, turf map, hidden packages, chapters, rampages and a cosmetic shop), mission mode for one-card-per-set logging, and results (Stats, History replays, Trends). The rebuild in `docs/PLAN.md` is finished; add new work there as a new step. Three docs are the source of truth:
+Neon Reps: configurable routines, an 80s-neon game layer (cash, rank, heat, streaks, turf map, hidden packages, chapters, rampages and a cosmetic shop), mission mode for one-card-per-set logging, and results (Stats, History replays, Trends).
+
+**This is v1, and still a work in progress.** The v1 rebuild (steps 0–7 in `docs/PLAN.md`) is done and live, and the app is being refined from real use. Add new work to `docs/PLAN.md` under "After v1", and keep v1's saved-data format (`SCHEMA_VERSION` 1) stable unless a change really needs a migration. Three docs are the source of truth:
 
 - `docs/DATA_MODEL.md`: everything stored or exported.
 - `docs/GAME.md`: every game rule and number (payouts, ranks, heat, packages, rampages, shop prices). Change the doc with the code.

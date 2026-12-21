@@ -1,5 +1,7 @@
 # Neon Reps
 
+**v1, work in progress.** Everything below works and is live; the app is still being refined from real use, so expect changes to how things look and feel. Your saved data (format v1) carries forward.
+
 An offline workout tracker with configurable routines and an 80s neon game layer: earn cash, climb the ranks, keep the heat on. Live at https://anepaul.github.io/workout-tracker/
 
 - **Train:** pick a routine day, log sets in one or two taps (last time's numbers are prefilled, and ticking a set fills the next one), or start a mission and swipe one card per set. Rest timer, supersets, gym/home variants, runs.
