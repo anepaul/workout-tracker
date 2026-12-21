@@ -268,10 +268,16 @@ function toggleSetComplete(btn) {
   const done = btn.dataset.done !== 'true';
   setCheckState(btn, done);
   if (done) fillNextSet(btn.closest('.set-row'));
+  else delete btn.closest('.set-row').dataset.hitTarget;
   saveDraft();
 }
 
 /* ---- Reading the screen into a session ---------------------------------- */
+
+/** Mission mode's verdict on a set row or run card: true hit the target, false missed, null not judged. */
+function hitTargetOf(el) {
+  return el.dataset.hitTarget === undefined ? null : el.dataset.hitTarget === 'true';
+}
 
 /** Raw values of every set on a card, in order, including empty ones. */
 function readCardSets(card, tracking) {
@@ -282,21 +288,24 @@ function readCardSets(card, tracking) {
       distanceUnit: card.querySelector('[data-distance-unit]').dataset.distanceUnit,
       durationSec: minutes === null ? null : Math.round(minutes * 60),
       avgHr: numOrNull(card.querySelector('.cardio-hr').value),
-      done: minutes !== null
+      done: minutes !== null,
+      hitTarget: hitTargetOf(card)
     }];
   }
   return [...card.querySelectorAll('.set-row')].map(row => {
     const done = row.querySelector('.set-check').dataset.done === 'true';
     const prefilled = rowIsRepeat(row);
     const autofill = rowIsAutofill(row);
-    if (tracking === 'duration') return { durationSec: numOrNull(row.querySelector('.set-duration').value), done, prefilled, autofill };
+    const hitTarget = hitTargetOf(row);
+    if (tracking === 'duration') return { durationSec: numOrNull(row.querySelector('.set-duration').value), done, prefilled, autofill, hitTarget };
     return {
       weight: numOrNull(row.querySelector('.set-weight').value),
       reps: numOrNull(row.querySelector('.set-reps').value),
       rir: numOrNull(row.querySelector('.set-rir').value),
       done,
       prefilled,
-      autofill
+      autofill,
+      hitTarget
     };
   });
 }
@@ -320,6 +329,7 @@ function toSavedSet(raw, tracking) {
   }
   set.done = raw.done;
   if (raw.prefilled) set.prefilled = true;
+  if (raw.done && raw.hitTarget != null) set.hitTarget = raw.hitTarget;
   return set;
 }
 

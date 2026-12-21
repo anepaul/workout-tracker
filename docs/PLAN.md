@@ -62,6 +62,7 @@ Task checklist for the rebuild. Tick a box when the task is merged to `main`. Th
 - [x] Rest timer restyled as a getaway countdown with a new end chime.
 - [x] Days shown as missions with codenames, supersets as objectives.
 - [x] Ticking a set copies its weight and reps into the next set (shown dimmer, and only saved once ticked or edited).
+- [x] Experiment: mission mode. "Start mission" under the briefing opens an overview, then one card per set: swipe right if you hit the target RIR, left if you missed (logged either way, as `hitTarget`). Supersets alternate or run one after another.
 
 ## Step 5: results and history
 - [x] Stats screen: totals, streaks, favourite lift, fun comparisons, packages found.

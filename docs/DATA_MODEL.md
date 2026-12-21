@@ -136,7 +136,8 @@ Muscle groups are a fixed list: `chest`, `back`, `shoulders`, `biceps`, `triceps
       reps: 8,
       rir: 2,                      // optional
       done: true,
-      prefilled: true              // optional: logged with one tap from last time
+      prefilled: true,             // optional: logged with one tap from last time
+      hitTarget: true              // optional: mission mode's swipe, true = hit the target RIR, false = missed
     }]
   }]
 }
@@ -145,6 +146,7 @@ Muscle groups are a fixed list: `chest`, `back`, `shoulders`, `biceps`, `triceps
 - A run's set looks like `{ type: 'normal', distance: 5, distanceUnit: 'km', durationSec: 1710, avgHr: 142, done: true }`.
 - A challenge ("rampage") is a session with `kind: 'challenge'`, a `challengeId`, and a `score`.
 - `prefilled` is what the "same as last time" cash bonus is calculated from.
+- `hitTarget` is only set on sets logged with a swipe in mission mode. Sets logged from the list leave it out.
 
 ## Settings
 
@@ -158,6 +160,7 @@ Stored one value per name. All have defaults, so a missing value is never an err
 | `reducedMotion` | follows the phone | Turn off big animations |
 | `activeRoutineId` | `'hybrid_athlete'` | The routine shown on the workout screen |
 | `weeklyGoal` | `3` | Workouts a week that keep the weekly streak going |
+| `supersetMode` | `'alternate'` | Mission cards for supersets and circuits: `'alternate'` between the exercises, or `'sequential'` |
 | `equipped` | `{}` | Chosen theme, timer sound and banner style |
 
 ## Purchases

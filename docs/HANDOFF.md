@@ -11,7 +11,8 @@ Steps 0–5 of `docs/PLAN.md` are merged to `main` and live:
 - **2 Game engine:** cash, records, XP and ranks, heat, weekly streak, 33 packages, 7 chapters, turf. All calculated, never stored (`docs/GAME.md`).
 - **3 Neon look:** "Neon Reps" name and icons, scene, HUD, mission banner, sound and reduced-motion settings.
 - **4 Easier tracking:** briefing card (`renderBriefing` in `js/train.js`, target rule `suggestNext` in `js/sessions.js`); one-tap "same as last time" in the Prev column, saved as `prefilled: true` only if the numbers are unchanged; supersets and circuits labelled "Objective N"; "Getaway" rest timer with a `getaway` sound. Ticking a set copies its numbers into the next set (`fillNextSet` in `js/train.js`); untouched copies are never saved. Tests: `tests/tracking.spec.js`, `tests/autofill.spec.js`.
-- **5 Results:** new Stats tab (`js/stats-screen.js`: career totals, favourite lift, comparisons, packages, chapters, the weekly newspaper with share); replay cards and the year heatmap on History; Trends restyled with weekly volume and run pace/heart rate. Pure helpers in `js/stats.js`. `CACHE` is `neonreps-v11`. Tests: `tests/results.spec.js`.
+- **Mission mode (experiment):** "Start mission" under the briefing (`js/mission.js`): overview, then one swipe card per set that writes into the list's set rows. Right = `hitTarget: true`, left = `false`; supersets per `supersetMode`. Tests: `tests/mission.spec.js`.
+- **5 Results:** new Stats tab (`js/stats-screen.js`: career totals, favourite lift, comparisons, packages, chapters, the weekly newspaper with share); replay cards and the year heatmap on History; Trends restyled with weekly volume and run pace/heart rate. Pure helpers in `js/stats.js`. `CACHE` is `neonreps-v12`. Tests: `tests/results.spec.js`.
 
 ## Next
 
