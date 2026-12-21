@@ -63,12 +63,14 @@ Task checklist for the rebuild. Tick a box when the task is merged to `main`. Th
 - [x] Days shown as missions with codenames, supersets as objectives.
 
 ## Step 5: results and history
-- [ ] Stats screen: totals, streaks, favourite lift, fun comparisons, packages found.
-- [ ] History as mission replay cards with cash, stars and highlighted PRs.
-- [ ] Graphs in neon style: estimated one-rep max per lift, weekly volume, run pace and heart rate.
-- [ ] Year calendar heatmap.
-- [ ] Weekly "newspaper" front page built from last week's highlights, with a share button.
-- [ ] Chapters screen showing unlocked and locked milestones.
+- [x] Stats screen: totals, streaks, favourite lift, fun comparisons, packages found.
+- [x] History as mission replay cards with cash, stars and highlighted PRs.
+- [x] Graphs in neon style: estimated one-rep max per lift, weekly volume, run pace and heart rate.
+- [x] Year calendar heatmap.
+- [x] Weekly "newspaper" front page built from last week's highlights, with a share button.
+- [x] Chapters screen showing unlocked and locked milestones.
+
+- Note: Stats is a new tab (Career and Story views); the heatmap sits at the top of History; Trends keeps the graphs.
 
 ## Step 6: bigger game features
 - [ ] Turf map: an original neon city drawn in SVG, districts light up or fade by muscle-group volume.

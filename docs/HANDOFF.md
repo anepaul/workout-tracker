@@ -4,17 +4,18 @@ Notes for picking the work up on another computer. Delete this file once step 7 
 
 ## Done
 
-Steps 0–4 of `docs/PLAN.md` are merged to `main` and live:
+Steps 0–5 of `docs/PLAN.md` are merged to `main` and live:
 
 - **0 Foundation:** v1 data model (`docs/DATA_MODEL.md`), migration mechanism, legacy database cleanup, files split under `js/`, Playwright tests.
 - **1 Routines:** routines are data; three built-ins (Hybrid Athlete is the default); editor in Settings; lb/kg.
 - **2 Game engine:** cash, records, XP and ranks, heat, weekly streak, 33 packages, 7 chapters, turf. All calculated, never stored (`docs/GAME.md`).
 - **3 Neon look:** "Neon Reps" name and icons, scene, HUD, mission banner, sound and reduced-motion settings.
-- **4 Easier tracking:** briefing card (`renderBriefing` in `js/train.js`, target rule `suggestNext` in `js/sessions.js`); one-tap "same as last time" in the Prev column, saved as `prefilled: true` only if the numbers are unchanged; supersets and circuits labelled "Objective N"; "Getaway" rest timer with a `getaway` sound. `CACHE` is `neonreps-v9`. Tests: `tests/tracking.spec.js`.
+- **4 Easier tracking:** briefing card (`renderBriefing` in `js/train.js`, target rule `suggestNext` in `js/sessions.js`); one-tap "same as last time" in the Prev column, saved as `prefilled: true` only if the numbers are unchanged; supersets and circuits labelled "Objective N"; "Getaway" rest timer with a `getaway` sound. Tests: `tests/tracking.spec.js`.
+- **5 Results:** new Stats tab (`js/stats-screen.js`: career totals, favourite lift, comparisons, packages, chapters, the weekly newspaper with share); replay cards and the year heatmap on History; Trends restyled with weekly volume and run pace/heart rate. Pure helpers in `js/stats.js`. `CACHE` is `neonreps-v10`. Tests: `tests/results.spec.js`.
 
 ## Next
 
-Steps 5, 6 and 7 in `docs/PLAN.md`: stats, history replay cards, neon graphs, heatmap, weekly newspaper, chapters screen; turf map, rampages, shop; final offline and backup checks, docs, simplify pass.
+Steps 6 and 7 in `docs/PLAN.md`: turf map, rampages, shop; final offline and backup checks, docs, simplify pass.
 
 ## Setting up the new computer
 
@@ -30,6 +31,6 @@ npm test
 - One branch per plan step. Write the failing acceptance tests first, then implement, then simplify, then merge to `main` and push once the tests pass.
 - Gate merges on `npm test`'s exit code, not on grepping its output.
 - If many tests time out at once, check the machine load (`uptime`) before suspecting the code.
-- Check new screens at 320px and 375px widths with screenshots.
+- Check new screens at 320px and 375px widths with screenshots. Tests that freeze the clock (`page.clock.setFixedTime`) also stall Chart.js and CSS transitions, so turn on reduced motion before taking screenshots.
 - `ls` is aliased on the old machine and can fail; use `find` or `command ls`.
 - The user's choices: sound on by default; pounds by default; gym and home exercises are separate, but either variant counts as the day's workout; no need to keep the old look; v1 is the data model to keep stable.

@@ -21,6 +21,11 @@ function numOrNull(value) {
   return Number.isFinite(n) ? n : null;
 }
 
+/** plural(1, 'record') -> "1 record", plural(1200, 'rep') -> "1,200 reps" */
+function plural(n, word) {
+  return `${n.toLocaleString('en-US')} ${word}${n === 1 ? '' : 's'}`;
+}
+
 /** [6, 8] -> "6-8", [10, 10] -> "10". */
 function formatRange(range) {
   if (!Array.isArray(range)) return range ?? '';
