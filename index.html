@@ -127,8 +127,26 @@
       </div>
     </section>
 
-    <!-- ==================== DATA TAB ==================== -->
-    <section id="tab-data" class="hidden space-y-4">
+    <!-- ==================== SETTINGS TAB ==================== -->
+    <section id="tab-settings" class="hidden space-y-4">
+      <!-- Routines -->
+      <div class="bg-ios-card border border-ios-border/60 rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-bold">Routine</h2>
+          <button onclick="openRoutineEditor()" class="text-ios-blue text-sm font-semibold px-2 py-1.5">New routine</button>
+        </div>
+        <div id="routine-list" class="space-y-2"></div>
+      </div>
+
+      <!-- Units -->
+      <div class="bg-ios-card border border-ios-border/60 rounded-2xl p-4 flex items-center justify-between">
+        <h2 class="text-base font-bold">Weight unit</h2>
+        <div class="bg-black p-1 rounded-xl border border-ios-border/60 flex items-center">
+          <button id="unit-lb" onclick="setWeightUnit('lb')" class="px-4 py-2 rounded-lg text-xs font-semibold transition">lb</button>
+          <button id="unit-kg" onclick="setWeightUnit('kg')" class="px-4 py-2 rounded-lg text-xs font-semibold transition">kg</button>
+        </div>
+      </div>
+
       <!-- Storage Status -->
       <div class="bg-ios-card border border-ios-border/60 rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between">
@@ -201,6 +219,9 @@
 
   </main>
 
+  <!-- Routine editor (full-screen sheet, filled in by js/editor.js) -->
+  <div id="routine-editor" class="hidden fixed inset-0 z-40 bg-ios-bg overflow-y-auto"></div>
+
   <!-- Floating Rest Timer Drawer -->
   <div id="timer-drawer" class="hidden fixed timer-drawer-pos left-4 right-4 max-w-lg mx-auto z-40 bg-ios-elevated/95 backdrop-blur-xl border border-ios-border rounded-2xl p-4 shadow-2xl">
     <div class="flex items-center justify-between mb-3">
@@ -240,11 +261,12 @@
         </svg>
         <span class="text-[10px] font-semibold">Trends</span>
       </button>
-      <button onclick="switchTab('data')" id="nav-data" class="nav-btn flex flex-col items-center gap-1 py-1.5 text-ios-gray">
+      <button onclick="switchTab('settings')" id="nav-settings" class="nav-btn flex flex-col items-center gap-1 py-1.5 text-ios-gray">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"/>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.3 4.3c.4-1.8 3-1.8 3.4 0a1.7 1.7 0 002.6 1.1c1.5-.9 3.3.8 2.4 2.4a1.7 1.7 0 001 2.5c1.8.5 1.8 3 0 3.5a1.7 1.7 0 00-1 2.5c.9 1.6-.9 3.4-2.4 2.4a1.7 1.7 0 00-2.6 1.1c-.4 1.8-3 1.8-3.4 0a1.7 1.7 0 00-2.6-1.1c-1.5.9-3.3-.8-2.4-2.4a1.7 1.7 0 00-1-2.5c-1.8-.5-1.8-3 0-3.5a1.7 1.7 0 001-2.5c-.9-1.6.9-3.4 2.4-2.4a1.7 1.7 0 002.6-1.1z"/>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
         </svg>
-        <span class="text-[10px] font-semibold">Data</span>
+        <span class="text-[10px] font-semibold">Settings</span>
       </button>
     </div>
   </nav>
@@ -268,6 +290,8 @@
   <script src="js/exercises.js"></script>
   <script src="js/routines.js"></script>
   <script src="routines/hybrid-athlete.js"></script>
+  <script src="routines/full-body-3-day.js"></script>
+  <script src="routines/push-pull-legs.js"></script>
   <script src="js/sessions.js"></script>
   <script src="js/migrations.js"></script>
   <script src="js/store.js"></script>
@@ -278,6 +302,8 @@
   <script src="js/trends.js"></script>
   <script src="js/timer.js"></script>
   <script src="js/data.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/editor.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
