@@ -10,7 +10,7 @@ let timerRunning = false;
 /** One button per rest preset of the active routine. */
 function renderTimerPresets() {
   document.getElementById('timer-presets').innerHTML = activeRoutine.restPresetsSec.map(sec => `
-    <button onclick="setTimerPreset(${Number(sec)})" class="bg-black/60 hover:bg-black border border-ios-border/60 rounded-xl py-3 text-sm font-semibold text-white active:scale-95 transition">${sec % 60 === 0 && sec >= 120 ? `${sec / 60}m` : `${sec}s`}</button>`).join('');
+    <button onclick="setTimerPreset(${Number(sec)})" class="bg-black/60 hover:bg-black border border-neon-border/60 rounded-xl py-3 text-sm font-semibold text-white active:scale-95 transition">${sec % 60 === 0 && sec >= 120 ? `${sec / 60}m` : `${sec}s`}</button>`).join('');
 }
 
 function toggleTimerDrawer() {
@@ -55,12 +55,12 @@ function finishTimer() {
   timerEndAt = null;
   updateTimerUI();
   releaseWakeLock();
-  playBeep();
+  Sound.play('beep');
   showToast('Rest complete — hit your next set!');
 }
 
 function toggleTimerRunning() {
-  unlockAudio(); // iOS only allows sound that was set up during a tap
+  Sound.unlock(); // iOS only allows sound that was set up during a tap
   if (timerRunning) {
     timerRemaining = secondsLeft();
     stopTicking();
@@ -94,42 +94,6 @@ document.addEventListener('visibilitychange', () => {
     if (wakeLockWanted) requestWakeLock();
   }
 });
-
-// One shared audio context, unlocked by a tap, so the end-of-rest beep can play on iPhone
-let audioCtx = null;
-function unlockAudio() {
-  try {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return;
-    if (!audioCtx) audioCtx = new AudioCtx();
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-    const buffer = audioCtx.createBuffer(1, 1, 22050);
-    const src = audioCtx.createBufferSource();
-    src.buffer = buffer;
-    src.connect(audioCtx.destination);
-    src.start(0);
-  } catch (e) {}
-}
-
-function playBeep() {
-  try {
-    if (!audioCtx) return;
-    if (audioCtx.state !== 'running') audioCtx.resume();
-    const t = audioCtx.currentTime + 0.05;
-    [0, 0.3, 0.6].forEach(offset => {
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(880, t + offset);
-      gain.gain.setValueAtTime(0.25, t + offset);
-      gain.gain.exponentialRampToValueAtTime(0.001, t + offset + 0.2);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(t + offset);
-      osc.stop(t + offset + 0.22);
-    });
-  } catch (e) {}
-}
 
 // Keep the screen awake while resting, so the countdown and beep stay on screen
 let wakeLock = null;

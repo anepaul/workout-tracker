@@ -22,7 +22,7 @@ function populateTrendsDropdown() {
 function setTrendMetric(metric) {
   trendMetric = metric;
   [['btn-metric-max', 'maxWeight'], ['btn-metric-1rm', 'est1RM']].forEach(([id, m]) => {
-    document.getElementById(id).className = `py-1.5 rounded-lg text-xs font-semibold transition ${metric === m ? 'bg-ios-elevated text-white' : 'text-ios-gray'}`;
+    document.getElementById(id).className = `py-1.5 rounded-lg text-xs font-semibold transition ${metric === m ? 'bg-neon-elevated text-white' : 'text-neon-gray'}`;
   });
   renderTrendsChart();
 }

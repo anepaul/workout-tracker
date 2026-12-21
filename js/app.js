@@ -6,14 +6,23 @@ let activeRoutine = null;
 let selectedDayId = null;
 let variantId = null;
 let workoutStartedAt = null; // when the first set of the workout on screen was logged
+let purchases = [];
+let career = null; // computeCareer(allSessions): cash, rank, heat... (js/game.js)
+
+function refreshCareer() {
+  career = computeCareer(allSessions, { weeklyGoal: settings.weeklyGoal });
+}
 
 /** Re-read everything from storage and redraw. Used at startup, after imports and after clearing. */
 async function reloadData() {
-  const [sessions, savedSettings, customExercises, routines] = await Promise.all([
-    Store.getSessions(), Store.getSettings(), Store.getAll('exercises'), Store.getAll('routines')
+  const [sessions, savedSettings, customExercises, routines, bought] = await Promise.all([
+    Store.getSessions(), Store.getSettings(), Store.getAll('exercises'), Store.getAll('routines'), Store.getAll('purchases')
   ]);
   allSessions = sessions;
   settings = savedSettings;
+  purchases = bought;
+  applyMotionSetting();
+  refreshCareer();
   setCustomExercises(customExercises);
   setCustomRoutines(routines);
   useRoutine(settings.activeRoutineId);
@@ -29,6 +38,7 @@ function useRoutine(routineId) {
 
 function renderAll() {
   setHeader('train');
+  renderHud();
   renderDaySelector();
   renderActiveWorkout();
   renderTimerPresets();
@@ -56,6 +66,7 @@ window.addEventListener('DOMContentLoaded', async () => {
     }
   } catch (err) {
     if (!activeRoutine) useRoutine(settings.activeRoutineId);
+    if (!career) refreshCareer();
     renderAll();
     showToast('Storage error: ' + err.message, true);
   }

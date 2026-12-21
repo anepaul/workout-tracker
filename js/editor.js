@@ -133,9 +133,9 @@ async function saveRoutineEditor() {
 
 /* ---- Rendering ----------------------------------------------------------- */
 
-const EDITOR_INPUT = 'w-full min-w-0 bg-black border border-ios-border/70 rounded-lg px-2.5 py-2 text-base text-white placeholder-ios-gray/50 focus:outline-none focus:border-ios-blue';
-const EDITOR_NUM = 'w-full min-w-0 bg-black border border-ios-border/70 rounded-lg px-1 py-2 text-base text-center text-white placeholder-ios-gray/50 focus:outline-none focus:border-ios-blue';
-const ICON_BTN = 'w-10 h-10 shrink-0 rounded-lg bg-ios-elevated text-ios-gray flex items-center justify-center active:scale-95 transition disabled:opacity-30';
+const EDITOR_INPUT = 'w-full min-w-0 bg-black border border-neon-border/70 rounded-lg px-2.5 py-2 text-base text-white placeholder-neon-gray/50 focus:outline-none focus:border-neon-pink';
+const EDITOR_NUM = 'w-full min-w-0 bg-black border border-neon-border/70 rounded-lg px-1 py-2 text-base text-center text-white placeholder-neon-gray/50 focus:outline-none focus:border-neon-pink';
+const ICON_BTN = 'w-10 h-10 shrink-0 rounded-lg bg-neon-elevated text-neon-gray flex items-center justify-center active:scale-95 transition disabled:opacity-30';
 const ICONS = {
   up: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>',
   down: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>',
@@ -159,14 +159,14 @@ function moveButtons(kind, d, i, count) {
   return `
     <button type="button" data-action="move-${kind}-up" ${where} aria-label="Move ${kind === 'item' ? 'exercise' : 'day'} up" class="${ICON_BTN}" ${index === 0 ? 'disabled' : ''}>${ICONS.up}</button>
     <button type="button" data-action="move-${kind}-down" ${where} aria-label="Move ${kind === 'item' ? 'exercise' : 'day'} down" class="${ICON_BTN}" ${index === count - 1 ? 'disabled' : ''}>${ICONS.down}</button>
-    <button type="button" data-action="remove-${kind}" ${where} aria-label="Remove ${kind === 'item' ? 'exercise' : 'day'}" class="${ICON_BTN} text-ios-red">${ICONS.remove}</button>`;
+    <button type="button" data-action="remove-${kind}" ${where} aria-label="Remove ${kind === 'item' ? 'exercise' : 'day'}" class="${ICON_BTN} text-neon-red">${ICONS.remove}</button>`;
 }
 
 function targetFields(item, d, i) {
   const tracking = getExercise(item.exerciseId).tracking;
   const t = item.target || {};
   const num = (cls, field, value, label, placeholder = '') =>
-    `<label class="block"><span class="block text-[10px] font-bold uppercase tracking-wider text-ios-gray mb-1">${label}</span>
+    `<label class="block"><span class="block text-[10px] font-bold uppercase tracking-wider text-neon-gray mb-1">${label}</span>
       <input type="number" inputmode="decimal" ${bind(field, d, i)} value="${value ?? ''}" placeholder="${placeholder}" class="editor-item-${cls} ${EDITOR_NUM}" /></label>`;
   if (tracking === 'duration') {
     return `<div class="grid grid-cols-2 gap-2">${num('sets', 'sets', item.sets, 'Sets')}${num('seconds', 'target.durationSec', t.durationSec, 'Seconds', '30')}</div>`;
@@ -187,12 +187,12 @@ function targetFields(item, d, i) {
 
 function renderEditorItem(item, d, i, count) {
   const swapSelects = editorModel.variants.slice(1).map(v => `
-    <label class="block"><span class="block text-[10px] font-bold uppercase tracking-wider text-ios-gray mb-1">${escapeHtml(v.name)} version</span>
+    <label class="block"><span class="block text-[10px] font-bold uppercase tracking-wider text-neon-gray mb-1">${escapeHtml(v.name)} version</span>
       <select ${bind(`swaps.${v.id}`, d, i)} class="editor-item-swap ${EDITOR_INPUT}">${exerciseOptions(item.swaps[v.id] || '', { allowSame: true })}</select></label>`).join('');
   return `
-    <div class="editor-item rounded-xl border p-3 space-y-2.5 ${item.joinPrevious ? 'border-ios-purple/60 bg-ios-purple/5' : 'border-ios-border/60 bg-black/40'}">
+    <div class="editor-item rounded-xl border p-3 space-y-2.5 ${item.joinPrevious ? 'border-neon-purple/60 bg-neon-purple/5' : 'border-neon-border/60 bg-black/40'}">
       <div class="flex gap-2 items-end">
-        <label class="block flex-1 min-w-0"><span class="block text-[10px] font-bold uppercase tracking-wider text-ios-gray mb-1">Exercise ${i + 1}</span>
+        <label class="block flex-1 min-w-0"><span class="block text-[10px] font-bold uppercase tracking-wider text-neon-gray mb-1">Exercise ${i + 1}</span>
           <select ${bind('exerciseId', d, i)} class="editor-item-exercise ${EDITOR_INPUT}">${exerciseOptions(item.exerciseId)}</select></label>
       </div>
       ${swapSelects}
@@ -200,7 +200,7 @@ function renderEditorItem(item, d, i, count) {
       <input type="text" ${bind('note', d, i)} value="${escapeHtml(item.note || '')}" placeholder="Note (optional)" aria-label="Note" class="editor-item-note ${EDITOR_INPUT}" />
       <div class="flex items-center justify-between gap-2">
         ${i > 0 ? `<label class="flex items-center gap-2 text-xs text-white min-h-[2.5rem]">
-          <input type="checkbox" ${bind('joinPrevious', d, i)} ${item.joinPrevious ? 'checked' : ''} class="editor-item-superset w-5 h-5 accent-ios-purple" /> Superset with the one above</label>` : '<span></span>'}
+          <input type="checkbox" ${bind('joinPrevious', d, i)} ${item.joinPrevious ? 'checked' : ''} class="editor-item-superset w-5 h-5 accent-neon-purple" /> Superset with the one above</label>` : '<span></span>'}
         <div class="flex gap-1.5">${moveButtons('item', d, i, count)}</div>
       </div>
     </div>`;
@@ -209,9 +209,9 @@ function renderEditorItem(item, d, i, count) {
 function renderEditorDay(day, d, count) {
   const weekdays = ['<option value="">Any day</option>', ...WEEKDAY_NAMES.map((n, w) => `<option value="${w}" ${day.weekday === w ? 'selected' : ''}>${n}</option>`)].join('');
   return `
-    <div class="editor-day bg-ios-card border border-ios-border/60 rounded-2xl p-4 space-y-3">
+    <div class="editor-day bg-neon-card border border-neon-border/60 rounded-2xl p-4 space-y-3">
       <div class="flex items-center justify-between gap-2">
-        <h3 class="text-xs font-bold uppercase tracking-wider text-ios-gray">Day ${d + 1}</h3>
+        <h3 class="text-xs font-bold uppercase tracking-wider text-neon-gray">Day ${d + 1}</h3>
         <div class="flex gap-1.5">${moveButtons('day', d, undefined, count)}</div>
       </div>
       <div class="grid grid-cols-3 gap-2">
@@ -224,31 +224,31 @@ function renderEditorDay(day, d, count) {
       </div>
       <input type="text" ${bind('focus', d)} value="${escapeHtml(day.focus || '')}" placeholder="Focus (optional)" aria-label="Focus" class="editor-day-focus ${EDITOR_INPUT}" />
       <div class="space-y-2">${day.items.map((item, i) => renderEditorItem(item, d, i, day.items.length)).join('')}</div>
-      <button type="button" data-action="add-item" data-day="${d}" class="w-full py-3 rounded-xl border border-dashed border-ios-border text-sm font-semibold text-ios-blue active:scale-[0.98] transition">Add exercise</button>
+      <button type="button" data-action="add-item" data-day="${d}" class="w-full py-3 rounded-xl border border-dashed border-neon-border text-sm font-semibold text-neon-pink active:scale-[0.98] transition">Add exercise</button>
     </div>`;
 }
 
 function renderEditor() {
   const m = editorModel;
   document.getElementById('routine-editor').innerHTML = `
-    <div class="sticky top-0 z-10 bg-black/90 backdrop-blur-xl border-b border-ios-border/60 pt-safe px-safe pb-3">
+    <div class="sticky top-0 z-10 bg-black/90 backdrop-blur-xl border-b border-neon-border/60 pt-safe px-safe pb-3">
       <div class="max-w-lg mx-auto flex items-center justify-between">
-        <button type="button" data-action="cancel" class="text-ios-blue text-base font-semibold py-2 pr-3">Cancel</button>
+        <button type="button" data-action="cancel" class="text-neon-pink text-base font-semibold py-2 pr-3">Cancel</button>
         <h2 class="text-base font-bold">${m.title}</h2>
-        <button type="button" data-action="save" class="text-ios-blue text-base font-bold py-2 pl-3">Save</button>
+        <button type="button" data-action="save" class="text-neon-pink text-base font-bold py-2 pl-3">Save</button>
       </div>
     </div>
     <div class="max-w-lg mx-auto px-safe pt-4 pb-24 space-y-4">
-      <div class="bg-ios-card border border-ios-border/60 rounded-2xl p-4 space-y-2.5">
+      <div class="bg-neon-card border border-neon-border/60 rounded-2xl p-4 space-y-2.5">
         <input id="editor-name" type="text" data-field="name" value="${escapeHtml(m.name)}" placeholder="Routine name" aria-label="Routine name" class="${EDITOR_INPUT} font-bold" />
         <input id="editor-description" type="text" data-field="description" value="${escapeHtml(m.description)}" placeholder="Description (optional)" aria-label="Description" class="${EDITOR_INPUT}" />
         <label class="flex items-center gap-2 text-sm text-white min-h-[2.75rem]">
-          <input id="editor-variants" type="checkbox" data-field="hasVariants" ${m.variants.length > 1 ? 'checked' : ''} class="w-5 h-5 accent-ios-blue" />
+          <input id="editor-variants" type="checkbox" data-field="hasVariants" ${m.variants.length > 1 ? 'checked' : ''} class="w-5 h-5 accent-neon-pink" />
           Gym and home versions
         </label>
       </div>
       <div id="editor-days" class="space-y-4">${m.days.map((day, d) => renderEditorDay(day, d, m.days.length)).join('')}</div>
-      <button type="button" data-action="add-day" class="w-full py-3.5 rounded-2xl bg-ios-card border border-ios-border/60 text-sm font-semibold text-ios-blue active:scale-[0.98] transition">Add day</button>
+      <button type="button" data-action="add-day" class="w-full py-3.5 rounded-2xl bg-neon-card border border-neon-border/60 text-sm font-semibold text-neon-pink active:scale-[0.98] transition">Add day</button>
     </div>`;
 }
 

@@ -1,6 +1,6 @@
-# Workout Tracker
+# Neon Reps
 
-An offline workout log with configurable routines. Live at https://anepaul.github.io/workout-tracker/
+An offline workout tracker with configurable routines and an 80s neon game layer: earn cash, climb the ranks, keep the heat on. Live at https://anepaul.github.io/workout-tracker/
 
 - Works offline and can be added to the iPhone Home Screen (Safari > Share > Add to Home Screen).
 - Workouts are stored on each device. Use the Data tab to export or import a JSON backup.

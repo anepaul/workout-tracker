@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Neon Reps app icon: a striped sunset over a grid, with a barbell across the sun. Source for the PNG icons. -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0B0420"/><stop offset=".55" stop-color="#4A0D5C"/><stop offset=".72" stop-color="#B0246F"/><stop offset="1" stop-color="#FF7A45"/>
+    </linearGradient>
+    <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFE45E"/><stop offset=".5" stop-color="#FF9E3D"/><stop offset="1" stop-color="#FF2E88"/>
+    </linearGradient>
+    <clipPath id="sunclip">
+      <rect x="0" y="0" width="512" height="268"/><rect x="0" y="280" width="512" height="18"/><rect x="0" y="310" width="512" height="12"/><rect x="0" y="334" width="512" height="7"/>
+    </clipPath>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+  </defs>
+  <rect width="512" height="512" fill="url(#sky)"/>
+  <circle cx="256" cy="250" r="150" fill="url(#sun)" clip-path="url(#sunclip)"/>
+  <rect x="0" y="352" width="512" height="160" fill="#1A0838"/>
+  <g stroke="#2DE2E6" stroke-width="3" opacity=".8">
+    <line x1="0" y1="372" x2="512" y2="372"/><line x1="0" y1="400" x2="512" y2="400"/><line x1="0" y1="440" x2="512" y2="440"/><line x1="0" y1="494" x2="512" y2="494"/>
+  </g>
+  <g stroke="#FF4FA0" stroke-width="3" opacity=".8">
+    <line x1="256" y1="352" x2="256" y2="512"/><line x1="200" y1="352" x2="88" y2="512"/><line x1="312" y1="352" x2="424" y2="512"/>
+    <line x1="144" y1="352" x2="-80" y2="512"/><line x1="368" y1="352" x2="592" y2="512"/>
+  </g>
+  <g filter="url(#glow)" opacity=".9"><rect x="72" y="230" width="368" height="20" rx="10" fill="#FF4FA0"/></g>
+  <g fill="#0B0420">
+    <rect x="72" y="232" width="368" height="16" rx="8"/>
+    <rect x="96" y="186" width="28" height="108" rx="8"/><rect x="128" y="204" width="20" height="72" rx="6"/>
+    <rect x="388" y="186" width="28" height="108" rx="8"/><rect x="364" y="204" width="20" height="72" rx="6"/>
+  </g>
+</svg>

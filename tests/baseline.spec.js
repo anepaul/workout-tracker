@@ -1,7 +1,7 @@
 // The core flow that every later feature must keep working:
 // pick a day, log sets, finish, and see the workout in History.
 const { test, expect } = require('@playwright/test');
-const { openApp } = require('./helpers');
+const { openApp, finishWorkout } = require('./helpers');
 
 test.beforeEach(async ({ page }) => { await openApp(page); });
 
@@ -14,8 +14,7 @@ test('logging a lifting workout saves it to History', async ({ page }) => {
   await firstSet.locator('.set-reps').fill('8');
   await firstSet.locator('.set-check').click();
 
-  await page.getByRole('button', { name: 'Finish & Save Workout' }).click();
-  await expect(page.locator('#toast')).toContainText('Workout saved');
+  await finishWorkout(page);
 
   await page.locator('#nav-history').click();
   await expect(page.locator('#history-count')).toHaveText('1 logged session');
@@ -35,8 +34,7 @@ test('logging a run saves it to History', async ({ page }) => {
   await page.locator('#day-selector button', { hasText: 'Wed' }).click();
   await page.locator('.cardio-duration').fill('28.5');
   await page.locator('.cardio-hr').fill('142');
-  await page.getByRole('button', { name: 'Finish & Save Workout' }).click();
-  await expect(page.locator('#toast')).toContainText('Workout saved');
+  await finishWorkout(page);
 
   await page.locator('#nav-history').click();
   await expect(page.locator('#history-list')).toContainText('5km Run');
@@ -64,8 +62,7 @@ test('a saved workout shows up in Trends', async ({ page }) => {
   const firstSet = page.locator('.exercise-card').first().locator('.set-row').first();
   await firstSet.locator('.set-weight').fill('135');
   await firstSet.locator('.set-reps').fill('8');
-  await page.getByRole('button', { name: 'Finish & Save Workout' }).click();
-  await expect(page.locator('#toast')).toContainText('Workout saved');
+  await finishWorkout(page);
 
   await page.locator('#nav-trends').click();
   await page.locator('#trend-exercise-select').selectOption('back_squat');
