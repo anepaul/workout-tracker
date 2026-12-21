@@ -1,0 +1,73 @@
+# Game rules
+
+Everything here is calculated from saved workouts every time the app opens. Nothing is stored, so changing a number re-scores all of history. The numbers live in `GAME_RULES` and `RANKS` in `js/game.js`. Packages and chapters live in `js/packages.js`.
+
+## Cash
+
+Each finished workout pays:
+
+| Part | Amount |
+| --- | --- |
+| Mission payout | $250 |
+| Lifting | $1 per 10 lb moved (weight × reps). Kilograms are converted, so units don't change pay |
+| Bodyweight reps | $2 per rep (plus added weight at the lifting rate) |
+| Timed holds | $1 per second |
+| Cardio | $100 per km (miles converted), plus $1 per whole minute |
+| Personal record | $500 each |
+| Quick log | $10 per set logged with "same as last time" |
+
+Work pay is rounded down to whole dollars. **Bank balance** = all cash earned − shop purchases.
+
+## Personal records
+
+A record is beating your best ever for an exercise. The first time you log an exercise sets your baseline and is not a record.
+
+| Exercise type | Measured by |
+| --- | --- |
+| Weight and reps | Best estimated one-rep max in the session (Epley: weight × (1 + reps / 30)) |
+| Bodyweight reps | Most reps in one set |
+| Timed | Longest hold |
+| Distance and time | Fastest pace |
+
+## XP and rank
+
+XP = 100 per workout + 1 per $10 earned.
+
+| Rank | XP |
+| --- | --- |
+| Street Rookie | 0 |
+| Corner Hustler | 500 |
+| Boardwalk Runner | 1,500 |
+| Neon Enforcer | 3,500 |
+| Boulevard Boss | 7,000 |
+| Harbor Captain | 12,000 |
+| Skyline Mogul | 20,000 |
+| Sunset Kingpin | 32,000 |
+
+## Heat
+
+One star for each different day you trained in the last 7 days, today included, up to five. Two workouts on one day count once. Heat cools on its own as days pass.
+
+## Weekly streak
+
+Weeks run Monday to Sunday. A week counts when it has at least the weekly goal of workouts (setting `weeklyGoal`, default 3). The streak is the run of counting weeks up to now. The current week can add to the streak once it meets the goal, but doesn't break it while it's still in progress.
+
+## Turf
+
+Each muscle group is a district. For every set in the last 7 days, the exercise's primary muscles get 1 and its secondary muscles get 0.5. A district is fully controlled at 10 sets and fades as those days pass.
+
+## Hidden packages
+
+Secret achievements. The app shows how many you've found, and a found package shows its name and what earned it. See `PACKAGES` in `js/packages.js` (33 to start). Each remembers the workout that found it.
+
+## Chapters
+
+A short story that unlocks in order. Each chapter opens only after the one before it.
+
+1. **Arrival:** first workout.
+2. **Making a Name:** 10 workouts.
+3. **The Heat Is On:** 25 workouts and five heat stars at some point.
+4. **Turf War:** 50 workouts and every muscle group trained.
+5. **Big Money:** $100,000 earned.
+6. **Empire:** rank of Harbor Captain.
+7. **Legend of the Coast:** 200 workouts.

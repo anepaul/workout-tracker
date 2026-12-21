@@ -12,6 +12,7 @@ const DEFAULT_SETTINGS = {
   sound: true,
   reducedMotion: null, // null follows the phone
   activeRoutineId: 'hybrid_athlete',
+  weeklyGoal: 3, // workouts a week that keep the streak going
   equipped: {}
 };
 

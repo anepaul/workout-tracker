@@ -36,6 +36,7 @@ No build step for JavaScript: plain HTML, CSS and vanilla JS, loaded as ordinary
 | `js/routines.js` | Routine registry: `registerRoutine`, `normalizeRoutine`, day and item lookups |
 | `routines/*.js` | One built-in routine per file, pure data |
 | `js/sessions.js` | Pure functions over saved sessions (volume, last entry, set formatting) |
+| `js/game.js`, `js/packages.js` | Game engine: cash, records, XP and rank, heat, streaks, turf; hidden packages and chapters (rules in `docs/GAME.md`) |
 | `js/migrations.js` | `SCHEMA_VERSION`, upgrade steps, `upgradeBackup` |
 | `js/store.js` | IndexedDB (`Store`), backups (`readBackup`, `planImport`, `applyImport`), legacy cleanup |
 | `js/ui.js`, `js/drafts.js`, `js/train.js`, `js/history.js`, `js/trends.js`, `js/timer.js` | One file per screen or concern |
@@ -46,7 +47,7 @@ No build step for JavaScript: plain HTML, CSS and vanilla JS, loaded as ordinary
 | `sw.js` | Service worker: cache-first with background refresh |
 | `vendor/` | Third-party files, vendored so the app works offline. Never swap them for a CDN |
 | `tests/` | Playwright browser tests |
-| `docs/` | Plan and data model |
+| `docs/` | Plan, data model and game rules |
 
 ### Adding a routine
 
@@ -92,7 +93,7 @@ npm test
 ```
 
 - Work test-first: write the acceptance test for a feature, watch it fail for the right reason, then implement.
-- `tests/helpers.js` has shared steps (`openApp`, `pickDay`, `logSet`, `finishWorkout`, `readStore`, `importBackupFile`).
+- `tests/helpers.js` has shared steps (`openApp`, `pickDay`, `logSet`, `finishWorkout`, `readStore`, `importBackupFile`). `tests/factories.js` builds sessions (`session`) and writes them into the app (`seedSessions`).
 - Pages set `data-ready="true"` on `<html>` when startup is finished; tests wait for it.
 - Also look at new screens at 320px wide before calling them done.
 
