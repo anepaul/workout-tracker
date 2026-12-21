@@ -89,6 +89,10 @@ main .bg-neon-card, #timer-drawer { -webkit-backdrop-filter: blur(14px); backdro
 .neon-glow-cyan { text-shadow: 0 0 6px rgba(45, 226, 230, .9), 0 0 18px rgba(45, 226, 230, .5); }
 .neon-box { box-shadow: 0 0 0 1px rgba(255, 79, 160, .45), 0 0 18px rgba(255, 79, 160, .25), inset 0 0 18px rgba(45, 226, 230, .08); }
 
+/* ---- Rampage countdown: each number pops in (js/rampage.js) ---------------- */
+.rampage-count { animation: rampage-pop 1s ease-out infinite; }
+@keyframes rampage-pop { 0% { transform: scale(1.4); opacity: .4; } 25% { transform: scale(1); opacity: 1; } 100% { transform: scale(.95); opacity: 1; } }
+
 /* ---- Shop themes: restyle the scene only (classes on <html>, js/shop.js) ------ */
 html.theme-midnight, html.theme-midnight body { background-color: #020618; }
 html.theme-midnight #scene { background: linear-gradient(180deg, #020618 0%, #071A3A 38%, #0B3B6B 58%, #1E78B4 70%, #7FD3FF 78%, #020618 78.2%); }

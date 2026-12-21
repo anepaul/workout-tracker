@@ -126,6 +126,9 @@
         </svg>
         Finish & Save Workout
       </button>
+
+      <!-- Rampages: timed challenges (js/rampage.js) -->
+      <div id="rampages" class="bg-neon-card border border-neon-border/60 rounded-2xl p-4 space-y-2"></div>
     </section>
 
     <!-- ==================== HISTORY TAB ==================== -->
@@ -329,6 +332,9 @@
   <!-- Mission mode: overview, then one swipe card per set (filled in by js/mission.js) -->
   <div id="mission" class="hidden fixed inset-0 z-40 bg-neon-bg overflow-y-auto overflow-x-hidden" role="dialog" aria-modal="true" aria-label="Mission"></div>
 
+  <!-- Rampage (full-screen, filled in by js/rampage.js) -->
+  <div id="rampage" class="hidden fixed inset-0 z-40 bg-neon-bg overflow-y-auto overflow-x-hidden" role="dialog" aria-modal="true" aria-label="Rampage"></div>
+
   <!-- Shop (full-screen sheet, filled in by js/shop.js) -->
   <div id="shop" class="hidden fixed inset-0 z-40 bg-neon-bg overflow-y-auto overflow-x-hidden" role="dialog" aria-modal="true" aria-label="Shop"></div>
 
@@ -428,6 +434,7 @@
   <script src="js/drafts.js"></script>
   <script src="js/train.js"></script>
   <script src="js/mission.js"></script>
+  <script src="js/rampage.js"></script>
   <script src="js/history.js"></script>
   <script src="js/trends.js"></script>
   <script src="js/stats-screen.js"></script>

@@ -77,7 +77,7 @@ Task checklist for the rebuild. Tick a box when the task is merged to `main`. Th
 
 ## Step 6: bigger game features
 - [x] Turf map: an original neon city drawn in SVG, districts light up or fade by muscle-group volume.
-- [ ] Rampages: timed challenges with countdown and score, saved to history.
+- [x] Rampages: timed challenges with countdown and score, saved to history.
 - [x] Shop: spend cash on cosmetic themes, timer sounds and banner styles.
 
 ## Step 7: wrap-up

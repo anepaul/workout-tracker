@@ -40,7 +40,7 @@ No build step for JavaScript: plain HTML, CSS and vanilla JS, loaded as ordinary
 | `js/migrations.js` | `SCHEMA_VERSION`, upgrade steps, `upgradeBackup` |
 | `js/store.js` | IndexedDB (`Store`), backups (`readBackup`, `planImport`, `applyImport`), legacy cleanup |
 | `js/stats.js` | Pure results over sessions: heatmap days, weekly volume, favourite lift, comparisons, the week in review |
-| `js/ui.js`, `js/drafts.js`, `js/train.js`, `js/mission.js`, `js/history.js`, `js/stats-screen.js`, `js/turf.js`, `js/trends.js`, `js/timer.js` | One file per screen or concern |
+| `js/ui.js`, `js/drafts.js`, `js/train.js`, `js/mission.js`, `js/rampage.js`, `js/history.js`, `js/stats-screen.js`, `js/turf.js`, `js/trends.js`, `js/timer.js` | One file per screen or concern |
 | `js/sound.js`, `js/hud.js`, `js/shop.js`, `js/banner.js` | Synthesised sounds and haptics, the HUD (bank, rank, heat, streak), the mission banner |
 | `js/settings.js`, `js/data.js`, `js/editor.js` | Settings screen: routine list and units, backups, and the routine editor sheet |
 | `js/app.js` | App state and startup |

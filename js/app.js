@@ -43,6 +43,7 @@ function renderAll() {
   renderDaySelector();
   renderActiveWorkout();
   renderTimerPresets();
+  renderRampages();
   renderSettings();
 }
 

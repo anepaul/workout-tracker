@@ -67,6 +67,7 @@ function renderHistory() {
   }
 
   listEl.innerHTML = allSessions.map(s => {
+    if (s.kind === 'challenge') return challengeCard(s);
     const result = career.sessions.get(s.id);
     const recordIds = new Set(result ? result.prs.map(pr => pr.exerciseId) : []);
     const when = new Date(s.startedAt);
@@ -119,14 +120,46 @@ function renderHistory() {
   }).join('');
 }
 
+/** A rampage in History: name, score and payout; its body only holds the delete button. */
+function challengeCard(s) {
+  const result = career.sessions.get(s.id);
+  const challenge = challengeOf(s);
+  const when = new Date(s.startedAt);
+  const dateStr = when.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+  const timeStr = when.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+  return `
+    <div data-replay="challenge" class="bg-neon-card border border-neon-orange/40 rounded-2xl overflow-hidden">
+      <button onclick="toggleHistoryCard(this.dataset.id)" data-id="${escapeHtml(s.id)}" class="w-full p-4 text-left active:bg-neon-elevated/50 transition space-y-2">
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h3 class="text-sm font-bold text-white truncate">${escapeHtml(challenge ? challenge.name : s.challengeName || 'Rampage')}</h3>
+              <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-neon-orange/15 text-neon-orange shrink-0">Rampage</span>
+            </div>
+            <p class="text-[11px] text-neon-gray mt-0.5">${dateStr} at ${timeStr}</p>
+          </div>
+          <p data-cash class="shrink-0 font-display text-base text-neon-green tabular-nums leading-tight">${result ? formatCash(result.total) : ''}</p>
+        </div>
+        <div class="flex items-center flex-wrap gap-1.5">
+          <span class="text-[11px] font-semibold text-white">${escapeHtml(formatScore(challenge, Number(s.score) || 0))}</span>
+          ${result && result.best ? '<span class="text-[10px] font-bold uppercase tracking-wider text-neon-pink bg-neon-pink/15 px-2 py-0.5 rounded-full">New best</span>' : ''}
+        </div>
+      </button>
+      <div data-history-body="${escapeHtml(s.id)}" class="hidden px-4 pb-4 pt-1 border-t border-neon-border/40 flex justify-end">
+        <button onclick="promptDeleteSession(this.dataset.id)" data-id="${escapeHtml(s.id)}" class="text-sm font-semibold text-neon-red hover:underline px-3 py-2">Delete Entry</button>
+      </div>
+    </div>`;
+}
+
 function toggleHistoryCard(id) {
   const body = document.querySelector(`[data-history-body="${CSS.escape(id)}"]`);
   if (body) body.classList.toggle('hidden');
 }
 
 function promptDeleteSession(id) {
+  const session = allSessions.find(s => s.id === id);
   openModal({
-    title: 'Delete Workout?',
+    title: session && session.kind === 'challenge' ? 'Delete Rampage?' : 'Delete Workout?',
     message: 'This will permanently remove this session from this device.',
     confirmLabel: 'Delete',
     onConfirm: async () => {

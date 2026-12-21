@@ -10,6 +10,8 @@ const GAME_RULES = {
   cashPerCardioMinute: 1,
   prBonus: 500,
   quickLogBonus: 10,       // per set logged with "same as last time"
+  rampagePayout: 100,      // every saved rampage (timed challenge)
+  rampageBestBonus: 250,   // beating your best score at a rampage
   xpPerWorkout: 100,
   xpPerDollar: 0.1,
   heatWindowDays: 7,
@@ -192,8 +194,14 @@ function computeCareer(allSessionList, { now = Date.now(), weeklyGoal = GAME_RUL
     exercises: new Set(), routines: new Set(), dates: [], dateSet: new Set(), muscles: new Set(), maxHeat: 0, bestStreak: 0
   };
 
+  const challengeBests = new Map(); // challengeId -> best score so far
+  const paidChallengeDays = new Set(); // "challengeId|localDate" that already paid
   let previous = null;
   sessions.forEach(session => {
+    if (session.kind === 'challenge') {
+      perSession.set(session.id, scoreChallenge(session, challengeBests, paidChallengeDays, totals));
+      return; // not a workout: no count, heat, streak, packages, and not "previous" for the next workout
+    }
     const stats = sessionStats(session);
     const prs = [];
     session.entries.forEach(entry => {
@@ -254,10 +262,32 @@ function computeCareer(allSessionList, { now = Date.now(), weeklyGoal = GAME_RUL
     volumeLb: Math.round(totals.volumeLb), km: totals.km,
     heat: heatOn(totals.dateSet, today), streakWeeks: streaks.current, bestStreakWeeks: Math.max(streaks.best, totals.bestStreak),
     weeklyGoal, turf: turfOn(sessions, today), packages: [...found.values()], records: best,
-    sessions: perSession
+    challengeBests, sessions: perSession
   };
   career.chapters = chaptersFor(career, totals);
   return career;
+}
+
+/** A rampage's payout (docs/GAME.md, "Rampages"). Only the first scoring try at a challenge each day
+    pays the base and the score; a new best always pays its bonus. Scores are capped at maxScore. */
+function scoreChallenge(session, bests, paidDays, totals) {
+  const challenge = CHALLENGES.find(c => c.id === session.challengeId);
+  const score = Math.min(Math.max(0, Math.floor(Number(session.score)) || 0), challenge ? challenge.maxScore : 0);
+  const before = bests.get(session.challengeId);
+  const isBest = before !== undefined && score > before;
+  if (before === undefined || score > before) bests.set(session.challengeId, score);
+  const dayKey = `${session.challengeId}|${session.localDate}`;
+  const pays = score > 0 && !paidDays.has(dayKey);
+  if (pays) paidDays.add(dayKey);
+  const payout = {
+    base: pays ? GAME_RULES.rampagePayout : 0,
+    work: pays ? Math.floor(score * challenge.cashPerPoint) : 0,
+    prBonus: isBest ? GAME_RULES.rampageBestBonus : 0,
+    quickBonus: 0
+  };
+  payout.total = payout.base + payout.work + payout.prBonus;
+  totals.cash += payout.total;
+  return { ...payout, best: isBest, prs: [], newPackages: [], stats: sessionStats(session), heat: heatOn(totals.dateSet, session.localDate) };
 }
 
 function xpFor(totals) {

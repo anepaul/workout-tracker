@@ -32,7 +32,7 @@ function weeklyVolume(sessions, unit, today, weeks = 12) {
 /** Every day of the last 52 weeks plus this week up to today, with the workouts done on it. */
 function heatmapDays(sessions, today) {
   const counts = new Map();
-  sessions.forEach(s => counts.set(s.localDate, (counts.get(s.localDate) || 0) + 1));
+  sessions.filter(s => s.kind !== 'challenge').forEach(s => counts.set(s.localDate, (counts.get(s.localDate) || 0) + 1));
   const days = [];
   for (let d = addDays(weekStart(today), -52 * 7); d <= today; d = addDays(d, 1)) days.push({ date: d, count: counts.get(d) || 0 });
   return days;
@@ -49,9 +49,9 @@ function targetRate(sessions) {
   return { judged, hit };
 }
 
-/** Minutes spent in workouts, from start to finish. */
+/** Minutes spent in workouts, from start to finish. Rampages don't count. */
 function minutesTrained(sessions) {
-  return Math.round(sessions.reduce((sum, s) => sum + Math.max(0, (s.endedAt || s.startedAt) - s.startedAt), 0) / 60000);
+  return Math.round(sessions.filter(s => s.kind !== 'challenge').reduce((sum, s) => sum + Math.max(0, (s.endedAt || s.startedAt) - s.startedAt), 0) / 60000);
 }
 
 /** Everyday things to measure the career against. Only the ones reached at least once. */
@@ -74,7 +74,7 @@ function funFacts(totals) {
 function weekInReview(sessions, career, today) {
   const from = addDays(weekStart(today), -7);
   const to = addDays(from, 6);
-  const week = sessions.filter(s => s.localDate >= from && s.localDate <= to);
+  const week = sessions.filter(s => s.kind !== 'challenge' && s.localDate >= from && s.localDate <= to);
   const results = week.map(s => career.sessions.get(s.id)).filter(Boolean);
   const review = {
     from, to,
