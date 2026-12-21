@@ -63,6 +63,11 @@ function topSet(entry, unit) {
     !best || convertWeight(s.weight || 0, s.weightUnit || unit, unit) > convertWeight(best.weight || 0, best.weightUnit || unit, unit) ? s : best, null);
 }
 
+/** True if any set was swiped as missing its target in mission mode. */
+function missedTarget(sets) {
+  return sets.some(s => s.hitTarget === false);
+}
+
 /**
  * What to aim for next time, from what was done last time (docs/GAME.md has the rule).
  * Weight and reps: hit the top of the rep range on every planned set -> add 5 lb (2.5 kg)
@@ -83,7 +88,7 @@ function suggestNext(item, tracking, lastEntry, unit) {
     }
     case 'bodyweight_reps': {
       const best = Math.max(...sets.map(s => s.reps || 0));
-      return { last: `${best} reps`, next: `Go for ${best + 1} reps` };
+      return { last: `${best} reps`, next: missedTarget(sets) ? `Repeat ${best} reps, on target` : `Go for ${best + 1} reps` };
     }
     default: {
       const top = topSet(lastEntry, unit);
@@ -91,7 +96,9 @@ function suggestNext(item, tracking, lastEntry, unit) {
       const [low, high] = item.target.reps || [top.reps, top.reps + 1];
       const topReps = top.reps || 0;
       const hitTop = sets.length >= item.sets && sets.every(s => (s.reps || 0) >= high);
-      const next = hitTop
+      const next = missedTarget(sets)
+        ? `Repeat ${weight} × ${topReps}, on target`
+        : hitTop
         ? `Go for ${weight + (unit === 'kg' ? 2.5 : 5)} × ${low}`
         : `Go for ${weight} × ${Math.min(high, topReps + 1)}`;
       return { last: `${weight} × ${topReps}`, next };

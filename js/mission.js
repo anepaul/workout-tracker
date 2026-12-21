@@ -15,7 +15,7 @@ function buildMissionQueue(day) {
   day.blocks.forEach(block => {
     const grouped = block.type !== 'straight';
     const label = grouped ? `Objective ${++objective} · ${block.type === 'circuit' ? 'circuit' : 'superset'}` : '';
-    const items = block.items.map(item => ({ item, ex: itemExercise(item, variantId) }));
+    const items = block.items.map(item => ({ item, ex: itemExercise(item, variantId), blockId: block.id }));
     const setsOf = x => (x.ex.tracking === 'distance_duration' ? 1 : x.item.sets);
     if (grouped && settings.supersetMode !== 'sequential') {
       const rounds = Math.max(...items.map(setsOf));
@@ -66,8 +66,9 @@ function missionShell(inner) {
           <p class="chrome-text text-lg leading-tight truncate">${escapeHtml(day.codename || day.name)}</p>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <button onclick="toggleTimerDrawer()" aria-label="Rest timer" class="w-10 h-10 flex items-center justify-center text-neon-pink border border-neon-border/70 rounded-full">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z"/></svg>
+          <button onclick="toggleTimerDrawer()" aria-label="Rest timer" class="min-w-[2.5rem] h-10 px-2.5 flex items-center justify-center gap-1 text-neon-pink border border-neon-border/70 rounded-full">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z"/></svg>
+            <span id="mission-timer-badge" class="font-display text-xs tabular-nums empty:hidden">${timerRunning ? formatTime(timerRemaining) : ''}</span>
           </button>
           <button onclick="closeMission()" class="text-xs font-semibold text-neon-gray border border-neon-border/70 rounded-full px-3 py-2">Back to list</button>
         </div>
@@ -116,6 +117,10 @@ function renderMissionOverview() {
           ${modeBtn('alternate', 'Alternate')}${modeBtn('sequential', 'One after another')}
         </div>
       </div>` : ''}
+    <label class="flex items-center justify-between gap-3 bg-neon-card border border-neon-border/60 rounded-2xl p-4">
+      <span class="text-sm text-white">Start the rest timer after each set</span>
+      <input type="checkbox" ${settings.autoRest !== false ? 'checked' : ''} onchange="updateSetting('autoRest', this.checked)" class="w-6 h-6 accent-neon-pink shrink-0" />
+    </label>
     <p class="text-xs text-neon-gray text-center">Swipe right when you hit the target, left when you didn't.</p>
     <button onclick="beginMission()" class="mt-auto mb-4 w-full bg-neon-hot text-white font-bold py-4 rounded-2xl text-base active:scale-[0.98] transition">${started ? 'Resume mission' : 'Start mission'}</button>`);
 }
@@ -255,15 +260,24 @@ function logMissionSet(hit) {
   }
   saveDraft();
   try { if (navigator.vibrate) navigator.vibrate(hit ? 30 : [20, 40, 20]); } catch (e) {}
+  let nextPos = missionQueue.findIndex((s, i) => i > missionPos && !slotDone(s));
+  if (nextPos === -1) nextPos = firstOpenSlot();
+  if (shouldRestBefore(slot, missionQueue[nextPos])) startRest(slot.item.restSec || timerSeconds);
   missionBusy = true;
   flyAway(el, hit ? 1 : -1, () => {
     missionBusy = false;
-    missionPos = missionQueue.findIndex((s, i) => i > missionPos && !slotDone(s));
-    if (missionPos === -1) missionPos = firstOpenSlot();
+    missionPos = nextPos;
     renderMissionCard();
     const next = document.getElementById('mission-card');
     if (next) next.classList.add('mission-card-enter');
   });
+}
+
+/** Rest after a set unless it was the last one, or the next card is its partner in the same superset round. */
+function shouldRestBefore(slot, next) {
+  if (settings.autoRest === false || !next) return false;
+  const partner = settings.supersetMode !== 'sequential' && next.blockId === slot.blockId && next.setIdx === slot.setIdx && next.item.id !== slot.item.id;
+  return !partner;
 }
 
 function rejectCard(el, message) {

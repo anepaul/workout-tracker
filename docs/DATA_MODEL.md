@@ -160,6 +160,7 @@ Stored one value per name. All have defaults, so a missing value is never an err
 | `reducedMotion` | follows the phone | Turn off big animations |
 | `activeRoutineId` | `'hybrid_athlete'` | The routine shown on the workout screen |
 | `weeklyGoal` | `3` | Workouts a week that keep the weekly streak going |
+| `autoRest` | `true` | Mission mode starts the rest timer after each set |
 | `supersetMode` | `'alternate'` | Mission cards for supersets and circuits: `'alternate'` between the exercises, or `'sequential'` |
 | `equipped` | `{}` | Chosen theme, timer sound and banner style |
 

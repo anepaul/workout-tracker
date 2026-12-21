@@ -28,6 +28,17 @@ function updateTimerUI() {
   document.getElementById('timer-display').textContent = formatted;
   document.getElementById('header-timer-badge').textContent = timerRunning ? formatted : 'Timer';
   document.getElementById('timer-start-btn').textContent = timerRunning ? 'Pause' : 'Start';
+  const missionBadge = document.getElementById('mission-timer-badge');
+  if (missionBadge) missionBadge.textContent = timerRunning ? formatted : '';
+}
+
+/** Start a fresh rest countdown of `sec` seconds (mission mode does this after each set). */
+function startRest(sec) {
+  stopTicking();
+  timerRunning = false;
+  timerSeconds = sec;
+  timerRemaining = sec;
+  toggleTimerRunning();
 }
 
 function setTimerPreset(sec) {

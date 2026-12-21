@@ -47,7 +47,7 @@ function renderHeatmap() {
 function setChip(st, entry, isRecord) {
   return `
     <span ${isRecord ? 'data-record' : ''} class="text-[11px] px-2 py-0.5 rounded-md border ${isRecord ? 'bg-neon-pink/15 border-neon-pink text-white font-semibold' : 'bg-black/70 border-neon-border/60 text-white/90'}">
-      ${isRecord ? '<span class="text-neon-pink font-bold">REC</span> ' : ''}${escapeHtml(formatSet(st, entry.tracking, settings.weightUnit))}${st.rir != null ? ` <span class="text-neon-gray">(${escapeHtml(st.rir)} RIR)</span>` : ''}${st.avgHr ? ` <span class="text-neon-gray">${escapeHtml(st.avgHr)} bpm</span>` : ''}
+      ${st.hitTarget === true ? '<span data-hit="true" class="text-neon-green font-bold" aria-label="on target">✓</span> ' : st.hitTarget === false ? '<span data-hit="false" class="text-neon-red font-bold" aria-label="missed target">✗</span> ' : ''}${isRecord ? '<span class="text-neon-pink font-bold">REC</span> ' : ''}${escapeHtml(formatSet(st, entry.tracking, settings.weightUnit))}${st.rir != null ? ` <span class="text-neon-gray">(${escapeHtml(st.rir)} RIR)</span>` : ''}${st.avgHr ? ` <span class="text-neon-gray">${escapeHtml(st.avgHr)} bpm</span>` : ''}
     </span>`;
 }
 
@@ -83,6 +83,7 @@ function renderHistory() {
     }).join('');
     const prCount = result ? result.prs.length : 0;
     const found = result ? result.newPackages.length : 0;
+    const aim = targetRate([s]);
 
     return `
       <div data-replay class="bg-neon-card border border-neon-border/60 rounded-2xl overflow-hidden">
@@ -103,6 +104,7 @@ function renderHistory() {
           <div class="flex items-center flex-wrap gap-1.5">
             <span class="text-[11px] font-semibold text-neon-gray">${escapeHtml(sessionSummary(s))}</span>
             ${prCount ? `<span data-record-count class="text-[10px] font-bold uppercase tracking-wider text-neon-pink bg-neon-pink/15 px-2 py-0.5 rounded-full">${prCount} record${prCount === 1 ? '' : 's'}</span>` : ''}
+            ${aim.judged ? `<span data-on-target class="text-[10px] font-bold uppercase tracking-wider text-neon-green bg-neon-green/15 px-2 py-0.5 rounded-full">${aim.hit}/${aim.judged} on target</span>` : ''}
             ${found ? `<span class="text-[10px] font-bold uppercase tracking-wider text-neon-yellow bg-neon-yellow/15 px-2 py-0.5 rounded-full">${found} package${found === 1 ? '' : 's'}</span>` : ''}
           </div>
         </button>
