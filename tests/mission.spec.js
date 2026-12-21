@@ -181,4 +181,14 @@ test.describe('small screens', () => {
     await expect(card(page).getByRole('button', { name: /Hit target/ })).toBeInViewport();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   });
+
+  test('the rest timer opens from a mission, and the card can still be logged', async ({ page }) => {
+    await pickDay(page, 'Mon');
+    await startMission(page);
+    await mission(page).getByRole('button', { name: 'Rest timer' }).click();
+    await expect(page.locator('#timer-drawer')).toBeVisible();
+    await card(page).locator('[data-field="weight"]').fill('135');
+    await card(page).getByRole('button', { name: /Hit target/ }).click();
+    await expect(page.locator('#mission-progress')).toContainText('1 /');
+  });
 });

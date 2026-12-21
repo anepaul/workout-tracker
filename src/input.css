@@ -96,6 +96,10 @@ main .bg-neon-card, #timer-drawer { -webkit-backdrop-filter: blur(14px); backdro
 @keyframes banner-rise { from { transform: translateY(12px); opacity: 0; } to { transform: none; opacity: 1; } }
 
 /* ---- Mission cards ------------------------------------------------------------ */
+/* The tab bar is hidden behind a mission, so the rest timer docks lower and the card can scroll clear of it */
+body.mission-open #timer-drawer { bottom: calc(var(--sab) + .75rem); }
+body.mission-open.timer-open #mission { scroll-padding-bottom: 12rem; }
+body.mission-open.timer-open #mission > div { padding-bottom: 12rem; }
 .mission-card { position: relative; touch-action: pan-y; will-change: transform; }
 .mission-card-enter { animation: card-rise .28s cubic-bezier(.2, 1.2, .4, 1) both; }
 .mission-card-shake { animation: card-shake .35s ease-in-out; }

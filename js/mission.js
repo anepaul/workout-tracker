@@ -48,12 +48,12 @@ function openMission() {
   saveDraft();
   renderMissionOverview();
   document.getElementById('mission').classList.remove('hidden');
-  document.body.classList.add('overflow-hidden');
+  document.body.classList.add('overflow-hidden', 'mission-open');
 }
 
 function closeMission() {
   document.getElementById('mission').classList.add('hidden');
-  document.body.classList.remove('overflow-hidden');
+  document.body.classList.remove('overflow-hidden', 'mission-open');
 }
 
 function missionShell(inner) {
@@ -65,7 +65,12 @@ function missionShell(inner) {
           <p class="text-[10px] font-bold uppercase tracking-[0.25em] text-neon-cyan">Mission</p>
           <p class="chrome-text text-lg leading-tight truncate">${escapeHtml(day.codename || day.name)}</p>
         </div>
-        <button onclick="closeMission()" class="shrink-0 text-xs font-semibold text-neon-gray border border-neon-border/70 rounded-full px-3 py-2">Back to list</button>
+        <div class="flex items-center gap-2 shrink-0">
+          <button onclick="toggleTimerDrawer()" aria-label="Rest timer" class="w-10 h-10 flex items-center justify-center text-neon-pink border border-neon-border/70 rounded-full">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z"/></svg>
+          </button>
+          <button onclick="closeMission()" class="text-xs font-semibold text-neon-gray border border-neon-border/70 rounded-full px-3 py-2">Back to list</button>
+        </div>
       </div>
       ${inner}
     </div>`;
