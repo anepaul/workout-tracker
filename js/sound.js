@@ -10,7 +10,8 @@ const NOTE = name => {
 
 // Each sound is a list of [start seconds, note, length seconds, waveform].
 const SOUNDS = {
-  beep: [[0, 'A5', 0.2, 'sine'], [0.3, 'A5', 0.2, 'sine'], [0.6, 'A5', 0.2, 'sine']],
+  // Rest over: a two-tone call that rises, twice.
+  getaway: [[0, 'E5', 0.18, 'triangle'], [0.18, 'B5', 0.22, 'triangle'], [0.5, 'E5', 0.18, 'triangle'], [0.68, 'B5', 0.22, 'triangle'], [0.95, 'E6', 0.35, 'sine']],
   mission: [
     [0, 'A3', 0.12, 'sawtooth'], [0.1, 'C4', 0.12, 'sawtooth'], [0.2, 'E4', 0.12, 'sawtooth'], [0.3, 'A4', 0.12, 'sawtooth'],
     [0.42, 'A2', 0.9, 'square'], [0.42, 'E4', 0.9, 'sawtooth'], [0.42, 'C5', 0.9, 'sawtooth'], [0.42, 'A5', 0.9, 'triangle']
@@ -24,7 +25,7 @@ const SOUNDS = {
   ]
 };
 
-const HAPTICS = { beep: [80, 60, 80], mission: [40, 60, 120], record: [30, 30, 30, 30, 90], promotion: [60, 40, 60, 40, 200] };
+const HAPTICS = { getaway: [80, 60, 80, 60, 160], mission: [40, 60, 120], record: [30, 30, 30, 30, 90], promotion: [60, 40, 60, 40, 200] };
 
 const Sound = {
   ctx: null,

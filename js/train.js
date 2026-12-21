@@ -43,18 +43,38 @@ function renderVariantToggle(day) {
     }">${escapeHtml(v.name)}</button>`).join('') : '';
 }
 
-function renderActiveWorkout() {
-  const day = currentDay();
+/** The briefing card: codename, the job, and what to beat on the day's main exercise. */
+function renderBriefing(day) {
   document.getElementById('workout-day-badge').textContent = day.weekday != null ? WEEKDAY_NAMES[day.weekday] : 'Any day';
+  document.getElementById('workout-codename').textContent = day.codename || day.name;
   document.getElementById('workout-title').textContent = day.name;
   document.getElementById('workout-focus').textContent = day.focus || '';
+
+  const items = dayItems(day).map(({ item }) => ({ item, ex: itemExercise(item, variantId) }));
+  const cardio = items.find(x => x.ex.tracking === 'distance_duration');
+  const job = isCardioOnly(day) && cardio
+    ? `${cardio.ex.name}${cardio.item.target.distance ? ` ${cardio.item.target.distance} ${cardio.item.target.distanceUnit || settings.distanceUnit}` : ''}`
+    : `${items.length} exercise${items.length === 1 ? '' : 's'} · ${items.reduce((n, x) => n + x.item.sets, 0)} sets`;
+
+  const main = items.map(x => ({ ...x, last: lastEntryFor(allSessions, x.ex.id) })).find(x => x.last);
+  const tip = main && suggestNext(main.item, main.ex.tracking, main.last, settings.weightUnit);
+  const row = (label, value, color = 'text-white') =>
+    `<p class="flex justify-between gap-3"><span class="text-neon-gray shrink-0">${label}</span><span class="${color} font-semibold text-right">${escapeHtml(value)}</span></p>`;
+  document.getElementById('briefing-body').innerHTML = row('The job', job) + (tip
+    ? row('Last time', `${main.ex.name} ${tip.last}`) + row('Target', tip.next, 'text-neon-cyan font-display')
+    : `<p class="text-neon-gray">First time on this job. Set the bar.</p>`);
+}
+
+function renderActiveWorkout() {
+  const day = currentDay();
+  renderBriefing(day);
   document.getElementById('session-notes').value = '';
   workoutStartedAt = null;
   renderVariantToggle(day);
 
-  let supersetCount = 0;
+  let objectiveCount = 0;
   document.getElementById('workout-exercises').innerHTML = day.blocks.map(block => {
-    const label = block.type === 'straight' ? '' : `${block.type === 'circuit' ? 'Circuit' : 'Superset'} ${++supersetCount}`;
+    const label = block.type === 'straight' ? '' : `Objective ${++objectiveCount} · ${block.type === 'circuit' ? 'circuit' : 'superset'}`;
     return block.items.map(item => renderItemCard(block, item, label)).join('');
   }).join('');
   restoreDraft();
@@ -105,7 +125,7 @@ function repRows(item, ex, prev) {
     return `
       <div class="set-grid py-1.5 set-row" data-set-idx="${s}">
         <div class="text-center text-xs font-bold text-neon-gray">${s + 1}</div>
-        <div class="text-center text-[11px] font-medium text-neon-gray truncate">${p ? escapeHtml(formatSet(p, ex.tracking, unit).replace(` ${unit}`, '')) : '—'}</div>
+        ${repeatCell(s, p, p ? formatSet(p, ex.tracking, unit).replace(` ${unit}`, '') : '', { weight: prevWeight, reps: p ? p.reps : null })}
         <input type="number" step="0.5" inputmode="decimal" enterkeyhint="next" aria-label="Set ${s + 1} ${bodyweight ? 'added weight' : 'weight'}" placeholder="${prevWeight ?? (bodyweight ? '+0' : unit)}" class="set-weight ${INPUT_CLASS}" />
         <input type="number" inputmode="numeric" enterkeyhint="next" aria-label="Set ${s + 1} reps" placeholder="${p && p.reps ? p.reps : (item.target.reps ? item.target.reps[0] : '')}" class="set-reps ${INPUT_CLASS}" />
         <input type="number" step="0.5" inputmode="decimal" enterkeyhint="next" aria-label="Set ${s + 1} reps in reserve" placeholder="${item.target.rir ? formatRange(item.target.rir) : ''}" class="set-rir ${INPUT_CLASS}" />
@@ -127,7 +147,7 @@ function durationRows(item, prev) {
     return `
       <div class="duration-grid py-1.5 set-row" data-set-idx="${s}">
         <div class="text-center text-xs font-bold text-neon-gray">${s + 1}</div>
-        <div class="text-center text-[11px] font-medium text-neon-gray">${p ? `${p.durationSec} s` : '—'}</div>
+        ${repeatCell(s, p, p ? `${p.durationSec} s` : '', { durationSec: p ? p.durationSec : null })}
         <input type="number" inputmode="numeric" enterkeyhint="next" aria-label="Set ${s + 1} seconds" placeholder="${p ? p.durationSec : (item.target.durationSec || 'sec')}" class="set-duration ${INPUT_CLASS}" />
         ${checkButton(s + 1)}
       </div>`;
@@ -159,6 +179,33 @@ function cardioBody(item, prev) {
         <input type="number" inputmode="numeric" enterkeyhint="done" placeholder="${p && p.avgHr ? p.avgHr : 'bpm'}" class="cardio-hr ${field}" />
       </div>
     </div>`;
+}
+
+/** The Prev column: last time's numbers, as a one-tap "same as last time" button when there are some. */
+function repeatCell(s, prevSet, label, values) {
+  if (!prevSet) return '<div class="text-center text-[11px] font-medium text-neon-gray">—</div>';
+  return `<button type="button" onclick="repeatLastTime(this)" data-repeat='${escapeHtml(JSON.stringify(values))}' aria-label="Repeat last time for set ${s + 1}"
+    class="set-repeat min-h-[2.5rem] w-full rounded-lg border border-dashed border-neon-cyan/50 text-[10px] leading-tight font-semibold text-neon-cyan px-0.5 active:scale-95 transition">${label.split(' × ').map(escapeHtml).join('<br>×')}</button>`;
+}
+
+/** Fill a set with last time's numbers and tick it. It stays a "repeat" only while the numbers are unchanged. */
+function repeatLastTime(btn) {
+  const row = btn.closest('.set-row');
+  const values = JSON.parse(btn.dataset.repeat);
+  if (values.durationSec != null) row.querySelector('.set-duration').value = values.durationSec;
+  if (values.weight != null) row.querySelector('.set-weight').value = values.weight;
+  if (values.reps != null) row.querySelector('.set-reps').value = values.reps;
+  row.dataset.prefilled = JSON.stringify(values);
+  setCheckState(row.querySelector('.set-check'), true);
+  saveDraft();
+}
+
+/** True if a row was filled by "same as last time" and still holds those numbers. */
+function rowIsRepeat(row) {
+  if (!row.dataset.prefilled) return false;
+  const values = JSON.parse(row.dataset.prefilled);
+  const field = { weight: '.set-weight', reps: '.set-reps', durationSec: '.set-duration' };
+  return Object.entries(values).every(([key, v]) => v == null || numOrNull(row.querySelector(field[key]).value) === v);
 }
 
 function setCheckState(btn, done) {
@@ -193,12 +240,14 @@ function readCardSets(card, tracking) {
   }
   return [...card.querySelectorAll('.set-row')].map(row => {
     const done = row.querySelector('.set-check').dataset.done === 'true';
-    if (tracking === 'duration') return { durationSec: numOrNull(row.querySelector('.set-duration').value), done };
+    const prefilled = rowIsRepeat(row);
+    if (tracking === 'duration') return { durationSec: numOrNull(row.querySelector('.set-duration').value), done, prefilled };
     return {
       weight: numOrNull(row.querySelector('.set-weight').value),
       reps: numOrNull(row.querySelector('.set-reps').value),
       rir: numOrNull(row.querySelector('.set-rir').value),
-      done
+      done,
+      prefilled
     };
   });
 }
@@ -220,6 +269,7 @@ function toSavedSet(raw, tracking) {
     if (raw.rir !== null) set.rir = raw.rir;
   }
   set.done = raw.done;
+  if (raw.prefilled) set.prefilled = true;
   return set;
 }
 

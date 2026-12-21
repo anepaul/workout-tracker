@@ -1,5 +1,5 @@
-/* Rest timer: counts down to a fixed end time, so it stays right if the phone locks.
-   Beeps at the end (Web Audio) and keeps the screen awake while running. */
+/* Rest timer, styled as a getaway countdown. Counts down to a fixed end time, so it stays
+   right if the phone locks. Chimes at the end and keeps the screen awake while running. */
 
 let timerSeconds = 120;
 let timerRemaining = 120;
@@ -55,8 +55,8 @@ function finishTimer() {
   timerEndAt = null;
   updateTimerUI();
   releaseWakeLock();
-  Sound.play('beep');
-  showToast('Rest complete — hit your next set!');
+  Sound.play('getaway');
+  showToast('Clear. Hit your next set!');
 }
 
 function toggleTimerRunning() {

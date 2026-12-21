@@ -116,8 +116,8 @@ test('a routine can be built from scratch with timed, distance and superset exer
   await expect(page.locator('#workout-title')).toHaveText('Engine Day');
   const cards = page.locator('.exercise-card');
   await expect(cards).toHaveCount(3);
-  await expect(cards.nth(0)).toContainText('Superset 1');
-  await expect(cards.nth(1)).toContainText('Superset 1');
+  await expect(cards.nth(0)).toContainText('Objective 1');
+  await expect(cards.nth(1)).toContainText('Objective 1');
   await expect(cards.nth(1)).toContainText('45 s');
   await expect(cards.nth(2).locator('.cardio-distance')).toHaveValue('3');
 

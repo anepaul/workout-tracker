@@ -19,7 +19,7 @@ When a feature trades off between these, prefer *easy* over *feature-rich*.
 
 ## Current state
 
-A rebuild is under way: configurable routines, an 80s-neon game layer, and richer results. The task list is `docs/PLAN.md`; tick items there as they merge. The saved-data format is specified in `docs/DATA_MODEL.md` and is the source of truth for anything stored or exported.
+A rebuild is under way: configurable routines, an 80s-neon game layer, and richer results. The task list is `docs/PLAN.md`; tick items there as they merge. `docs/HANDOFF.md` says what is in progress. The saved-data format is specified in `docs/DATA_MODEL.md` and is the source of truth for anything stored or exported.
 
 - Live at https://anepaul.github.io/workout-tracker/ (GitHub Pages, served from `main`).
 - Installable as an iPhone Home Screen app (PWA). iOS Safari is the primary target.

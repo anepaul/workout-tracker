@@ -67,6 +67,8 @@ function restoreDraft() {
         row.querySelector('.set-rir').value = valueOf(s.rir);
       }
       setCheckState(row.querySelector('.set-check'), !!s.done);
+      // A repeat restores as a repeat of exactly what is in the row now.
+      if (s.prefilled) row.dataset.prefilled = JSON.stringify(entry.tracking === 'duration' ? { durationSec: s.durationSec } : { weight: s.weight, reps: s.reps });
     });
   });
 }
