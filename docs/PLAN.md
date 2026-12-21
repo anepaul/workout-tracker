@@ -76,7 +76,7 @@ Task checklist for the rebuild. Tick a box when the task is merged to `main`. Th
 - Note: Stats is a new tab (Career and Story views); the heatmap sits at the top of History; Trends keeps the graphs.
 
 ## Step 6: bigger game features
-- [ ] Turf map: an original neon city drawn in SVG, districts light up or fade by muscle-group volume.
+- [x] Turf map: an original neon city drawn in SVG, districts light up or fade by muscle-group volume.
 - [ ] Rampages: timed challenges with countdown and score, saved to history.
 - [ ] Shop: spend cash on cosmetic themes, timer sounds and banner styles.
 

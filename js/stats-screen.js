@@ -1,7 +1,7 @@
 /* Stats screen: career totals, favourite lift, fun comparisons, hidden packages,
    the story chapters, and last week's newspaper with a share button. */
 
-let statsView = 'career'; // 'career' | 'story'
+let statsView = 'career'; // 'career' | 'turf' | 'story'
 
 function formatVolume(lb) {
   const unit = settings.weightUnit;
@@ -22,7 +22,7 @@ const shortDate = d => d.toLocaleDateString('en-US', { month: 'short', day: 'num
 
 function setStatsView(view) {
   statsView = view;
-  ['career', 'story'].forEach(v => {
+  ['career', 'turf', 'story'].forEach(v => {
     document.getElementById(`stats-${v}`).classList.toggle('hidden', v !== view);
     const btn = document.getElementById(`stats-view-${v}`);
     btn.classList.toggle('bg-neon-elevated', v === view);
@@ -34,6 +34,7 @@ function setStatsView(view) {
 
 function renderStats() {
   renderCareerStats();
+  renderTurf();
   renderChapters();
   setStatsView(statsView);
 }

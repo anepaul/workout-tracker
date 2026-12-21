@@ -146,11 +146,13 @@
 
     <!-- ==================== STATS TAB (filled in by js/stats-screen.js) ==================== -->
     <section id="tab-stats" class="hidden space-y-4">
-      <div class="bg-black p-1 rounded-xl border border-neon-border/60 grid grid-cols-2 gap-1">
+      <div class="bg-black p-1 rounded-xl border border-neon-border/60 grid grid-cols-3 gap-1">
         <button id="stats-view-career" onclick="setStatsView('career')" class="py-2.5 rounded-lg text-xs font-semibold transition">Career</button>
+        <button id="stats-view-turf" onclick="setStatsView('turf')" class="py-2.5 rounded-lg text-xs font-semibold transition">Turf</button>
         <button id="stats-view-story" onclick="setStatsView('story')" class="py-2.5 rounded-lg text-xs font-semibold transition">Story</button>
       </div>
       <div id="stats-career" class="space-y-4"></div>
+      <div id="stats-turf" class="hidden space-y-4"></div>
       <div id="stats-story" class="hidden space-y-3"></div>
     </section>
 
@@ -419,6 +421,7 @@
   <script src="js/history.js"></script>
   <script src="js/trends.js"></script>
   <script src="js/stats-screen.js"></script>
+  <script src="js/turf.js"></script>
   <script src="js/timer.js"></script>
   <script src="js/data.js"></script>
   <script src="js/settings.js"></script>
