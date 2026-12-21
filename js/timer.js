@@ -1,14 +1,20 @@
-/* =========================================================================
-   8. REST TIMER (WITH WEB AUDIO BEEP)
-   ========================================================================= */
-function toggleTimerDrawer() {
-  document.getElementById('timer-drawer').classList.toggle('hidden');
+/* Rest timer: counts down to a fixed end time, so it stays right if the phone locks.
+   Beeps at the end (Web Audio) and keeps the screen awake while running. */
+
+let timerSeconds = 120;
+let timerRemaining = 120;
+let timerEndAt = null;
+let timerInterval = null;
+let timerRunning = false;
+
+/** One button per rest preset of the active routine. */
+function renderTimerPresets() {
+  document.getElementById('timer-presets').innerHTML = activeRoutine.restPresetsSec.map(sec => `
+    <button onclick="setTimerPreset(${Number(sec)})" class="bg-black/60 hover:bg-black border border-ios-border/60 rounded-xl py-3 text-sm font-semibold text-white active:scale-95 transition">${sec % 60 === 0 && sec >= 120 ? `${sec / 60}m` : `${sec}s`}</button>`).join('');
 }
 
-function formatTime(sec) {
-  const m = Math.floor(sec / 60).toString().padStart(2, '0');
-  const s = (sec % 60).toString().padStart(2, '0');
-  return `${m}:${s}`;
+function toggleTimerDrawer() {
+  document.getElementById('timer-drawer').classList.toggle('hidden');
 }
 
 function updateTimerUI() {
@@ -86,8 +92,6 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') {
     tickTimer();
     if (wakeLockWanted) requestWakeLock();
-  } else {
-    saveDraft();
   }
 });
 

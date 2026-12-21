@@ -1,16 +1,12 @@
-/* =========================================================================
-   3b. UNSAVED WORKOUT DRAFTS (autosaved as you type)
-   ========================================================================= */
-const DRAFT_PREFIX = 'hat_draft_';
+/* Unfinished workouts, autosaved to localStorage as you type, one per routine/day/variant.
+   A draft is a session (collectSession({ forDraft: true })) plus updatedAt. */
+
+const DRAFT_PREFIX = 'wt:draft:';
 const DRAFT_MAX_AGE_MS = 3 * 24 * 60 * 60 * 1000;
 const DRAFT_RESUME_MS = 12 * 60 * 60 * 1000;
 
-function currentPlan() {
-  return WORKOUT_PLAN.find(d => d.id === selectedDayId);
-}
-
-function draftKey(plan) {
-  return DRAFT_PREFIX + plan.id + '_' + (plan.type === 'lifting' ? workoutMode : 'run');
+function draftKey() {
+  return `${DRAFT_PREFIX}${activeRoutine.id}:${selectedDayId}:${currentVariant() || '-'}`;
 }
 
 function readDraft(key) {
@@ -18,14 +14,66 @@ function readDraft(key) {
 }
 
 function allDraftKeys() {
-  const keys = [];
+  try { return Object.keys(localStorage).filter(k => k.startsWith(DRAFT_PREFIX)); } catch (e) { return []; }
+}
+
+function draftHasData(draft) {
+  return draft.notes !== '' || draft.entries.some(e => e.sets.some(s =>
+    s.done || s.weight != null || s.reps != null || s.rir != null || (e.tracking !== 'distance_duration' && s.durationSec != null)
+  ));
+}
+
+function saveDraft() {
+  if (!activeRoutine) return;
+  const draft = collectSession({ forDraft: true });
   try {
-    for (let i = 0; i < localStorage.length; i++) {
-      const k = localStorage.key(i);
-      if (k && k.startsWith(DRAFT_PREFIX)) keys.push(k);
+    if (!draftHasData(draft)) {
+      localStorage.removeItem(draftKey());
+      workoutStartedAt = null;
+      return;
     }
+    workoutStartedAt = workoutStartedAt ?? Date.now();
+    draft.startedAt = workoutStartedAt;
+    draft.updatedAt = Date.now();
+    localStorage.setItem(draftKey(), JSON.stringify(draft));
   } catch (e) {}
-  return keys;
+}
+
+/** Put a saved draft back on screen. Sets go back by position, only onto the same exercise. */
+function restoreDraft() {
+  const draft = readDraft(draftKey());
+  if (!draft) return;
+  workoutStartedAt = draft.startedAt ?? null;
+  document.getElementById('session-notes').value = draft.notes || '';
+  const valueOf = v => (v === null || v === undefined ? '' : v);
+  draft.entries.forEach(entry => {
+    const card = document.querySelector(`#workout-exercises .exercise-card[data-item-id="${CSS.escape(entry.itemId)}"]`);
+    if (!card || card.dataset.exId !== entry.exerciseId) return;
+    if (entry.tracking === 'distance_duration') {
+      const s = entry.sets[0] || {};
+      if (s.distance != null) card.querySelector('.cardio-distance').value = s.distance;
+      card.querySelector('.cardio-duration').value = s.durationSec != null ? s.durationSec / 60 : '';
+      card.querySelector('.cardio-hr').value = valueOf(s.avgHr);
+      return;
+    }
+    card.querySelectorAll('.set-row').forEach((row, i) => {
+      const s = entry.sets[i];
+      if (!s) return;
+      if (entry.tracking === 'duration') {
+        row.querySelector('.set-duration').value = valueOf(s.durationSec);
+      } else {
+        row.querySelector('.set-weight').value = valueOf(s.weight);
+        row.querySelector('.set-reps').value = valueOf(s.reps);
+        row.querySelector('.set-rir').value = valueOf(s.rir);
+      }
+      setCheckState(row.querySelector('.set-check'), !!s.done);
+    });
+  });
+}
+
+function clearDraft() {
+  try { localStorage.removeItem(draftKey()); } catch (e) {}
+  workoutStartedAt = null;
 }
 
 function pruneDrafts() {
@@ -38,70 +86,11 @@ function pruneDrafts() {
   });
 }
 
+/** The most recently touched draft from the last 12 hours, if any. */
 function findRecentDraft() {
-  let best = null;
-  allDraftKeys().forEach(k => {
-    const d = readDraft(k);
-    if (d && d.updatedAt && Date.now() - d.updatedAt < DRAFT_RESUME_MS && (!best || d.updatedAt > best.updatedAt)) best = d;
-  });
-  return best;
-}
-
-function saveDraft() {
-  const plan = currentPlan();
-  if (!plan) return;
-  const notes = document.getElementById('session-notes').value;
-  const draft = { dayId: plan.id, mode: workoutMode, updatedAt: Date.now(), notes, sets: {}, run: null };
-  let hasData = notes.trim() !== '';
-
-  if (plan.type === 'run') {
-    const durEl = document.getElementById('run-duration');
-    const hrEl = document.getElementById('run-hr');
-    if (!durEl || !hrEl) return;
-    draft.run = { duration: durEl.value, hr: hrEl.value };
-    if (durEl.value || hrEl.value) hasData = true;
-  } else {
-    document.querySelectorAll('.set-row').forEach(row => {
-      const w = row.querySelector('.set-weight').value;
-      const r = row.querySelector('.set-reps').value;
-      const rir = row.querySelector('.set-rir').value;
-      const done = row.querySelector('.set-check').dataset.done === 'true';
-      if (w || r || rir || done) {
-        draft.sets[`${row.dataset.exIdx}_${row.dataset.setIdx}`] = { w, r, rir, done };
-        hasData = true;
-      }
-    });
-  }
-
-  try {
-    if (hasData) localStorage.setItem(draftKey(plan), JSON.stringify(draft));
-    else localStorage.removeItem(draftKey(plan));
-  } catch (e) {}
-}
-
-function restoreDraft(plan) {
-  const draft = readDraft(draftKey(plan));
-  if (!draft) return;
-  document.getElementById('session-notes').value = draft.notes || '';
-  if (plan.type === 'run') {
-    if (draft.run) {
-      document.getElementById('run-duration').value = draft.run.duration || '';
-      document.getElementById('run-hr').value = draft.run.hr || '';
-    }
-    return;
-  }
-  document.querySelectorAll('.set-row').forEach(row => {
-    const saved = draft.sets && draft.sets[`${row.dataset.exIdx}_${row.dataset.setIdx}`];
-    if (!saved) return;
-    row.querySelector('.set-weight').value = saved.w || '';
-    row.querySelector('.set-reps').value = saved.r || '';
-    row.querySelector('.set-rir').value = saved.rir || '';
-    setCheckState(row.querySelector('.set-check'), !!saved.done);
-  });
-}
-
-function clearDraft(plan) {
-  try { localStorage.removeItem(draftKey(plan)); } catch (e) {}
+  return allDraftKeys().map(readDraft)
+    .filter(d => d && d.updatedAt && Date.now() - d.updatedAt < DRAFT_RESUME_MS)
+    .sort((a, b) => b.updatedAt - a.updatedAt)[0] || null;
 }
 
 function setupWorkoutAutosave() {
@@ -109,4 +98,5 @@ function setupWorkoutAutosave() {
   trainTab.addEventListener('input', saveDraft);
   trainTab.addEventListener('change', saveDraft);
   window.addEventListener('pagehide', saveDraft);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveDraft(); });
 }

@@ -1,6 +1,5 @@
-/* =========================================================================
-   9. DATA TAB: EXPORT JSON, IMPORT JSON, EXPORT CSV, CLEAR DB
-   ========================================================================= */
+/* Data screen: storage status, JSON backups (docs/DATA_MODEL.md, "Backup file"), CSV export, clearing. */
+
 function updateDataTabStats() {
   document.getElementById('data-session-count').textContent = allSessions.length;
 }
@@ -60,68 +59,78 @@ async function saveOrShareFile(content, filename, mimeType) {
 }
 
 async function exportJSON() {
-  const payload = {
-    exportedAt: new Date().toISOString(),
-    app: 'HybridAthleteTracker',
-    sessions: allSessions
-  };
-  const result = await saveOrShareFile(JSON.stringify(payload, null, 2), `hybrid_tracker_backup_${localDateStr(new Date())}.json`, 'application/json');
+  const backup = await Store.snapshot();
+  const result = await saveOrShareFile(JSON.stringify(backup, null, 2), `workout_backup_${localDateStr()}.json`, 'application/json');
   if (result !== 'cancelled') showToast('JSON backup exported.');
+}
+
+function workoutCount(n) {
+  return `${n} workout${n === 1 ? '' : 's'}`;
 }
 
 async function importJSON(event) {
   const file = event.target.files[0];
+  event.target.value = '';
   if (!file) return;
+  let plan;
   try {
-    const text = await file.text();
-    const parsed = JSON.parse(text);
-    const sessionsToImport = Array.isArray(parsed) ? parsed : parsed.sessions;
-    if (!Array.isArray(sessionsToImport)) throw new Error('Invalid backup format.');
-
-    for (const s of sessionsToImport) {
-      if (s.id && s.timestamp) await LocalDB.saveSession(s);
-    }
-    allSessions = await LocalDB.getAllSessions();
-    updateDataTabStats();
-    renderActiveWorkout();
-    showToast(`Imported ${sessionsToImport.length} sessions.`);
+    let parsed;
+    try { parsed = JSON.parse(await file.text()); } catch (e) { throw new Error("This file isn't a backup from this app."); }
+    plan = await planImport(readBackup(parsed));
   } catch (err) {
     showToast('Import failed: ' + err.message, true);
-  } finally {
-    event.target.value = '';
+    return;
   }
-}
 
-function localDateStr(d) {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const finish = async (useFileCopies) => {
+    try {
+      const written = await applyImport(plan, { useFileCopies });
+      await reloadData();
+      showToast(written ? `Imported ${workoutCount(written)}.` : 'Nothing new to import.');
+    } catch (err) {
+      showToast('Import failed: ' + err.message, true);
+    }
+  };
+
+  const conflictingSessions = plan.conflicts.sessions.length;
+  const conflictingOther = RECORD_STORES.reduce((n, name) => n + (name === 'sessions' ? 0 : plan.conflicts[name].length), 0);
+  if (!conflictingSessions && !conflictingOther) return finish(false);
+
+  const parts = [conflictingSessions && workoutCount(conflictingSessions), conflictingOther && `${conflictingOther} other item${conflictingOther === 1 ? '' : 's'}`].filter(Boolean);
+  openModal({
+    title: 'Already on this phone',
+    message: `${parts.join(' and ')} in this file already exist here with different details. Everything else will be added either way.`,
+    confirmLabel: "Use the file's",
+    cancelLabel: 'Keep mine',
+    danger: false,
+    onConfirm: () => finish(true),
+    onCancel: () => finish(false)
+  });
 }
 
 async function exportCSV() {
-  const rows = [['Date', 'Day', 'Workout', 'Mode', 'Exercise', 'Set', 'Weight (lbs)', 'Reps', 'RIR', 'Run Duration (min)', 'Avg HR (bpm)', 'Notes']];
-  allSessions.forEach(s => {
-    const date = localDateStr(new Date(s.timestamp));
-    const safeNotes = `"${(s.notes || '').replace(/"/g, '""')}"`;
-    if (s.type === 'run') {
-      rows.push([date, s.dayName, s.title, 'Outdoor', '5km Zone 2 Run', '', '', '', '', s.runData.duration, s.runData.avgHr || '', safeNotes]);
-    } else {
-      s.exercises.forEach(ex => {
-        ex.sets.forEach(st => {
-          rows.push([date, s.dayName, s.title, s.mode, `"${ex.name}"`, st.set, st.weight, st.reps, st.rir ?? '', '', '', safeNotes]);
-        });
-      });
-    }
+  const unit = settings.weightUnit;
+  const rows = [['Date', 'Routine', 'Day', 'Variant', 'Exercise', 'Set', 'Set Type', 'Weight', 'Weight Unit', 'Reps', 'RIR', 'Distance', 'Distance Unit', 'Duration (s)', 'Avg HR (bpm)', 'Done', 'Notes']];
+  [...allSessions].reverse().forEach(s => {
+    s.entries.forEach(e => e.sets.forEach((st, i) => {
+      rows.push([s.localDate, s.routineName, s.dayName, s.variant || '', e.exerciseName, i + 1, st.type,
+        st.weight ?? '', st.weight != null ? (st.weightUnit || unit) : '', st.reps ?? '', st.rir ?? '',
+        st.distance ?? '', st.distanceUnit || '', st.durationSec ?? '', st.avgHr ?? '', st.done ? 'yes' : 'no', s.notes]);
+    }));
   });
-  const csvString = rows.map(r => r.join(',')).join('\n');
-  const result = await saveOrShareFile(csvString, `hybrid_athlete_log_${localDateStr(new Date())}.csv`, 'text/csv');
+  const result = await saveOrShareFile(rows.map(csvRow).join('\n'), `workout_log_${localDateStr()}.csv`, 'text/csv');
   if (result !== 'cancelled') showToast('CSV spreadsheet exported.');
 }
 
 function promptClearDatabase() {
-  openModal('Clear All Local Data?', 'This will permanently erase every workout saved on this device. Export a JSON backup first if you want to keep your history.', async () => {
-    await LocalDB.clearAll();
-    allSessions = [];
-    updateDataTabStats();
-    renderActiveWorkout();
-    showToast('Local database cleared.');
+  openModal({
+    title: 'Clear All Local Data?',
+    message: 'This permanently erases every workout, custom routine and setting on this device. Export a JSON backup first if you want to keep them.',
+    confirmLabel: 'Erase',
+    onConfirm: async () => {
+      await Store.clearData();
+      await reloadData();
+      showToast('Local database cleared.');
+    }
   });
 }

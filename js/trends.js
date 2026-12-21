@@ -1,131 +1,94 @@
-/* =========================================================================
-   7. TRENDS TAB (CHART.JS)
-   ========================================================================= */
+/* Trends screen: one exercise's progress over time (Chart.js). */
+
+let trendMetric = 'maxWeight'; // 'maxWeight' | 'est1RM'
+let trendsChart = null;
+
+/** Exercises worth charting: the active routine's, then anything else in history. */
+function trendExerciseIds() {
+  const ids = routineExerciseIds(activeRoutine);
+  allSessions.forEach(s => s.entries.forEach(e => { if (!ids.includes(e.exerciseId)) ids.push(e.exerciseId); }));
+  return ids;
+}
+
 function populateTrendsDropdown() {
   const select = document.getElementById('trend-exercise-select');
-  const options = [{ id: 'run_5k', label: '5km Run (Zone 2 Duration)' }];
-  const seen = new Set();
-
-  WORKOUT_PLAN.forEach(day => {
-    if (day.type === 'lifting') {
-      day.exercises.forEach(ex => {
-        if (!seen.has(ex.id)) {
-          seen.add(ex.id);
-          options.push({ id: ex.id, label: `${ex.gym} / ${ex.home}` });
-        }
-      });
-    }
-  });
-
-  select.innerHTML = options.map(o => `<option value="${o.id}">${escapeHtml(o.label)}</option>`).join('');
-  select.value = 'back_squat';
-  setTrendMetric('maxWeight');
+  const previous = select.value;
+  const ids = trendExerciseIds();
+  select.innerHTML = ids.map(id => `<option value="${escapeHtml(id)}">${escapeHtml(getExercise(id).name)}</option>`).join('');
+  select.value = ids.includes(previous) ? previous : ids[0];
+  setTrendMetric(trendMetric);
 }
 
 function setTrendMetric(metric) {
   trendMetric = metric;
-  document.getElementById('btn-metric-max').className = `py-1.5 rounded-lg text-xs font-semibold transition ${
-    metric === 'maxWeight' ? 'bg-ios-elevated text-white' : 'text-ios-gray'
-  }`;
-  document.getElementById('btn-metric-1rm').className = `py-1.5 rounded-lg text-xs font-semibold transition ${
-    metric === 'est1RM' ? 'bg-ios-elevated text-white' : 'text-ios-gray'
-  }`;
+  [['btn-metric-max', 'maxWeight'], ['btn-metric-1rm', 'est1RM']].forEach(([id, m]) => {
+    document.getElementById(id).className = `py-1.5 rounded-lg text-xs font-semibold transition ${metric === m ? 'bg-ios-elevated text-white' : 'text-ios-gray'}`;
+  });
   renderTrendsChart();
 }
 
-function renderTrendsChart() {
-  const selectedId = document.getElementById('trend-exercise-select').value;
-  const isRun = selectedId === 'run_5k';
-  document.getElementById('trend-metric-toggle').classList.toggle('hidden', isRun);
+/** How to chart one exercise: which number per session, its unit, and whether lower is better. */
+function trendSeriesFor(exercise) {
+  const unit = settings.weightUnit;
+  switch (exercise.tracking) {
+    case 'distance_duration':
+      return { label: 'Time (min)', unit: ' min', lowerIsBetter: true, value: e => secondsToMinutes(e.sets[0].durationSec) };
+    case 'duration':
+      return { label: 'Longest hold (s)', unit: ' s', value: e => Math.max(...e.sets.map(s => s.durationSec || 0)) };
+    case 'bodyweight_reps':
+      return { label: 'Most reps', unit: ' reps', value: e => Math.max(...e.sets.map(s => s.reps || 0)) };
+    default:
+      return trendMetric === 'est1RM'
+        ? { label: `Est. 1RM (${unit})`, unit: ` ${unit}`, value: e => Math.round(Math.max(...e.sets.map(s => estimatedOneRepMax(convertWeight(s.weight, s.weightUnit, unit), s.reps)))) }
+        : { label: `Max weight (${unit})`, unit: ` ${unit}`, value: e => roundWeight(Math.max(...e.sets.map(s => convertWeight(s.weight, s.weightUnit, unit)))) };
+  }
+}
 
-  // Extract chronological data points (oldest -> newest)
-  const chronological = [...allSessions].reverse();
+function renderTrendsChart() {
+  const exercise = getExercise(document.getElementById('trend-exercise-select').value);
+  document.getElementById('trend-metric-toggle').classList.toggle('hidden', exercise.tracking !== 'weight_reps');
+  const series = trendSeriesFor(exercise);
+
   const labels = [];
   const values = [];
-
-  chronological.forEach(s => {
-    const d = new Date(s.timestamp).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
-    if (isRun && s.type === 'run' && s.runData?.duration) {
-      labels.push(d);
-      values.push(s.runData.duration);
-    } else if (!isRun && s.type === 'lifting' && s.exercises) {
-      const ex = s.exercises.find(e => e.exerciseId === selectedId);
-      if (ex && ex.sets.length > 0) {
-        let bestVal = 0;
-        ex.sets.forEach(st => {
-          const w = st.weight || 0;
-          const r = st.reps || 0;
-          const val = trendMetric === 'est1RM' ? Math.round(w * (1 + r / 30)) : w;
-          if (val > bestVal) bestVal = val;
-        });
-        labels.push(d);
-        values.push(bestVal);
-      }
-    }
+  [...allSessions].reverse().forEach(s => {
+    const entry = s.entries.find(e => e.exerciseId === exercise.id && e.sets.length);
+    if (!entry) return;
+    labels.push(new Date(s.startedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }));
+    values.push(series.value(entry));
   });
 
-  // Update Summary Stats
-  const unit = isRun ? 'm' : ' lbs';
   document.getElementById('stat-count').textContent = values.length;
-  if (values.length > 0) {
-    const latest = values[values.length - 1];
-    const best = isRun ? Math.min(...values) : Math.max(...values);
-    document.getElementById('stat-latest').textContent = `${latest}${unit}`;
-    document.getElementById('stat-best').textContent = `${best}${unit}`;
-  } else {
-    document.getElementById('stat-latest').textContent = '--';
-    document.getElementById('stat-best').textContent = '--';
-  }
+  const best = series.lowerIsBetter ? Math.min(...values) : Math.max(...values);
+  document.getElementById('stat-latest').textContent = values.length ? `${values[values.length - 1]}${series.unit}` : '--';
+  document.getElementById('stat-best').textContent = values.length ? `${best}${series.unit}` : '--';
 
   const canvas = document.getElementById('trends-canvas');
-  const emptyMsg = document.getElementById('trends-empty-msg');
+  if (trendsChart) { trendsChart.destroy(); trendsChart = null; }
+  canvas.classList.toggle('hidden', !values.length);
+  document.getElementById('trends-empty-msg').classList.toggle('hidden', !!values.length);
+  if (!values.length || typeof Chart === 'undefined') return;
 
-  if (trendsChart) {
-    trendsChart.destroy();
-    trendsChart = null;
-  }
-
-  if (values.length === 0) {
-    canvas.classList.add('hidden');
-    emptyMsg.classList.remove('hidden');
-    return;
-  }
-
-  canvas.classList.remove('hidden');
-  emptyMsg.classList.add('hidden');
-
-  const ctx = canvas.getContext('2d');
-  trendsChart = new Chart(ctx, {
+  const cardio = exercise.tracking === 'distance_duration';
+  trendsChart = new Chart(canvas.getContext('2d'), {
     type: 'line',
     data: {
       labels,
       datasets: [{
-        label: isRun ? '5km Time (mins)' : (trendMetric === 'est1RM' ? 'Est. 1RM (lbs)' : 'Max Weight (lbs)'),
+        label: series.label,
         data: values,
-        borderColor: isRun ? '#30D158' : '#0A84FF',
-        backgroundColor: isRun ? 'rgba(48, 209, 88, 0.15)' : 'rgba(10, 132, 255, 0.15)',
-        borderWidth: 2.5,
-        pointBackgroundColor: '#FFFFFF',
-        pointRadius: 4,
-        tension: 0.3,
-        fill: true
+        borderColor: cardio ? '#30D158' : '#0A84FF',
+        backgroundColor: cardio ? 'rgba(48, 209, 88, 0.15)' : 'rgba(10, 132, 255, 0.15)',
+        borderWidth: 2.5, pointBackgroundColor: '#FFFFFF', pointRadius: 4, tension: 0.3, fill: true
       }]
     },
     options: {
       responsive: true,
       maintainAspectRatio: false,
-      plugins: {
-        legend: { display: false }
-      },
+      plugins: { legend: { display: false } },
       scales: {
-        x: {
-          grid: { color: 'rgba(255,255,255,0.06)' },
-          ticks: { color: '#8E8E93', font: { size: 11 } }
-        },
-        y: {
-          grid: { color: 'rgba(255,255,255,0.06)' },
-          ticks: { color: '#8E8E93', font: { size: 11 } }
-        }
+        x: { grid: { color: 'rgba(255,255,255,0.06)' }, ticks: { color: '#8E8E93', font: { size: 11 } } },
+        y: { grid: { color: 'rgba(255,255,255,0.06)' }, ticks: { color: '#8E8E93', font: { size: 11 } } }
       }
     }
   });

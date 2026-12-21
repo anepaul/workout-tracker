@@ -23,15 +23,17 @@ Task checklist for the rebuild. Tick a box when the task is merged to `main`. Th
 
 ## Step 0: foundation
 - [x] `docs/PLAN.md` with this plan and a task checklist that gets ticked as work lands.
-- [x] `package.json`, Playwright config, and a static test server. (The helper that seeds fake workout history comes with the v1 storage code.)
+- [x] `package.json`, Playwright config, and a static test server.
+- [ ] A helper that seeds fake workout history for tests (comes with the first feature that needs lots of history).
 - [x] A baseline test of today's flow: pick day, log sets, finish, see it in History.
 - [x] Research and design data model v1 before any feature work. Written up in `docs/DATA_MODEL.md` and approved by the owner.
-- [ ] One-time cleanup on first v1 launch that deletes the old database and old drafts, with a test.
-- [ ] No migration from today's format: v1 starts fresh. Instead, build the mechanism for future migrations now: a version number on stored data and exports, and a place where upgrade steps run in order on launch and on import, with a test that proves a step runs.
-- [ ] Split the 1,100-line inline script into plain files under `js/` (storage, routines, game, UI per tab). No bundler.
+- [x] One-time cleanup on first v1 launch that deletes the old database and old drafts, with a test.
+- [x] No migration from today's format: v1 starts fresh. Instead, build the mechanism for future migrations now: a version number on stored data and exports, and a place where upgrade steps run in order on launch and on import, with a test that proves a step runs.
+- [x] Split the 1,100-line inline script into plain files under `js/` (storage, routines, UI per screen). No bundler.
+- [x] Offline test: the app starts and saves with no network, and every loaded file is in the service worker's cache list.
 
 ## Step 1: configurable routines
-- [ ] A routine is one data file in `routines/` (days, exercises, sets, reps, rest presets, mission codenames). The current plan becomes the first one.
+- [x] A routine is one data file in `routines/` (days, exercises, sets, reps, rest presets, mission codenames). The current plan becomes the first one.
 - [ ] Keep the existing Hybrid Athlete routine as the default, and ship two more starters alongside it (3-day full body, push/pull/legs) to prove it works.
 - [ ] Routine picker in settings. Switching routines keeps all history.
 - [ ] In-app editor: add, remove, reorder and edit days and exercises of a copy of any routine.

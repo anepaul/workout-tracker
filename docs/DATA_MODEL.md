@@ -1,6 +1,6 @@
 # Data model v1
 
-Status: **approved by the owner on 2026-12-20.** Not implemented yet.
+Status: **approved by the owner on 2026-12-20.** Implemented in `js/store.js`, `js/migrations.js`, `js/routines.js` and `js/exercises.js`.
 
 This is the format for everything the app saves and exports. It is designed once, as v1, so that later features add to it without breaking it.
 
@@ -36,7 +36,7 @@ A new IndexedDB database named `workout-tracker`. The pre-v1 database (`HybridAt
 | `settings` | name | Units, sound, active routine, equipped cosmetics |
 | `purchases` | `id` | Shop purchases |
 
-An unfinished workout is autosaved to `localStorage` under `wt:draft`, in the same shape as a session.
+An unfinished workout is autosaved to `localStorage` under `wt:draft:<routineId>:<dayId>:<variant or ->`, in the same shape as a session plus `updatedAt`. Drafts keep empty sets too, so values go back into the right rows.
 
 ## Ids and times
 
@@ -80,6 +80,7 @@ Muscle groups are a fixed list: `chest`, `back`, `shoulders`, `biceps`, `triceps
   days: [{
     id: 'lower_a',
     name: 'Lower Body A',
+    shortName: 'Mon',                  // optional label for the day picker; defaults to name
     codename: 'Operation Iron Legs',   // optional mission name
     focus: 'Heavy quads and glutes',   // optional
     weekday: 1,                        // optional, 0 = Sunday. Used to preselect today's day
@@ -100,6 +101,7 @@ Muscle groups are a fixed list: `chest`, `back`, `shoulders`, `biceps`, `triceps
 }
 ```
 
+- Block and item `id`s may be left out of a routine file; they are filled in as `b1`, `b1i1` and so on, by position. Once a routine has sessions, don't reorder blocks or items without giving them explicit ids.
 - A **block** groups items done together. A superset is a block with two or more items. This replaces today's `superset: 'Superset 1'` label.
 - A **swap** points to a different exercise. Before v1, the gym and home versions of a slot shared one id, so squats and split squats landed on one progress chart. In v1 they are separate exercises with separate charts.
 - **Any variant counts as doing the day.** A session records its `dayId` and its `variant`. Whether today's workout is done, and everything built on that (missions, heat stars, streaks, cash), looks only at `dayId`. A home session of Lower Body A is Lower Body A.
@@ -125,6 +127,7 @@ Muscle groups are a fixed list: `chest`, `back`, `shoulders`, `biceps`, `triceps
     exerciseId: 'back_squat',
     exerciseName: 'Barbell Back Squat',     // copied at save time
     tracking: 'weight_reps',                // copied at save time
+    itemId: 'b1i1',                         // optional: the routine item this came from
     blockId: 'b1',                          // optional
     target: { reps: [6, 8], rir: [1, 2] },  // copied at save time
     sets: [{

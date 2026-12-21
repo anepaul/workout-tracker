@@ -1,73 +1,72 @@
-/* =========================================================================
-   3. APP STATE & INITIALIZATION
-   ========================================================================= */
-let currentTab = 'train';
-let selectedDayId = 'mon';
-let workoutMode = 'gym'; // 'gym' | 'home'
+/* App state and startup. Loaded last: every other file only defines things. */
+
 let allSessions = [];
-let trendMetric = 'maxWeight'; // 'maxWeight' | 'est1RM'
-let trendsChart = null;
-let pendingModalAction = null;
+let settings = { ...DEFAULT_SETTINGS };
+let activeRoutine = null;
+let selectedDayId = null;
+let variantId = null;
+let workoutStartedAt = null; // when the first set of the workout on screen was logged
 
-// Rest Timer State (counts down to a fixed end time, so it stays right if the phone locks)
-let timerSeconds = 120;
-let timerRemaining = 120;
-let timerEndAt = null;
-let timerInterval = null;
-let timerRunning = false;
+/** Re-read everything from storage and redraw. Used at startup, after imports and after clearing. */
+async function reloadData() {
+  const [sessions, savedSettings, customExercises, routines] = await Promise.all([
+    Store.getSessions(), Store.getSettings(), Store.getAll('exercises'), Store.getAll('routines')
+  ]);
+  allSessions = sessions;
+  settings = savedSettings;
+  setCustomExercises(customExercises);
+  setCustomRoutines(routines);
+  useRoutine(settings.activeRoutineId);
+  renderAll();
+}
 
-const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-const isStandalone = () => window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+/** Switch the workout screen to a routine, keeping the day and variant if they still exist. */
+function useRoutine(routineId) {
+  activeRoutine = getRoutine(routineId);
+  if (!activeRoutine.days.some(d => d.id === selectedDayId)) selectedDayId = dayForToday(activeRoutine);
+  if (!activeRoutine.variants.some(v => v.id === variantId)) variantId = activeRoutine.variants[0]?.id ?? null;
+}
 
-window.addEventListener('DOMContentLoaded', async () => {
-  // Auto-select today's day of week (Mon=1 .. Sat=6, Sun defaults to Mon)
-  const dow = new Date().getDay();
-  const dowMap = { 1: 'mon', 2: 'tue', 3: 'wed', 4: 'thu', 5: 'fri', 6: 'sat' };
-  if (dowMap[dow]) selectedDayId = dowMap[dow];
-
-  // Reopen an unfinished workout (e.g. if iOS closed the app between sets)
-  pruneDrafts();
-  const recent = findRecentDraft();
-  if (recent && WORKOUT_PLAN.some(d => d.id === recent.dayId)) {
-    selectedDayId = recent.dayId;
-    if (recent.mode === 'gym' || recent.mode === 'home') workoutMode = recent.mode;
-  }
-
-  try {
-    await LocalDB.init();
-    allSessions = await LocalDB.getAllSessions();
-  } catch (err) {
-    showToast('Storage error: ' + err.message, true);
-  }
-
+function renderAll() {
+  setHeader('train');
   renderDaySelector();
   renderActiveWorkout();
-  populateTrendsDropdown();
+  renderTimerPresets();
   updateDataTabStats();
+}
+
+/** Reopen an unfinished workout (e.g. if iOS closed the app between sets). */
+function resumeRecentDraft() {
+  pruneDrafts();
+  const recent = findRecentDraft();
+  if (!recent || recent.routineId !== activeRoutine.id || !activeRoutine.days.some(d => d.id === recent.dayId)) return false;
+  selectedDayId = recent.dayId;
+  if (recent.variant && activeRoutine.variants.some(v => v.id === recent.variant)) variantId = recent.variant;
+  return true;
+}
+
+window.addEventListener('DOMContentLoaded', async () => {
+  try {
+    await Store.open();
+    await cleanUpLegacyData();
+    await reloadData();
+    if (resumeRecentDraft()) {
+      renderAll();
+      showToast('Picked up your unsaved workout.');
+    }
+  } catch (err) {
+    if (!activeRoutine) useRoutine(settings.activeRoutineId);
+    renderAll();
+    showToast('Storage error: ' + err.message, true);
+  }
   setupStorageStatus();
   setupWorkoutAutosave();
   setupKeyboardHandling();
-  if (recent) showToast('Picked up your unsaved workout.');
+  document.documentElement.dataset.ready = 'true';
 });
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
-  });
-}
-
-function escapeHtml(value) {
-  return String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-}
-
-function setupKeyboardHandling() {
-  const isField = el => el && el.matches && el.matches('input:not([type="file"]), textarea, select');
-  document.addEventListener('focusin', e => {
-    if (isField(e.target)) document.body.classList.add('keyboard-open');
-  });
-  document.addEventListener('focusout', () => {
-    setTimeout(() => {
-      if (!isField(document.activeElement)) document.body.classList.remove('keyboard-open');
-    }, 60);
   });
 }

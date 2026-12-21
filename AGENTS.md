@@ -19,87 +19,79 @@ When a feature trades off between these, prefer *easy* over *feature-rich*.
 
 ## Current state
 
-The app started as a single hardcoded "Hybrid Athlete" plan. Moving it toward the vision above (especially configurability) is the main ongoing work.
+A rebuild is under way: configurable routines, an 80s-neon game layer, and richer results. The task list is `docs/PLAN.md`; tick items there as they merge. The saved-data format is specified in `docs/DATA_MODEL.md` and is the source of truth for anything stored or exported.
 
 - Live at https://anepaul.github.io/workout-tracker/ (GitHub Pages, served from `main`).
 - Installable as an iPhone Home Screen app (PWA). iOS Safari is the primary target.
 
 ## Architecture
 
-There is no build step for JavaScript. It's plain HTML, CSS and vanilla JS.
+No build step for JavaScript: plain HTML, CSS and vanilla JS, loaded as ordinary `<script>` tags that share globals. Every file only defines things except `js/app.js`, which is loaded last and starts the app.
 
 | Path | What it is |
 | --- | --- |
-| `index.html` | The whole app: markup, plus one inline `<script>` with all the logic |
+| `index.html` | Markup and the ordered list of script tags |
+| `js/util.js` | Small shared helpers (`escapeHtml`, dates, units, CSV) |
+| `js/exercises.js` | Built-in exercise library and muscle groups |
+| `js/routines.js` | Routine registry: `registerRoutine`, `normalizeRoutine`, day and item lookups |
+| `routines/*.js` | One built-in routine per file, pure data |
+| `js/sessions.js` | Pure functions over saved sessions (volume, last entry, set formatting) |
+| `js/migrations.js` | `SCHEMA_VERSION`, upgrade steps, `upgradeBackup` |
+| `js/store.js` | IndexedDB (`Store`), backups (`readBackup`, `planImport`, `applyImport`), legacy cleanup |
+| `js/ui.js`, `js/drafts.js`, `js/train.js`, `js/history.js`, `js/trends.js`, `js/timer.js`, `js/data.js` | One file per screen or concern |
+| `js/app.js` | App state and startup |
 | `app.css` | **Generated** Tailwind output. Don't hand-edit it |
-| `src/input.css` | Tailwind source: custom components and utilities |
-| `tailwind.config.js` | Tailwind theme (iOS-style colors, safe-area helpers) |
+| `src/input.css`, `tailwind.config.js` | Tailwind source and theme |
 | `sw.js` | Service worker: cache-first with background refresh |
-| `manifest.webmanifest` | PWA manifest |
-| `vendor/chart.umd.min.js` | Chart.js, vendored so it works offline. Don't swap it for a CDN |
-| `icons/` | App and touch icons |
+| `vendor/` | Third-party files, vendored so the app works offline. Never swap them for a CDN |
+| `tests/` | Playwright browser tests |
+| `docs/` | Plan and data model |
 
-### Inside `index.html`'s script (numbered section comments)
+### Adding a routine
 
-- `WORKOUT_PLAN`: array of days. Each day has `{ id, shortLabel, dayName, title, focus, type: 'lifting' | 'run', exercises?, runId? }`. Each exercise has `{ id, gym, home, superset?, sets, reps, rir, note }`.
-- `LocalDB`: an IndexedDB wrapper (`HybridAthleteDB`, store `sessions`, keyPath `id`, index `timestamp`).
-- Drafts: an in-progress workout autosaves to `localStorage` under `hat_draft_<plan>` so a reload or app kill doesn't lose sets.
-- Tabs: Workout, History, Trends (Chart.js), Data (export/import/clear). Plus a rest timer drawer that uses Wake Lock and a beep.
-
-### Saved session shape
-
-```js
-{
-  id: 'sess_<ms>', timestamp, dayId, dayName, title,
-  type: 'lifting' | 'run', mode: 'gym' | 'home' | 'outdoor', notes,
-  exercises?: [{ exerciseId, name, sets: [{ set, weight, reps, rir, done }] }],
-  runData?: { duration, avgHr }
-}
-```
-
-Exercise `id`s link history, PRs and trends across sessions. **Never rename or reuse an existing exercise id.** Add new ids instead.
+Create `routines/<name>.js` that calls `registerRoutine({...})` (copy `routines/hybrid-athlete.js`), add a `<script>` tag for it after `js/routines.js` in `index.html`, and add it to `ASSETS` in `sw.js`. Use exercise ids from `js/exercises.js`; add new exercises there if needed.
 
 ## Rules for changes
 
 ### Data safety (most important)
 
-- Users have real training history in IndexedDB on their phones. **Any change to the session or plan shape must be backward compatible**, or must ship with a migration: bump `DB_VERSION` and handle it in `onupgradeneeded`, or normalize old records on read.
-- Old JSON exports must keep importing.
+- Follow `docs/DATA_MODEL.md`. Adding an optional field, a new list value or a new store with defaults is fine. Renaming, removing or changing the meaning of a field needs a `SCHEMA_VERSION` bump and an upgrade step in `js/migrations.js`, with a test.
+- **Never rename or reuse an id** (exercise, routine, day, item). Retire things with `archived: true`.
+- Game progress (cash, rank, stars, achievements) is calculated from sessions, never stored.
+- Backups must round-trip, and import must never overwrite silently.
 - Destructive actions (delete, clear, overwrite on import) need explicit confirmation.
 
 ### Offline and service worker
 
-- Adding, renaming or removing any file the app loads means updating `ASSETS` in `sw.js` **and** bumping `CACHE` (e.g. `hybridlog-v3` → `hybridlog-v4`).
+- Adding, renaming or removing any file the app loads means updating `ASSETS` in `sw.js` **and** bumping `CACHE`. `tests/offline.spec.js` fails if a loaded file is missing from `ASSETS`.
 - Changing an existing cached file's contents also needs a `CACHE` bump, so installed copies pick it up promptly.
 - No external network requests: no fonts, analytics or CDN scripts.
 
 ### Styling
 
-- Use Tailwind classes in `index.html`. After adding classes that weren't used before, rebuild:
-  ```
-  npx tailwindcss@3 -c tailwind.config.js -i src/input.css -o app.css --minify
-  ```
-  Commit the regenerated `app.css` with the change.
-- Follow the existing dark, iOS-native look (`ios-*` colors in `tailwind.config.js`).
+- Use Tailwind classes in `index.html` and `js/`. After adding classes that weren't used before, run `npm run build:css` and commit the regenerated `app.css`.
 - Respect safe areas (`pb-safe`, `px-safe`) and test layouts at small iPhone widths (375px, and down to 320px).
 
 ### Code style
 
-- Vanilla JS with no frameworks or bundlers, and no new dependencies unless they're vendored and clearly worth their weight.
-- Keep the numbered section structure in the script. If `index.html` grows unwieldy, splitting into plain `<script src>` files is fine (add them to `sw.js`).
-- Escape user-provided text with `escapeHtml()` before putting it in `innerHTML`.
+- Vanilla JS with no frameworks or bundlers. New runtime dependencies only if vendored and clearly worth their weight. Dev-only tools go in `package.json`.
+- Escape any text that comes from data (routines, exercises, notes) with `escapeHtml()` before putting it in `innerHTML`. Pass ids to inline handlers through `data-` attributes, not string interpolation.
 - Wrap `localStorage` access in try/catch (it throws in some private modes).
 
 ## Testing
 
-There's no automated test suite yet. Before you call a change done:
+Browser acceptance tests run with Playwright on an iPhone-size WebKit and a phone-size Chromium.
 
-1. Serve locally: `python3 -m http.server 8000`, then open http://localhost:8000.
-2. Check the golden path: pick a day → log sets → finish → the session shows up in History and Trends.
-3. Reload mid-workout and confirm the draft restores.
-4. Check offline: in DevTools, go to Application → Service Workers, tick "Offline", and reload.
-5. Check a mobile viewport (iPhone SE size) for overflow and tap-target size.
-6. If the data shape changed, import an export made by the previous version.
+```
+npm install
+npx playwright install chromium webkit   # first time only
+npm test
+```
+
+- Work test-first: write the acceptance test for a feature, watch it fail for the right reason, then implement.
+- `tests/helpers.js` has shared steps (`openApp`, `pickDay`, `logSet`, `finishWorkout`, `readStore`, `importBackupFile`).
+- Pages set `data-ready="true"` on `<html>` when startup is finished; tests wait for it.
+- Also look at new screens at 320px wide before calling them done.
 
 ## Git
 

@@ -28,7 +28,7 @@
     <div class="max-w-lg mx-auto flex items-center justify-between">
       <div>
         <h1 id="header-title" class="text-xl font-bold tracking-tight">Train</h1>
-        <p id="header-subtitle" class="text-xs text-ios-gray font-medium">Hybrid DUP • 1–2 RIR Protocol</p>
+        <p id="header-subtitle" class="text-xs text-ios-gray font-medium"></p>
       </div>
       <div class="flex items-center gap-2">
         <button id="timer-toggle-btn" onclick="toggleTimerDrawer()" class="flex items-center gap-1.5 bg-ios-card hover:bg-ios-elevated border border-ios-border/80 px-3.5 py-2 rounded-full text-xs font-semibold text-ios-blue transition active:scale-95">
@@ -59,8 +59,6 @@
           </div>
           <!-- Gym / Home Toggle -->
           <div id="mode-toggle-container" class="bg-black p-1 rounded-xl border border-ios-border/60 flex items-center shrink-0">
-            <button id="btn-mode-gym" onclick="setWorkoutMode('gym')" class="px-3.5 py-2 rounded-lg text-xs font-semibold transition">Gym</button>
-            <button id="btn-mode-home" onclick="setWorkoutMode('home')" class="px-3.5 py-2 rounded-lg text-xs font-semibold transition">Home</button>
           </div>
         </div>
       </div>
@@ -70,8 +68,8 @@
 
       <!-- Session Notes -->
       <div class="bg-ios-card border border-ios-border/60 rounded-2xl p-4">
-        <label for="session-notes" class="block text-xs font-semibold text-ios-gray uppercase tracking-wider mb-2">Session Notes (Sleep, Hydration, Cervical Tension)</label>
-        <textarea id="session-notes" rows="2" placeholder="e.g., Neutral neck on squats, 3L water pre-session..." class="w-full bg-black/60 border border-ios-border/70 rounded-xl px-3 py-2.5 text-base text-white placeholder-ios-gray/60 focus:outline-none focus:border-ios-blue"></textarea>
+        <label for="session-notes" class="block text-xs font-semibold text-ios-gray uppercase tracking-wider mb-2">Session Notes</label>
+        <textarea id="session-notes" rows="2" placeholder="How did it feel? Sleep, energy, anything to remember..." class="w-full bg-black/60 border border-ios-border/70 rounded-xl px-3 py-2.5 text-base text-white placeholder-ios-gray/60 focus:outline-none focus:border-ios-blue"></textarea>
       </div>
 
       <!-- Finish & Save Button -->
@@ -177,7 +175,7 @@
         <label class="w-full px-4 py-4 flex items-center justify-between hover:bg-ios-elevated/60 active:bg-ios-elevated transition cursor-pointer">
           <div>
             <p class="text-sm font-semibold text-white">Import JSON Backup</p>
-            <p class="text-xs text-ios-gray">Restore or merge saved sessions</p>
+            <p class="text-xs text-ios-gray">Add workouts from a backup file</p>
           </div>
           <span class="text-ios-blue text-xs font-bold">Import</span>
           <input id="import-json-input" type="file" accept=".json,application/json" onchange="importJSON(event)" class="hidden" />
@@ -194,7 +192,7 @@
         <button onclick="promptClearDatabase()" class="w-full px-4 py-4 flex items-center justify-between hover:bg-ios-red/10 active:bg-ios-red/20 transition text-left">
           <div>
             <p class="text-sm font-semibold text-ios-red">Clear Local Database</p>
-            <p class="text-xs text-ios-gray">Permanently wipe all saved sessions</p>
+            <p class="text-xs text-ios-gray">Permanently erase everything on this device</p>
           </div>
           <span class="text-ios-red text-xs font-bold">Wipe</span>
         </button>
@@ -218,12 +216,7 @@
         </button>
       </div>
     </div>
-    <div class="grid grid-cols-4 gap-2">
-      <button onclick="setTimerPreset(60)" class="bg-black/60 hover:bg-black border border-ios-border/60 rounded-xl py-3 text-sm font-semibold text-white active:scale-95 transition">60s</button>
-      <button onclick="setTimerPreset(90)" class="bg-black/60 hover:bg-black border border-ios-border/60 rounded-xl py-3 text-sm font-semibold text-white active:scale-95 transition">90s</button>
-      <button onclick="setTimerPreset(120)" class="bg-black/60 hover:bg-black border border-ios-border/60 rounded-xl py-3 text-sm font-semibold text-white active:scale-95 transition">2m</button>
-      <button onclick="setTimerPreset(180)" class="bg-black/60 hover:bg-black border border-ios-border/60 rounded-xl py-3 text-sm font-semibold text-white active:scale-95 transition">3m</button>
-    </div>
+    <div id="timer-presets" class="grid grid-cols-4 gap-2"></div>
   </div>
 
   <!-- Bottom Tab Navigation (iOS Style) -->
@@ -265,16 +258,21 @@
       <h3 id="modal-title" class="text-base font-bold text-white">Confirm Action</h3>
       <p id="modal-message" class="text-xs text-ios-gray leading-relaxed"></p>
       <div class="grid grid-cols-2 gap-2.5 pt-1">
-        <button onclick="closeModal()" class="bg-ios-elevated text-white text-xs font-semibold py-2.5 rounded-xl">Cancel</button>
+        <button id="modal-cancel-btn" class="bg-ios-elevated text-white text-xs font-semibold py-2.5 rounded-xl">Cancel</button>
         <button id="modal-confirm-btn" class="bg-ios-red text-white text-xs font-bold py-2.5 rounded-xl">Confirm</button>
       </div>
     </div>
   </div>
 
-  <script src="js/plan.js"></script>
-  <script src="js/db.js"></script>
-  <script src="js/drafts.js"></script>
+  <script src="js/util.js"></script>
+  <script src="js/exercises.js"></script>
+  <script src="js/routines.js"></script>
+  <script src="routines/hybrid-athlete.js"></script>
+  <script src="js/sessions.js"></script>
+  <script src="js/migrations.js"></script>
+  <script src="js/store.js"></script>
   <script src="js/ui.js"></script>
+  <script src="js/drafts.js"></script>
   <script src="js/train.js"></script>
   <script src="js/history.js"></script>
   <script src="js/trends.js"></script>

@@ -1,158 +1,169 @@
-/* =========================================================================
-   5. TRAIN TAB: RENDERING & LOGGING
-   ========================================================================= */
+/* Workout screen: pick a day, log sets, finish. Works for any routine:
+   each item renders by its exercise's `tracking` type. */
+
+function currentDay() {
+  return getDay(activeRoutine, selectedDayId);
+}
+
+/** The variant a session records. Cardio-only days have none. */
+function currentVariant() {
+  return isCardioOnly(currentDay()) ? null : variantId;
+}
+
 function renderDaySelector() {
-  const container = document.getElementById('day-selector');
-  container.innerHTML = WORKOUT_PLAN.map(day => {
+  document.getElementById('day-selector').innerHTML = activeRoutine.days.map(day => {
     const active = day.id === selectedDayId;
     return `
-      <button onclick="selectDay('${day.id}')" class="shrink-0 px-4 py-2.5 rounded-xl text-xs font-bold border transition active:scale-95 ${
-        active
-          ? 'bg-ios-blue border-ios-blue text-white shadow-md shadow-ios-blue/25'
-          : 'bg-ios-card border-ios-border/60 text-ios-gray hover:text-white'
-      }">
-        ${day.shortLabel}
-      </button>
-    `;
+      <button onclick="selectDay(this.dataset.id)" data-id="${escapeHtml(day.id)}" class="shrink-0 px-4 py-2.5 rounded-xl text-xs font-bold border transition active:scale-95 ${
+        active ? 'bg-ios-blue border-ios-blue text-white shadow-md shadow-ios-blue/25' : 'bg-ios-card border-ios-border/60 text-ios-gray hover:text-white'
+      }">${escapeHtml(day.shortName)}</button>`;
   }).join('');
 }
 
 function selectDay(dayId) {
+  saveDraft();
   selectedDayId = dayId;
   renderDaySelector();
   renderActiveWorkout();
 }
 
-function setWorkoutMode(mode) {
-  workoutMode = mode;
+function setVariant(id) {
+  saveDraft();
+  variantId = id;
   renderActiveWorkout();
 }
 
-function getPreviousExerciseData(exerciseId) {
-  for (const session of allSessions) {
-    if (session.type === 'lifting' && session.exercises) {
-      const found = session.exercises.find(e => e.exerciseId === exerciseId);
-      if (found && found.sets && found.sets.length > 0) return found.sets;
-    }
-  }
-  return null;
-}
-
-function getPreviousRunData() {
-  return allSessions.find(s => s.type === 'run') || null;
+function renderVariantToggle(day) {
+  const el = document.getElementById('mode-toggle-container');
+  const show = activeRoutine.variants.length > 1 && !isCardioOnly(day);
+  el.classList.toggle('hidden', !show);
+  el.innerHTML = show ? activeRoutine.variants.map(v => `
+    <button id="btn-mode-${escapeHtml(v.id)}" onclick="setVariant(this.dataset.id)" data-id="${escapeHtml(v.id)}" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+      v.id === variantId ? 'bg-ios-elevated text-white' : 'text-ios-gray'
+    }">${escapeHtml(v.name)}</button>`).join('') : '';
 }
 
 function renderActiveWorkout() {
-  const plan = WORKOUT_PLAN.find(d => d.id === selectedDayId);
-  document.getElementById('workout-day-badge').textContent = plan.dayName;
-  document.getElementById('workout-title').textContent = plan.title;
-  document.getElementById('workout-focus').textContent = plan.focus;
+  const day = currentDay();
+  document.getElementById('workout-day-badge').textContent = day.weekday != null ? WEEKDAY_NAMES[day.weekday] : 'Any day';
+  document.getElementById('workout-title').textContent = day.name;
+  document.getElementById('workout-focus').textContent = day.focus || '';
   document.getElementById('session-notes').value = '';
+  workoutStartedAt = null;
+  renderVariantToggle(day);
 
-  // Show/Hide Gym-Home toggle
-  const toggleEl = document.getElementById('mode-toggle-container');
-  if (plan.type === 'lifting') {
-    toggleEl.classList.remove('hidden');
-    document.getElementById('btn-mode-gym').className = `px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
-      workoutMode === 'gym' ? 'bg-ios-elevated text-white' : 'text-ios-gray'
-    }`;
-    document.getElementById('btn-mode-home').className = `px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
-      workoutMode === 'home' ? 'bg-ios-elevated text-white' : 'text-ios-gray'
-    }`;
-  } else {
-    toggleEl.classList.add('hidden');
-  }
-
-  const container = document.getElementById('workout-exercises');
-
-  if (plan.type === 'run') {
-    const prevRun = getPreviousRunData();
-    const prevText = prevRun
-      ? `Last 5km: ${prevRun.runData.duration} mins • ${prevRun.runData.avgHr || '--'} bpm (${new Date(prevRun.timestamp).toLocaleDateString()})`
-      : 'No previous 5km run logged yet.';
-
-    container.innerHTML = `
-      <div class="bg-ios-card border border-ios-border/60 rounded-2xl p-4 space-y-4">
-        <div class="flex items-center justify-between">
-          <h3 class="text-base font-bold text-white">5km Zone 2 Run</h3>
-          <span class="text-[11px] font-bold text-ios-green bg-ios-green/15 px-2.5 py-0.5 rounded-full">Aerobic</span>
-        </div>
-        <p class="text-xs text-ios-gray">${prevText}</p>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-ios-gray mb-1.5">Duration (mins)</label>
-            <input id="run-duration" type="number" step="0.1" inputmode="decimal" enterkeyhint="next" placeholder="${prevRun ? prevRun.runData.duration : '28.0'}" class="w-full bg-black border border-ios-border/80 rounded-xl px-3 py-3 text-base font-bold text-white focus:outline-none focus:border-ios-blue" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-ios-gray mb-1.5">Avg HR (bpm)</label>
-            <input id="run-hr" type="number" inputmode="numeric" enterkeyhint="done" placeholder="${prevRun && prevRun.runData.avgHr ? prevRun.runData.avgHr : '142'}" class="w-full bg-black border border-ios-border/80 rounded-xl px-3 py-3 text-base font-bold text-white focus:outline-none focus:border-ios-blue" />
-          </div>
-        </div>
-      </div>
-    `;
-    restoreDraft(plan);
-    return;
-  }
-
-  // Render Lifting Exercises
-  container.innerHTML = plan.exercises.map((ex, exIdx) => {
-    const displayName = workoutMode === 'gym' ? ex.gym : ex.home;
-    const prevSets = getPreviousExerciseData(ex.id);
-
-    let setsRows = '';
-    for (let s = 0; s < ex.sets; s++) {
-      const prev = prevSets && prevSets[s] ? `${prevSets[s].weight || 0}×${prevSets[s].reps || 0}` : '—';
-      const prevWeightPh = prevSets && prevSets[s] && prevSets[s].weight ? prevSets[s].weight : 'lbs';
-      const prevRepsPh = prevSets && prevSets[s] && prevSets[s].reps ? prevSets[s].reps : ex.reps.split('-')[0];
-
-      setsRows += `
-        <div class="set-grid py-1.5 set-row" data-ex-idx="${exIdx}" data-set-idx="${s}">
-          <div class="text-center text-xs font-bold text-ios-gray">${s + 1}</div>
-          <div class="text-center text-[11px] font-medium text-ios-gray truncate">${prev}</div>
-          <input type="number" step="0.5" inputmode="decimal" enterkeyhint="next" aria-label="Set ${s + 1} weight" placeholder="${prevWeightPh}" class="set-weight w-full min-w-0 bg-black border border-ios-border/70 rounded-lg py-2 px-1 text-center text-base font-semibold text-white placeholder-ios-gray/50 focus:outline-none focus:border-ios-blue" />
-          <input type="number" inputmode="numeric" enterkeyhint="next" aria-label="Set ${s + 1} reps" placeholder="${prevRepsPh}" class="set-reps w-full min-w-0 bg-black border border-ios-border/70 rounded-lg py-2 px-1 text-center text-base font-semibold text-white placeholder-ios-gray/50 focus:outline-none focus:border-ios-blue" />
-          <input type="number" step="0.5" inputmode="decimal" enterkeyhint="next" aria-label="Set ${s + 1} reps in reserve" placeholder="${ex.rir}" class="set-rir w-full min-w-0 bg-black border border-ios-border/70 rounded-lg py-2 px-1 text-center text-base font-semibold text-white placeholder-ios-gray/50 focus:outline-none focus:border-ios-blue" />
-          <div class="flex justify-center">
-            <button type="button" onclick="toggleSetComplete(this)" aria-label="Mark set ${s + 1} done" aria-pressed="false" class="set-check w-10 h-10 rounded-xl bg-ios-elevated border border-ios-border flex items-center justify-center text-ios-gray transition active:scale-90" data-done="false">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-            </button>
-          </div>
-        </div>
-      `;
-    }
-
-    return `
-      <div class="bg-ios-card border border-ios-border/60 rounded-2xl p-4 space-y-2.5 exercise-card" data-ex-id="${ex.id}" data-ex-name="${escapeHtml(displayName)}">
-        <div class="flex items-start justify-between gap-2">
-          <div>
-            <div class="flex items-center gap-2 flex-wrap">
-              <h3 class="text-sm font-bold text-white">${displayName}</h3>
-              ${ex.superset ? `<span class="text-[10px] font-bold uppercase tracking-wider text-ios-purple bg-ios-purple/15 px-2 py-0.5 rounded-full">${ex.superset}</span>` : ''}
-            </div>
-            <p class="text-[11px] text-ios-gray mt-0.5">${ex.sets} sets × ${ex.reps} reps • Target ${ex.rir} RIR</p>
-          </div>
-        </div>
-        ${ex.note ? `<p class="text-[11px] text-ios-orange/90 bg-ios-orange/10 border border-ios-orange/20 rounded-lg px-2.5 py-1.5">${ex.note}</p>` : ''}
-
-        <!-- Column Headers -->
-        <div class="set-grid text-[10px] font-bold uppercase tracking-wider text-ios-gray pt-1 border-b border-ios-border/40 pb-1">
-          <div class="text-center">Set</div>
-          <div class="text-center">Prev</div>
-          <div class="text-center">Lbs</div>
-          <div class="text-center">Reps</div>
-          <div class="text-center">RIR</div>
-          <div class="text-center">✓</div>
-        </div>
-        <div class="divide-y divide-ios-border/30">${setsRows}</div>
-      </div>
-    `;
+  let supersetCount = 0;
+  document.getElementById('workout-exercises').innerHTML = day.blocks.map(block => {
+    const label = block.type === 'straight' ? '' : `${block.type === 'circuit' ? 'Circuit' : 'Superset'} ${++supersetCount}`;
+    return block.items.map(item => renderItemCard(block, item, label)).join('');
   }).join('');
-  restoreDraft(plan);
+  restoreDraft();
+}
+
+const INPUT_CLASS = 'w-full min-w-0 bg-black border border-ios-border/70 rounded-lg py-2 px-1 text-center text-base font-semibold text-white placeholder-ios-gray/50 focus:outline-none focus:border-ios-blue';
+const CHECK_ICON = '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>';
+
+function checkButton(setNumber) {
+  return `<div class="flex justify-center">
+    <button type="button" onclick="toggleSetComplete(this)" aria-label="Mark set ${setNumber} done" aria-pressed="false" class="set-check w-10 h-10 rounded-xl bg-ios-elevated border border-ios-border flex items-center justify-center text-ios-gray transition active:scale-90" data-done="false">${CHECK_ICON}</button>
+  </div>`;
+}
+
+function targetText(item, tracking) {
+  const t = item.target;
+  if (tracking === 'distance_duration') return t.distance ? `${t.distance} ${t.distanceUnit || settings.distanceUnit}` : '';
+  if (tracking === 'duration') return `${item.sets} sets${t.durationSec ? ` × ${t.durationSec} s` : ''}`;
+  return [`${item.sets} sets${t.reps ? ` × ${formatRange(t.reps)} reps` : ''}`, t.rir ? `Target ${formatRange(t.rir)} RIR` : ''].filter(Boolean).join(' • ');
+}
+
+function renderItemCard(block, item, supersetLabel) {
+  const ex = itemExercise(item, variantId);
+  const prev = lastEntryFor(allSessions, ex.id);
+  const body = ex.tracking === 'distance_duration' ? cardioBody(item, prev)
+    : ex.tracking === 'duration' ? durationRows(item, prev)
+    : repRows(item, ex, prev);
+  return `
+    <div class="exercise-card bg-ios-card border border-ios-border/60 rounded-2xl p-4 space-y-2.5" data-item-id="${escapeHtml(item.id)}" data-ex-id="${escapeHtml(ex.id)}">
+      <div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <h3 class="text-sm font-bold text-white">${escapeHtml(ex.name)}</h3>
+          ${supersetLabel ? `<span class="text-[10px] font-bold uppercase tracking-wider text-ios-purple bg-ios-purple/15 px-2 py-0.5 rounded-full">${supersetLabel}</span>` : ''}
+        </div>
+        <p class="text-[11px] text-ios-gray mt-0.5">${escapeHtml(targetText(item, ex.tracking))}</p>
+      </div>
+      ${item.note ? `<p class="text-[11px] text-ios-orange/90 bg-ios-orange/10 border border-ios-orange/20 rounded-lg px-2.5 py-1.5">${escapeHtml(item.note)}</p>` : ''}
+      ${body}
+    </div>`;
+}
+
+function repRows(item, ex, prev) {
+  const unit = settings.weightUnit;
+  const bodyweight = ex.tracking === 'bodyweight_reps';
+  const rows = Array.from({ length: item.sets }, (_, s) => {
+    const p = prev && prev.sets[s];
+    const prevWeight = p && p.weight ? roundWeight(convertWeight(p.weight, p.weightUnit || unit, unit)) : null;
+    return `
+      <div class="set-grid py-1.5 set-row" data-set-idx="${s}">
+        <div class="text-center text-xs font-bold text-ios-gray">${s + 1}</div>
+        <div class="text-center text-[11px] font-medium text-ios-gray truncate">${p ? escapeHtml(formatSet(p, ex.tracking, unit).replace(` ${unit}`, '')) : '—'}</div>
+        <input type="number" step="0.5" inputmode="decimal" enterkeyhint="next" aria-label="Set ${s + 1} ${bodyweight ? 'added weight' : 'weight'}" placeholder="${prevWeight ?? (bodyweight ? '+0' : unit)}" class="set-weight ${INPUT_CLASS}" />
+        <input type="number" inputmode="numeric" enterkeyhint="next" aria-label="Set ${s + 1} reps" placeholder="${p && p.reps ? p.reps : (item.target.reps ? item.target.reps[0] : '')}" class="set-reps ${INPUT_CLASS}" />
+        <input type="number" step="0.5" inputmode="decimal" enterkeyhint="next" aria-label="Set ${s + 1} reps in reserve" placeholder="${item.target.rir ? formatRange(item.target.rir) : ''}" class="set-rir ${INPUT_CLASS}" />
+        ${checkButton(s + 1)}
+      </div>`;
+  }).join('');
+  return `
+    <div class="set-grid text-[10px] font-bold uppercase tracking-wider text-ios-gray pt-1 border-b border-ios-border/40 pb-1">
+      <div class="text-center">Set</div><div class="text-center">Prev</div>
+      <div class="text-center">${bodyweight ? '+' : ''}${unit}</div><div class="text-center">Reps</div>
+      <div class="text-center">RIR</div><div class="text-center">✓</div>
+    </div>
+    <div class="divide-y divide-ios-border/30">${rows}</div>`;
+}
+
+function durationRows(item, prev) {
+  const rows = Array.from({ length: item.sets }, (_, s) => {
+    const p = prev && prev.sets[s];
+    return `
+      <div class="duration-grid py-1.5 set-row" data-set-idx="${s}">
+        <div class="text-center text-xs font-bold text-ios-gray">${s + 1}</div>
+        <div class="text-center text-[11px] font-medium text-ios-gray">${p ? `${p.durationSec} s` : '—'}</div>
+        <input type="number" inputmode="numeric" enterkeyhint="next" aria-label="Set ${s + 1} seconds" placeholder="${p ? p.durationSec : (item.target.durationSec || 'sec')}" class="set-duration ${INPUT_CLASS}" />
+        ${checkButton(s + 1)}
+      </div>`;
+  }).join('');
+  return `
+    <div class="duration-grid text-[10px] font-bold uppercase tracking-wider text-ios-gray pt-1 border-b border-ios-border/40 pb-1">
+      <div class="text-center">Set</div><div class="text-center">Prev</div><div class="text-center">Seconds</div><div class="text-center">✓</div>
+    </div>
+    <div class="divide-y divide-ios-border/30">${rows}</div>`;
+}
+
+function cardioBody(item, prev) {
+  const p = prev && prev.sets[0];
+  const unit = item.target.distanceUnit || settings.distanceUnit;
+  const field = 'w-full bg-black border border-ios-border/80 rounded-xl px-3 py-3 text-base font-bold text-white focus:outline-none focus:border-ios-blue';
+  return `
+    <p class="text-xs text-ios-gray">${p ? `Last time: ${escapeHtml(formatSet(p, 'distance_duration'))}${p.avgHr ? ` • ${p.avgHr} bpm` : ''}` : 'No previous run logged yet.'}</p>
+    <div class="grid grid-cols-3 gap-2.5" data-distance-unit="${escapeHtml(unit)}">
+      <div>
+        <label class="block text-xs font-semibold text-ios-gray mb-1.5">Distance (${escapeHtml(unit)})</label>
+        <input type="number" step="0.01" inputmode="decimal" value="${item.target.distance ?? ''}" class="cardio-distance ${field}" />
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-ios-gray mb-1.5">Time (min)</label>
+        <input type="number" step="0.1" inputmode="decimal" enterkeyhint="next" placeholder="${p ? secondsToMinutes(p.durationSec) : '28.0'}" class="cardio-duration ${field}" />
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-ios-gray mb-1.5">Avg HR</label>
+        <input type="number" inputmode="numeric" enterkeyhint="done" placeholder="${p && p.avgHr ? p.avgHr : 'bpm'}" class="cardio-hr ${field}" />
+      </div>
+    </div>`;
 }
 
 function setCheckState(btn, done) {
-  btn.dataset.done = done.toString();
-  btn.setAttribute('aria-pressed', done.toString());
+  btn.dataset.done = String(done);
+  btn.setAttribute('aria-pressed', String(done));
   btn.classList.toggle('bg-ios-elevated', !done);
   btn.classList.toggle('border-ios-border', !done);
   btn.classList.toggle('text-ios-gray', !done);
@@ -166,76 +177,94 @@ function toggleSetComplete(btn) {
   saveDraft();
 }
 
-async function finishAndSaveWorkout() {
-  const plan = WORKOUT_PLAN.find(d => d.id === selectedDayId);
-  const notes = document.getElementById('session-notes').value.trim();
+/* ---- Reading the screen into a session ---------------------------------- */
 
-  const session = {
-    id: 'sess_' + Date.now(),
-    timestamp: Date.now(),
-    dayId: plan.id,
-    dayName: plan.dayName,
-    title: plan.title,
-    type: plan.type,
-    mode: plan.type === 'lifting' ? workoutMode : 'outdoor',
-    notes: notes
-  };
-
-  if (plan.type === 'run') {
-    const duration = parseFloat(document.getElementById('run-duration').value);
-    const avgHr = parseInt(document.getElementById('run-hr').value, 10) || null;
-    if (!duration || duration <= 0) {
-      showToast('Enter your 5km run duration (mins) to save.', true);
-      return;
-    }
-    session.runData = { duration, avgHr };
-  } else {
-    const cards = document.querySelectorAll('.exercise-card');
-    const loggedExercises = [];
-    let hasAnyData = false;
-
-    cards.forEach(card => {
-      const exId = card.dataset.exId;
-      const exName = card.dataset.exName;
-      const rows = card.querySelectorAll('.set-row');
-      const sets = [];
-
-      rows.forEach((row, idx) => {
-        const w = parseFloat(row.querySelector('.set-weight').value);
-        const r = parseInt(row.querySelector('.set-reps').value, 10);
-        const rir = parseFloat(row.querySelector('.set-rir').value);
-        const done = row.querySelector('.set-check').dataset.done === 'true';
-
-        if (!isNaN(w) || !isNaN(r) || done) {
-          hasAnyData = true;
-          sets.push({
-            set: idx + 1,
-            weight: isNaN(w) ? 0 : w,
-            reps: isNaN(r) ? 0 : r,
-            rir: isNaN(rir) ? null : rir,
-            done
-          });
-        }
-      });
-
-      if (sets.length > 0) {
-        loggedExercises.push({ exerciseId: exId, name: exName, sets });
-      }
-    });
-
-    if (!hasAnyData) {
-      showToast('Log at least one set before saving.', true);
-      return;
-    }
-    session.exercises = loggedExercises;
+/** Raw values of every set on a card, in order, including empty ones. */
+function readCardSets(card, tracking) {
+  if (tracking === 'distance_duration') {
+    const minutes = numOrNull(card.querySelector('.cardio-duration').value);
+    return [{
+      distance: numOrNull(card.querySelector('.cardio-distance').value),
+      distanceUnit: card.querySelector('[data-distance-unit]').dataset.distanceUnit,
+      durationSec: minutes === null ? null : Math.round(minutes * 60),
+      avgHr: numOrNull(card.querySelector('.cardio-hr').value),
+      done: minutes !== null
+    }];
   }
+  return [...card.querySelectorAll('.set-row')].map(row => {
+    const done = row.querySelector('.set-check').dataset.done === 'true';
+    if (tracking === 'duration') return { durationSec: numOrNull(row.querySelector('.set-duration').value), done };
+    return {
+      weight: numOrNull(row.querySelector('.set-weight').value),
+      reps: numOrNull(row.querySelector('.set-reps').value),
+      rir: numOrNull(row.querySelector('.set-rir').value),
+      done
+    };
+  });
+}
 
+/** Turn raw values into a saved set, or null if nothing was logged. */
+function toSavedSet(raw, tracking) {
+  const set = { type: 'normal' };
+  if (tracking === 'distance_duration') {
+    if (!raw.durationSec) return null;
+    Object.assign(set, { distance: raw.distance, distanceUnit: raw.distanceUnit, durationSec: raw.durationSec });
+    if (raw.avgHr !== null) set.avgHr = raw.avgHr;
+  } else if (tracking === 'duration') {
+    if (raw.durationSec === null && !raw.done) return null;
+    set.durationSec = raw.durationSec ?? 0;
+  } else {
+    if (raw.weight === null && raw.reps === null && !raw.done) return null;
+    if (tracking === 'weight_reps' || raw.weight !== null) Object.assign(set, { weight: raw.weight ?? 0, weightUnit: settings.weightUnit });
+    set.reps = raw.reps ?? 0;
+    if (raw.rir !== null) set.rir = raw.rir;
+  }
+  set.done = raw.done;
+  return set;
+}
+
+/** The workout on screen as a session. Drafts keep every set (raw) so they can be put back in place. */
+function collectSession({ forDraft = false } = {}) {
+  const day = currentDay();
+  const items = new Map(dayItems(day).map(x => [x.item.id, x]));
+  const entries = [];
+  document.querySelectorAll('#workout-exercises .exercise-card').forEach(card => {
+    const found = items.get(card.dataset.itemId);
+    if (!found) return;
+    const ex = itemExercise(found.item, variantId);
+    const raw = readCardSets(card, ex.tracking);
+    const sets = forDraft ? raw : raw.map(r => toSavedSet(r, ex.tracking)).filter(Boolean);
+    if (!sets.length) return;
+    entries.push({
+      exerciseId: ex.id, exerciseName: ex.name, tracking: ex.tracking,
+      itemId: found.item.id, blockId: found.block.id, target: structuredClone(found.item.target), sets
+    });
+  });
+
+  const now = Date.now();
+  const startedAt = workoutStartedAt ?? now;
+  const session = {
+    id: newId(), kind: 'workout', startedAt, endedAt: now, localDate: localDateStr(new Date(startedAt)),
+    routineId: activeRoutine.id, routineName: activeRoutine.name, dayId: day.id, dayName: day.name,
+    notes: document.getElementById('session-notes').value.trim(), entries
+  };
+  const variant = currentVariant();
+  if (variant) session.variant = variant;
+  return session;
+}
+
+async function finishAndSaveWorkout() {
+  const session = collectSession();
+  if (!session.entries.length) {
+    showToast(isCardioOnly(currentDay()) ? 'Enter your time to save.' : 'Log at least one set before saving.', true);
+    return;
+  }
   try {
-    await LocalDB.saveSession(session);
-    clearDraft(plan);
-    allSessions = await LocalDB.getAllSessions();
+    await Store.put('sessions', session);
+    clearDraft();
+    allSessions = await Store.getSessions();
     showToast('Workout saved!');
-    renderActiveWorkout(); // Refresh placeholders with new PRs/prev data
+    renderActiveWorkout();
     updateDataTabStats();
   } catch (err) {
     showToast('Failed to save: ' + err.message, true);

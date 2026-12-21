@@ -1,11 +1,9 @@
 // The core flow that every later feature must keep working:
 // pick a day, log sets, finish, and see the workout in History.
 const { test, expect } = require('@playwright/test');
+const { openApp } = require('./helpers');
 
-test.beforeEach(async ({ page }) => {
-  await page.goto('/index.html');
-  await expect(page.locator('#day-selector button').first()).toBeVisible();
-});
+test.beforeEach(async ({ page }) => { await openApp(page); });
 
 test('logging a lifting workout saves it to History', async ({ page }) => {
   await page.locator('#day-selector button', { hasText: 'Mon' }).click();
@@ -35,8 +33,8 @@ test('saving with nothing logged is refused', async ({ page }) => {
 
 test('logging a run saves it to History', async ({ page }) => {
   await page.locator('#day-selector button', { hasText: 'Wed' }).click();
-  await page.locator('#run-duration').fill('28.5');
-  await page.locator('#run-hr').fill('142');
+  await page.locator('.cardio-duration').fill('28.5');
+  await page.locator('.cardio-hr').fill('142');
   await page.getByRole('button', { name: 'Finish & Save Workout' }).click();
   await expect(page.locator('#toast')).toContainText('Workout saved');
 
