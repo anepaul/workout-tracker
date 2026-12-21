@@ -56,8 +56,8 @@ function renderBriefing(day) {
     ? `${cardio.ex.name}${cardio.item.target.distance ? ` ${cardio.item.target.distance} ${cardio.item.target.distanceUnit || settings.distanceUnit}` : ''}`
     : `${items.length} exercise${items.length === 1 ? '' : 's'} · ${items.reduce((n, x) => n + x.item.sets, 0)} sets`;
 
-  const main = items.find(x => lastEntryFor(allSessions, x.ex.id)) || null;
-  const tip = main && suggestNext(main.item, main.ex.tracking, lastEntryFor(allSessions, main.ex.id), settings.weightUnit);
+  const main = items.map(x => ({ ...x, last: lastEntryFor(allSessions, x.ex.id) })).find(x => x.last);
+  const tip = main && suggestNext(main.item, main.ex.tracking, main.last, settings.weightUnit);
   const row = (label, value, color = 'text-white') =>
     `<p class="flex justify-between gap-3"><span class="text-neon-gray shrink-0">${label}</span><span class="${color} font-semibold text-right">${escapeHtml(value)}</span></p>`;
   document.getElementById('briefing-body').innerHTML = row('The job', job) + (tip
