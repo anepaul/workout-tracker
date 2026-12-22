@@ -8,6 +8,15 @@ async function openSettings(page) {
   await expect(page.locator('#routine-list')).toBeVisible();
 }
 
+/** Save the routine editor and wait until saving has finished: the app makes the routine
+    active and redraws the list before the toast, so a tap before then can hit a list being redrawn. */
+async function saveRoutine(page) {
+  await page.evaluate(() => document.getElementById('toast').classList.add('hidden')); // so an earlier toast can't count
+  await page.locator('#routine-editor').getByRole('button', { name: 'Save' }).click();
+  await expect(page.locator('#toast')).toBeVisible();
+  await expect(page.locator('#toast')).toHaveText('Routine saved.');
+}
+
 function routineRow(page, name) {
   return page.locator('#routine-list [data-routine-id]', { hasText: name });
 }
@@ -65,7 +74,7 @@ test('a starter routine can be copied, edited and used', async ({ page }) => {
   await day1.locator('.editor-item').nth(1).getByRole('button', { name: 'Remove exercise' }).click();
   await day1.getByRole('button', { name: 'Add exercise' }).click();
   await day1.locator('.editor-item').last().locator('.editor-item-exercise').selectOption({ label: 'Goblet Squat' });
-  await editor.getByRole('button', { name: 'Save' }).click();
+  await saveRoutine(page);
   await expect(editor).toBeHidden();
 
   await expect(routineRow(page, 'My Plan')).toContainText('Active');
@@ -108,7 +117,7 @@ test('a routine can be built from scratch with timed, distance and superset exer
   const run = day.locator('.editor-item').nth(2);
   await run.locator('.editor-item-exercise').selectOption({ label: 'Run' });
   await run.locator('.editor-item-distance').fill('3');
-  await editor.getByRole('button', { name: 'Save' }).click();
+  await saveRoutine(page);
   await expect(editor).toBeHidden();
 
   await page.locator('#nav-train').click();
@@ -145,10 +154,11 @@ test('a custom routine can be deleted, and the app falls back to the default', a
   await openSettings(page);
   await routineRow(page, 'Push Pull Legs').getByRole('button', { name: 'Copy' }).click();
   await page.locator('#editor-name').fill('Temp');
-  await page.locator('#routine-editor').getByRole('button', { name: 'Save' }).click();
+  await saveRoutine(page);
   await expect(routineRow(page, 'Temp')).toContainText('Active');
 
   await routineRow(page, 'Temp').getByRole('button', { name: 'Delete' }).click();
+  await expect(page.locator('#modal-title')).toHaveText('Delete Temp?');
   await page.locator('#modal-confirm-btn').click();
   await expect(routineRow(page, 'Temp')).toHaveCount(0);
   await expect(routineRow(page, 'Hybrid Athlete')).toContainText('Active');
@@ -160,7 +170,7 @@ test('custom routines are included in backups', async ({ page }) => {
   await openSettings(page);
   await routineRow(page, 'Full Body 3-Day').getByRole('button', { name: 'Copy' }).click();
   await page.locator('#editor-name').fill('Backed Up');
-  await page.locator('#routine-editor').getByRole('button', { name: 'Save' }).click();
+  await saveRoutine(page);
 
   const downloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: /Export JSON Backup/ }).click();
@@ -191,7 +201,7 @@ test('editing a custom routine reorders days and keeps earlier workouts', async 
   await openSettings(page);
   await routineRow(page, 'Push Pull Legs').getByRole('button', { name: 'Copy' }).click();
   await page.locator('#editor-name').fill('My PPL');
-  await page.locator('#routine-editor').getByRole('button', { name: 'Save' }).click();
+  await saveRoutine(page);
   await page.locator('#nav-train').click();
   await pickDay(page, 'Push');
   await logSet(page, { weight: 185, reps: 6 });
@@ -203,7 +213,7 @@ test('editing a custom routine reorders days and keeps earlier workouts', async 
   await expect(editor.locator('h2')).toHaveText('Edit routine');
   await editor.locator('.editor-day').nth(2).getByRole('button', { name: 'Move day up' }).click();
   await expect.poll(() => editor.locator('.editor-day-name').evaluateAll(els => els.map(e => e.value))).toEqual(['Push', 'Legs', 'Pull']);
-  await editor.getByRole('button', { name: 'Save' }).click();
+  await saveRoutine(page);
 
   await page.locator('#nav-train').click();
   await expect(page.locator('#day-selector button')).toHaveText(['Push', 'Legs', 'Pull']);
