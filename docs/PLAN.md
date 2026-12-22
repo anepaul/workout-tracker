@@ -91,6 +91,7 @@ Task checklist for the rebuild. Tick a box when the task is merged to `main`. Th
 ## After v1 (work in progress)
 - [x] Mission cards look like a bright, fanned deck and sit in the middle of the screen.
 - [x] Swiping deals the next card: the deck moves up, the top card turns over, and a fresh card slides in underneath.
+- [x] A haptic tick when the next card is dealt (where the phone supports vibration).
 - [x] Sets missed last session are marked: on the list's previous-set button, as a "missed last time" chip on the exercise, and on the mission card.
 
 ## Decisions made

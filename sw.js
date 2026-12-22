@@ -1,6 +1,6 @@
 /* Offline support: serve the app from cache instantly, refresh it in the background.
    Bump CACHE when the asset list changes. */
-const CACHE = 'neonreps-v18';
+const CACHE = 'neonreps-v19';
 const ASSETS = [
   './',
   './index.html',

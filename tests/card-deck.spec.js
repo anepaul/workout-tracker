@@ -91,6 +91,50 @@ test('a swipe deals the next card off the deck', async ({ page }) => {
   await expect(page.locator('#mission [data-deck-card][data-depth="2"]')).toHaveClass(/deck-card-new/);
 });
 
+test('dealing the next card gives a haptic tick, after the swipe\'s own buzz', async ({ page }) => {
+  await page.evaluate(() => setReducedMotion(false));
+  await page.addInitScript(() => {
+    window.__buzz = [];
+    Object.defineProperty(navigator, 'vibrate', { configurable: true, value: p => { window.__buzz.push(p); return true; } });
+  });
+  await page.clock.install();
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-ready', 'true');
+  await page.clock.pauseAt(Date.now() + 60000);
+  await pickDay(page, 'Mon');
+  await startMission(page);
+  await page.locator('#mission-card [data-field="weight"]').fill('135');
+  await page.evaluate(() => { window.__buzz = []; });
+  await page.getByRole('button', { name: /^Hit target/ }).click();
+  expect(await page.evaluate(() => window.__buzz)).toEqual([30]); // the swipe
+  await page.clock.runFor(300);
+  await expect(page.locator('#mission-card')).toHaveClass(/mission-card-deal/);
+  expect(await page.evaluate(() => window.__buzz)).toEqual([30, await page.evaluate(() => DEAL_BUZZ)]);
+
+  // The last card has no deck under it, so nothing is dealt and there's no tick.
+  await page.evaluate(() => { missionPos = missionQueue.length - 1; renderMissionCard(); window.__buzz = []; });
+  await page.locator('#mission-card [data-field="weight"]').fill('135');
+  await page.getByRole('button', { name: /^Hit target/ }).click();
+  await page.clock.runFor(300);
+  expect(await page.evaluate(() => window.__buzz)).toEqual([30]);
+});
+
+test('with reduced motion there is no deal, so no deal tick', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__buzz = [];
+    Object.defineProperty(navigator, 'vibrate', { configurable: true, value: p => { window.__buzz.push(p); return true; } });
+  });
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-ready', 'true');
+  await pickDay(page, 'Mon');
+  await startMission(page);
+  await page.locator('#mission-card [data-field="weight"]').fill('135');
+  await page.evaluate(() => { window.__buzz = []; });
+  await page.getByRole('button', { name: /^Hit target/ }).click();
+  await expect(page.locator('#mission-progress')).toContainText('1 /');
+  expect(await page.evaluate(() => window.__buzz)).toEqual([30]);
+});
+
 test('with reduced motion the next card just appears, face up', async ({ page }) => {
   await pickDay(page, 'Mon');
   await startMission(page);
