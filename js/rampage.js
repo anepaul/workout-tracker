@@ -79,7 +79,7 @@ function tickRampage() {
     rampage.phase = 'running';
     rampage.startedAt = rampage.goAt;
     if (rampage.challenge.mode === 'reps') rampage.endsAt = rampage.startedAt + rampage.challenge.durationSec * 1000;
-    navigator.vibrate?.(120);
+    buzz(120);
     renderRampage();
   }
   if (rampage.phase !== 'running') return;
@@ -109,7 +109,7 @@ function endRampage(why) {
 function countRep(delta) {
   rampage.score = Math.max(0, rampage.score + delta);
   document.getElementById('rampage-score').textContent = rampage.score;
-  if (delta > 0) navigator.vibrate?.(15);
+  if (delta > 0) buzz(15);
 }
 
 async function saveRampage() {

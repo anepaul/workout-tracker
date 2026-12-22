@@ -29,6 +29,11 @@ const SOUNDS = {
   ]
 };
 
+/** A haptic pattern, where the phone supports it (Android browsers; iPhone Safari has no vibration API). */
+function buzz(pattern) {
+  try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (e) {}
+}
+
 const HAPTICS = { getaway: [80, 60, 80, 60, 160], siren: [200, 100, 200, 100, 200], arcade: [40, 60, 120], synthbell: [60, 200, 60], mission: [40, 60, 120], record: [30, 30, 30, 30, 90], promotion: [60, 40, 60, 40, 200] };
 
 const Sound = {
@@ -52,7 +57,7 @@ const Sound = {
   play(name) {
     if (!settings.sound || !SOUNDS[name]) return;
     this.played.push(name);
-    try { if (navigator.vibrate) navigator.vibrate(HAPTICS[name] || 50); } catch (e) {}
+    buzz(HAPTICS[name] || 50);
     const ctx = this.ctx;
     if (!ctx) return;
     try {

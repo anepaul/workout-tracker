@@ -282,7 +282,7 @@ function logMissionSet(hit) {
     fillNextSet(row);
   }
   saveDraft();
-  try { if (navigator.vibrate) navigator.vibrate(hit ? 30 : [20, 40, 20]); } catch (e) {}
+  buzz(hit ? 30 : [20, 40, 20]);
   let nextPos = missionQueue.findIndex((s, i) => i > missionPos && !slotDone(s));
   if (nextPos === -1) nextPos = firstOpenSlot();
   if (shouldRestBefore(slot, missionQueue[nextPos])) startRest(slot.item.restSec || timerSeconds);
@@ -302,6 +302,7 @@ function logMissionSet(hit) {
     if (!motionReduced()) next.classList.add(dealt ? 'mission-card-deal' : 'mission-card-enter');
     const bottom = document.querySelectorAll('#mission [data-deck-card]');
     if (dealt && bottom.length === dealt) bottom[0].classList.add('deck-card-new');
+    if (dealt && !motionReduced()) buzz(DEAL_BUZZ); // the next card lands
   });
 }
 
@@ -321,6 +322,9 @@ function rejectCard(el, message) {
 }
 
 /** Throw the card off to one side, then carry on. Instant when motion is reduced. */
+/** A quick double tick, like a card snapping down, when the next card is dealt. */
+const DEAL_BUZZ = [8, 40, 16];
+
 function flyAway(el, dir, then) {
   if (motionReduced()) return then();
   el.style.transition = 'transform .22s ease-in, opacity .22s ease-in';
